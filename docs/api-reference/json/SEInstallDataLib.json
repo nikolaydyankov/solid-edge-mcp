@@ -1,0 +1,153 @@
+{
+ "name": "SEInstallDataLib",
+ "doc": "Solid Edge Install Data Library",
+ "file": "InstallData.tlb",
+ "guid": "{42E04299-18A0-11D5-BBB2-00C04F79BEA5}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "SEInstallData",
+   "kind": "coclass",
+   "guid": "{42E042A6-18A0-11D5-BBB2-00C04F79BEA5}",
+   "doc": "SEInstallData Class",
+   "implements": [
+    {
+     "name": "ISEInstallData",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ISEInstallData",
+   "kind": "dispinterface",
+   "guid": "{42E042A5-18A0-11D5-BBB2-00C04F79BEA5}",
+   "doc": "ISEInstallData Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "GetVersion",
+     "kind": "method",
+     "dispid": 100,
+     "params": [],
+     "returns": "String",
+     "doc": "Gets Full Version",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMajorVersion",
+     "kind": "method",
+     "dispid": 101,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Major Version",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMinorVersion",
+     "kind": "method",
+     "dispid": 102,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Minor Version",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetServicePackVersion",
+     "kind": "method",
+     "dispid": 103,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Service Pack Version",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetBuildNumber",
+     "kind": "method",
+     "dispid": 104,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Build Number",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetInstalledPath",
+     "kind": "method",
+     "dispid": 105,
+     "params": [],
+     "returns": "String",
+     "doc": "Gets Installation Path",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetParasolidVersion",
+     "kind": "method",
+     "dispid": 106,
+     "params": [],
+     "returns": "String",
+     "doc": "Gets Parasolid Version",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetParasolidMajorVersion",
+     "kind": "method",
+     "dispid": 107,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Parasolid Major Version",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetParasolidMinorVersion",
+     "kind": "method",
+     "dispid": 108,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Parasolid Minor Version",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLanguageID",
+     "kind": "method",
+     "dispid": 109,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Installed Language ID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetPreferencesPath",
+     "kind": "method",
+     "dispid": 110,
+     "params": [],
+     "returns": "String",
+     "doc": "Gets Preferences Folder Path",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetRuntimeLanguageID",
+     "kind": "method",
+     "dispid": 111,
+     "params": [],
+     "returns": "Long",
+     "doc": "Gets Runtime Language ID",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  }
+ ]
+}

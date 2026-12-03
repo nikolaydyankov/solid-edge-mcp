@@ -1,0 +1,1076 @@
+{
+ "name": "SERecordAndPublish",
+ "doc": "",
+ "file": "SERecordAndPublish\\SERecordAndPublish.tlb",
+ "guid": "{F1CAC65B-F28D-4081-977F-9330BDD40BA7}",
+ "version": "226.0",
+ "types": [
+  {
+   "name": "SERecordAndPublishClass",
+   "kind": "coclass",
+   "guid": "{9DA872C5-E913-4D5E-B69E-5614771E1A1A}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "_Object",
+     "default": false,
+     "source": false
+    },
+    {
+     "name": "ISEPublishAndSearchVideos",
+     "default": true,
+     "source": false
+    },
+    {
+     "name": "ISERecord",
+     "default": false,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ISEPublishAndSearchVideos",
+   "kind": "interface",
+   "guid": "{4B9F58E0-0A73-41F5-AF7B-30BA7AD04FCC}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IUnknown",
+   "members": [
+    {
+     "name": "GetAuthURL",
+     "kind": "method",
+     "dispid": 1610678272,
+     "params": [
+      {
+       "name": "bKeepSignedIn",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strAuthURL",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetAccessCode",
+     "kind": "method",
+     "dispid": 1610678273,
+     "params": [
+      {
+       "name": "strAccessCode",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Login",
+     "kind": "method",
+     "dispid": 1610678274,
+     "params": [
+      {
+       "name": "strUserName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strPassword",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bKeepLoggedIn",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Logout",
+     "kind": "method",
+     "dispid": 1610678275,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsLoggedIn",
+     "kind": "method",
+     "dispid": 1610678276,
+     "params": [
+      {
+       "name": "bLoggedIn",
+       "type": "Boolean*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "strUserName",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "strUserFullName",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Upload",
+     "kind": "method",
+     "dispid": 1610678277,
+     "params": [
+      {
+       "name": "strFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strTags",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "strDesc",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strKeyword",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strPrivate",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strTitle",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strFeaturedVidTag",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Search",
+     "kind": "method",
+     "dispid": 1610678278,
+     "params": [
+      {
+       "name": "strTag",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetProgress",
+     "kind": "method",
+     "dispid": 1610678279,
+     "params": [
+      {
+       "name": "nProgress",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "bComplete",
+       "type": "Boolean*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "strUrl",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "bFailed",
+       "type": "Boolean*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CancelUpload",
+     "kind": "method",
+     "dispid": 1610678280,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SearchVideos",
+     "kind": "method",
+     "dispid": 1610678281,
+     "params": [
+      {
+       "name": "strKey",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pVidData",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "bHasMore",
+       "type": "Boolean*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "strFeaturedVidTag",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bQuality",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bRating",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bViewCount",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bUploadedToday",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bUpldWeek",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bUpldMonth",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bUpldFromSE",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetPrev",
+     "kind": "method",
+     "dispid": 1610678282,
+     "params": [
+      {
+       "name": "pVidData",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetNext",
+     "kind": "method",
+     "dispid": 1610678283,
+     "params": [
+      {
+       "name": "pVidData",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "bHasMore",
+       "type": "Boolean*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetComments",
+     "kind": "method",
+     "dispid": 1610678284,
+     "params": [
+      {
+       "name": "strVidID",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bRefresh",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pVidData",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RemoveCachedComment",
+     "kind": "method",
+     "dispid": 1610678285,
+     "params": [
+      {
+       "name": "strVidID",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PostComment",
+     "kind": "method",
+     "dispid": 1610678286,
+     "params": [
+      {
+       "name": "strVideoID",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strComment",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddLike",
+     "kind": "method",
+     "dispid": 1610678287,
+     "params": [
+      {
+       "name": "strVideoID",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddDislike",
+     "kind": "method",
+     "dispid": 1610678288,
+     "params": [
+      {
+       "name": "strVideoID",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FlagAsInappropriate",
+     "kind": "method",
+     "dispid": 1610678289,
+     "params": [
+      {
+       "name": "strVideoID",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsLoginErrorDuetoNonLinkedYouTubeAccount",
+     "kind": "method",
+     "dispid": 1610678290,
+     "params": [
+      {
+       "name": "nErr",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetKeepMeSignedIn",
+     "kind": "method",
+     "dispid": 1610678291,
+     "params": [
+      {
+       "name": "bKeepSignedIn",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetKeepMeSignedIn",
+     "kind": "method",
+     "dispid": 1610678292,
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetAdditionalVideoData",
+     "kind": "method",
+     "dispid": 1610678293,
+     "params": [
+      {
+       "name": "strVidID",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pVideoData",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetYouTubeClientID",
+     "kind": "method",
+     "dispid": 1610678294,
+     "params": [
+      {
+       "name": "strClientID",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RedirectTobrowser",
+     "kind": "method",
+     "dispid": 1610678295,
+     "params": [
+      {
+       "name": "strReturnString",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "ISERecord",
+   "kind": "interface",
+   "guid": "{D27F473A-CEC6-4788-8EF8-04EF5CFEBD44}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IUnknown",
+   "members": [
+    {
+     "name": "SetRecordingParameters",
+     "kind": "method",
+     "dispid": 1610678272,
+     "params": [
+      {
+       "name": "resolution",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "codec",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StartRecording",
+     "kind": "method",
+     "dispid": 1610678273,
+     "params": [
+      {
+       "name": "videoFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StartRecordingWindow",
+     "kind": "method",
+     "dispid": 1610678274,
+     "params": [
+      {
+       "name": "videoFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "captureWindowName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nOutWidth",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nOutHeight",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strVideoCodecName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strAudioInput",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StartRecordingRegion",
+     "kind": "method",
+     "dispid": 1610678275,
+     "params": [
+      {
+       "name": "videoFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "left",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "top",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "right",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nOutWidth",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nOutHeight",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nHeight",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strVideoCodecName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strAudioInput",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StopRecording",
+     "kind": "method",
+     "dispid": 1610678276,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Pause",
+     "kind": "method",
+     "dispid": 1610678277,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Resume",
+     "kind": "method",
+     "dispid": 1610678278,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFileSize",
+     "kind": "method",
+     "dispid": 1610678279,
+     "params": [
+      {
+       "name": "strTag",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "size",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetRecordArea",
+     "kind": "method",
+     "dispid": 1610678280,
+     "params": [
+      {
+       "name": "size",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetAudioDevices",
+     "kind": "method",
+     "dispid": 1610678281,
+     "params": [
+      {
+       "name": "AudioIns",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "CurrentAudioDevice",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetVideoCodecs",
+     "kind": "method",
+     "dispid": 1610678282,
+     "params": [
+      {
+       "name": "VideoCodecs",
+       "type": "SAFEARRAY(Variant)*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "CurrentVideoCodec",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CleanUp",
+     "kind": "method",
+     "dispid": 1610678283,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ClearBorderIfDrawn",
+     "kind": "method",
+     "dispid": 1610678284,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DrawBorder",
+     "kind": "method",
+     "dispid": 1610678285,
+     "params": [
+      {
+       "name": "left",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "top",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "right",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bottom",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "EnableLogging",
+     "kind": "method",
+     "dispid": 1610678286,
+     "params": [
+      {
+       "name": "strLogFileDir",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "InitSECOMComponent",
+     "kind": "method",
+     "dispid": 1610678287,
+     "params": [
+      {
+       "name": "configFolder",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  }
+ ]
+}

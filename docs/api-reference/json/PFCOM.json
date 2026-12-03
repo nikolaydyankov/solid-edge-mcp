@@ -1,0 +1,1247 @@
+{
+ "name": "PFCOM",
+ "doc": "PFCOM",
+ "file": "StdParts\\PFCOM.tlb",
+ "guid": "{444657C2-CC6B-4DCF-B835-8C653AE63528}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "PFCOM",
+   "kind": "coclass",
+   "guid": "{62296821-23FE-3280-B115-57DF123F6E1D}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "_PFCOM",
+     "default": true,
+     "source": false
+    },
+    {
+     "name": "_Object",
+     "default": false,
+     "source": false
+    },
+    {
+     "name": "IDisposable",
+     "default": false,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "LICENSE_RESULT",
+   "kind": "enum",
+   "guid": "{715B5970-EA0E-36ED-993E-1A9E109FE803}",
+   "doc": "",
+   "values": [
+    {
+     "name": "LICENSE_RESULT_LIC_INVALID_DOC",
+     "value": -1,
+     "doc": ""
+    },
+    {
+     "name": "LICENSE_RESULT_LIC_OK",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "LICENSE_RESULT_LIC_ERROR_ML",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "LICENSE_RESULT_LIC_ERROR_PL",
+     "value": 2,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PropAttrIndex",
+   "kind": "enum",
+   "guid": "{A4A3C6A1-6520-3BC2-8CDC-7709A1714DFF}",
+   "doc": "",
+   "values": [
+    {
+     "name": "PropAttrIndex_GUID",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "PropAttrIndex_Name",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "PropAttrIndex_StrValue",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "PropAttrIndex_NumValue0",
+     "value": 3,
+     "doc": ""
+    },
+    {
+     "name": "PropAttrIndex_NumValue1",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "PropAttrIndex_PropType",
+     "value": 5,
+     "doc": ""
+    },
+    {
+     "name": "PropAttrIndex_Variable",
+     "value": 6,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DocSortBy",
+   "kind": "enum",
+   "guid": "{DC7389CB-370D-3B3A-8B16-2059DDF8485B}",
+   "doc": "",
+   "values": [
+    {
+     "name": "DocSortBy_FilePath",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "DocSortBy_PartName",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "DocSortBy_Priority",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "DocSortBy_Status",
+     "value": 3,
+     "doc": ""
+    },
+    {
+     "name": "DocSortBy_SourceFilePath",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "DocSortBy_aGUID",
+     "value": 5,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TC_RESULT",
+   "kind": "enum",
+   "guid": "{EC2C63BB-FC1F-3780-9958-71292EA7AF94}",
+   "doc": "",
+   "values": [
+    {
+     "name": "TC_RESULT_FOUND",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "TC_RESULT_NO_STREAM",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "TC_RESULT_NOT_IN_DB",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "TC_RESULT_NOT_GENERATED",
+     "value": 3,
+     "doc": ""
+    },
+    {
+     "name": "TC_RESULT_NO_TC_ID",
+     "value": 4,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SP_RESULT",
+   "kind": "enum",
+   "guid": "{CC0C29D6-0863-3D0F-9373-1EC05DE18F52}",
+   "doc": "",
+   "values": [
+    {
+     "name": "SP_RESULT_NOT_STANDARD",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "SP_RESULT_MULTI_PART",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "SP_RESULT_GENERATED_PART",
+     "value": 2,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "_PFCOM",
+   "kind": "dispinterface",
+   "guid": "{707D92A8-6F84-3574-95F8-7693073B4C2F}",
+   "doc": "",
+   "dual": true,
+   "hidden": true,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "ToString",
+     "kind": "property",
+     "dispid": 0,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Equals",
+     "kind": "method",
+     "dispid": 1610743809,
+     "params": [
+      {
+       "name": "obj",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetHashCode",
+     "kind": "method",
+     "dispid": 1610743810,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetType",
+     "kind": "method",
+     "dispid": 1610743811,
+     "params": [],
+     "returns": "_Type*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Dispose",
+     "kind": "method",
+     "dispid": 8,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "TargetPlatform",
+     "kind": "property",
+     "dispid": 55,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DBServer",
+     "kind": "property",
+     "dispid": 43,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DBName",
+     "kind": "property",
+     "dispid": 11,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DBType",
+     "kind": "property",
+     "dispid": 13,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SMAPFolder",
+     "kind": "property",
+     "dispid": 14,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "WorkingFolder",
+     "kind": "property",
+     "dispid": 15,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StandardFolder",
+     "kind": "property",
+     "dispid": 16,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StandardPartsVersioningSubFolder",
+     "kind": "property",
+     "dispid": 20,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ParentPartsSubfolder",
+     "kind": "property",
+     "dispid": 21,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PreviewsSubfolder",
+     "kind": "property",
+     "dispid": 22,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CategoryDescriptionFolder",
+     "kind": "property",
+     "dispid": 19,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Prefix",
+     "kind": "property",
+     "dispid": 17,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Suffix",
+     "kind": "property",
+     "dispid": 18,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UseIdenticalParts",
+     "kind": "property",
+     "dispid": 23,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "EmbedObjectInDraft",
+     "kind": "property",
+     "dispid": 24,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UseCategoryDescription",
+     "kind": "property",
+     "dispid": 25,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CopyToWorkingFolder",
+     "kind": "property",
+     "dispid": 26,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AccessCopyToWorkingFolder",
+     "kind": "property",
+     "dispid": 27,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UseAssemblyAsWorkingFolder",
+     "kind": "property",
+     "dispid": 53,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AccessUseAssemblyAsWorkingFolder",
+     "kind": "property",
+     "dispid": 54,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PropertyForStoringPartName",
+     "kind": "property",
+     "dispid": 28,
+     "access": "read-only",
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreatingOfFolders",
+     "kind": "property",
+     "dispid": 29,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "VersionOfStandardParts",
+     "kind": "property",
+     "dispid": 30,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ReadOnlyAfterGenerate",
+     "kind": "property",
+     "dispid": 31,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Init",
+     "kind": "method",
+     "dispid": 100,
+     "params": [
+      {
+       "name": "createDatabase",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SaveSettings",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "ToRegistryOnly",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "False"
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LoadSettings",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "SMAPFolder",
+       "type": "String",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "''"
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectPart",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "filePath",
+       "type": "String",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "''"
+      },
+      {
+       "name": "bIgnoreVBLLicense",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "False"
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectPart_2",
+     "kind": "method",
+     "dispid": 40,
+     "params": [
+      {
+       "name": "partID",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bIgnoreVBLLicense",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "False"
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PFFilter",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeneratePart",
+     "kind": "method",
+     "dispid": 4,
+     "params": [
+      {
+       "name": "partID",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "CADVisible",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "cad",
+       "type": "IUnknown*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "DisplayPropertyDialog",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "False"
+      }
+     ],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GenerateParts",
+     "kind": "method",
+     "dispid": 5,
+     "params": [
+      {
+       "name": "partIDs",
+       "type": "SAFEARRAY(Long)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "cad",
+       "type": "IUnknown*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "CADVisible",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "True"
+      },
+      {
+       "name": "DisplayPropertyDialog",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ],
+       "optional": true,
+       "default": "False"
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLicense",
+     "kind": "method",
+     "dispid": 36,
+     "params": [
+      {
+       "name": "partID",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "LICENSE_RESULT",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Start",
+     "kind": "method",
+     "dispid": 6,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Close",
+     "kind": "method",
+     "dispid": 7,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectParts",
+     "kind": "method",
+     "dispid": 56,
+     "params": [
+      {
+       "name": "partGuid",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "parentWindow",
+       "type": "LongLong",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDocByGUID",
+     "kind": "method",
+     "dispid": 34,
+     "params": [
+      {
+       "name": "guidArr",
+       "type": "SAFEARRAY(String)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "cats",
+       "type": "SAFEARRAY(String)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "SortBy",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetAllProperties",
+     "kind": "method",
+     "dispid": 57,
+     "params": [],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDocByID",
+     "kind": "method",
+     "dispid": 35,
+     "params": [
+      {
+       "name": "id",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindOriginDoc",
+     "kind": "method",
+     "dispid": 44,
+     "params": [
+      {
+       "name": "filePath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDocPropsByID",
+     "kind": "method",
+     "dispid": 39,
+     "params": [
+      {
+       "name": "id",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetTeamCenterID",
+     "kind": "method",
+     "dispid": 37,
+     "params": [
+      {
+       "name": "path",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ItemID",
+       "type": "String*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "RevID",
+       "type": "String*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "ItemName",
+       "type": "String*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "TC_RESULT",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsStandardPart",
+     "kind": "method",
+     "dispid": 38,
+     "params": [
+      {
+       "name": "FullFilePath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SP_RESULT",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AssignCharGUID",
+     "kind": "method",
+     "dispid": 45,
+     "params": [
+      {
+       "name": "names",
+       "type": "SAFEARRAY(String)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "langs",
+       "type": "SAFEARRAY(Int)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nPropClass",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nUnitClass",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "guidChar",
+       "type": "String*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AssignCatGUID",
+     "kind": "method",
+     "dispid": 46,
+     "params": [
+      {
+       "name": "names",
+       "type": "SAFEARRAY(String)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "langs",
+       "type": "SAFEARRAY(Int)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "guidChar",
+       "type": "SAFEARRAY(String)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "partVer",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "guidCat",
+       "type": "String*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AssignPartGUID",
+     "kind": "method",
+     "dispid": 47,
+     "params": [
+      {
+       "name": "guidCat",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "partVer",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "guidPart",
+       "type": "String*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AssignPropGUID",
+     "kind": "method",
+     "dispid": 48,
+     "params": [
+      {
+       "name": "strName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nPropClass",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "guidCustom",
+       "type": "String*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "createDatabase",
+     "kind": "method",
+     "dispid": 52,
+     "params": [
+      {
+       "name": "DBServer",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DBName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FinishRegisterFile",
+     "kind": "method",
+     "dispid": 49,
+     "params": [
+      {
+       "name": "localPath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RegisterFile",
+     "kind": "method",
+     "dispid": 50,
+     "params": [
+      {
+       "name": "localPath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "variant",
+       "type": "GUID",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UnRegisterFile",
+     "kind": "method",
+     "dispid": 51,
+     "params": [
+      {
+       "name": "guid",
+       "type": "GUID",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectFromAppDB",
+     "kind": "method",
+     "dispid": 42,
+     "params": [
+      {
+       "name": "SQL",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LastError",
+     "kind": "property",
+     "dispid": 32,
+     "access": "read-only",
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LastErrorDescription",
+     "kind": "property",
+     "dispid": 33,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  }
+ ]
+}

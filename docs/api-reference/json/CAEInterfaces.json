@@ -1,0 +1,2026 @@
+{
+ "name": "CAEInterfaces",
+ "doc": "CAEInterfaces 1.0 Type Library",
+ "file": "CAEInterfaces.tlb",
+ "guid": "{AAAC8060-4AD5-101B-B826-00DD01103DE1}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "IIncidentMgr",
+   "kind": "dispinterface",
+   "guid": "{B3CAFB77-BAE2-4881-9B03-56D9DAB54EB3}",
+   "doc": "IIncidentMgr Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "LogIncidents",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "LogFile",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "LogSourceFile",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "LogLineNumber",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "LogDate",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method LogIncidents",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddInident",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "strMessage",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "lineNumber",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddInident",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddError",
+     "kind": "method",
+     "dispid": 3,
+     "params": [
+      {
+       "name": "ErrorCode",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strMessage",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "line",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddError",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLog",
+     "kind": "method",
+     "dispid": 4,
+     "params": [],
+     "returns": "SAFEARRAY(String)",
+     "doc": "method GetLog",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StopLog",
+     "kind": "method",
+     "dispid": 5,
+     "params": [],
+     "returns": "void",
+     "doc": "method GetLog",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IConstraintAuto",
+   "kind": "dispinterface",
+   "guid": "{11149BCE-7917-4E4A-8578-A50931CC714D}",
+   "doc": "IConstraintAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "ParasolidID",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryType",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property GeometryType",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IFullConstraintAuto",
+   "kind": "dispinterface",
+   "guid": "{22249BCE-7917-4E4A-8578-A50931CC714D}",
+   "doc": "IFullConstraintAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "ParasolidID",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryType",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property GeometryType",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IConstraintSetAuto",
+   "kind": "dispinterface",
+   "guid": "{E7BF013F-183D-450B-B143-38C9657EBA5F}",
+   "doc": "IConstraintSetAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "GetConstraints",
+     "kind": "method",
+     "dispid": 1,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetConstraints",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Add",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "constraint",
+       "type": "IConstraintAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method Add",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "ILoadAuto",
+   "kind": "dispinterface",
+   "guid": "{C46CE0A3-59AB-49DE-A9BA-623849865EC0}",
+   "doc": "ILoadAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "ParasolidID",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryType",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property GeometryType",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IForceAuto",
+   "kind": "dispinterface",
+   "guid": "{ABABABC1-0094-4A7F-B208-727C2FC81094}",
+   "doc": "IForceAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "ParasolidID",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryType",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property GeometryType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Magnitude",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property Magnitude",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDirection",
+     "kind": "method",
+     "dispid": 4,
+     "params": [
+      {
+       "name": "dx",
+       "type": "Double*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "dy",
+       "type": "Double*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "dz",
+       "type": "Double*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetDirection",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetDirection",
+     "kind": "method",
+     "dispid": 5,
+     "params": [
+      {
+       "name": "dx",
+       "type": "Double",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "dy",
+       "type": "Double",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "dz",
+       "type": "Double",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetDirection",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Flip",
+     "kind": "property",
+     "dispid": 6,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property bFlip",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IPressureAuto",
+   "kind": "dispinterface",
+   "guid": "{C8E00D6F-31F9-4A05-8897-D02406C33760}",
+   "doc": "IPressure Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "ParasolidID",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryType",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property GeometryType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Magnitude",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property Magnitude",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Flip",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property Flip",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "ILoadSetAuto",
+   "kind": "dispinterface",
+   "guid": "{EB149BCE-7917-4E4A-8578-A50931CC714D}",
+   "doc": "ILoadSetAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "GetLoads",
+     "kind": "method",
+     "dispid": 1,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetLoads",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Add",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "load",
+       "type": "ILoadAuto*"
+      }
+     ],
+     "returns": "void",
+     "doc": "method Add",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IAnalysisModelAuto",
+   "kind": "dispinterface",
+   "guid": "{AEB80020-7EA2-4ED1-BA97-A44CA2784970}",
+   "doc": "IAnalysisModelAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "AnalysisType",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisType",
+     "doc": "property AnalysisType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryFileName",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property GeometryFileName",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SubjectiveMeshSize",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property SubjectiveMeshSize",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ErrorText",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ErrorText",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Status",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisState",
+     "doc": "property Status",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ParasolidComponentID",
+     "kind": "property",
+     "dispid": 6,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidComponentID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ExecutablePath",
+     "kind": "property",
+     "dispid": 7,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ExecutablePath",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddConstraintSet",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "IConstraintSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddConstraintSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetConstraintSets",
+     "kind": "method",
+     "dispid": 9,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetConstraintSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddLoadSet",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "ILoadSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddLoadSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLoadSets",
+     "kind": "method",
+     "dispid": 11,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetLoadSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetMaterialInfo",
+     "kind": "method",
+     "dispid": 12,
+     "params": [
+      {
+       "name": "strName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ArrDouble",
+       "type": "SAFEARRAY(Double)",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMaterialInfo",
+     "kind": "method",
+     "dispid": 13,
+     "params": [
+      {
+       "name": "pName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(Double)",
+     "doc": "method GetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "AnalysisType",
+   "kind": "alias",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "",
+   "aliasOf": "__MIDL___MIDL_itf_CAEInterfaces_0000_0000_0002"
+  },
+  {
+   "name": "__MIDL___MIDL_itf_CAEInterfaces_0000_0000_0002",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "",
+   "values": [
+    {
+     "name": "SolidStatic",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "SolidModal",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "SheetStatic",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "SheetModal",
+     "value": 3,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AnalysisState",
+   "kind": "alias",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "",
+   "aliasOf": "__MIDL___MIDL_itf_CAEInterfaces_0000_0000_0001"
+  },
+  {
+   "name": "__MIDL___MIDL_itf_CAEInterfaces_0000_0000_0001",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "",
+   "values": [
+    {
+     "name": "UnknownState",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "Ready",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "GeometryLoadError",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "GeometryLoaded",
+     "value": 3,
+     "doc": ""
+    },
+    {
+     "name": "NoAnalysisModel",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "BadAnalysisModel",
+     "value": 5,
+     "doc": ""
+    },
+    {
+     "name": "AnalysisModelLoaded",
+     "value": 6,
+     "doc": ""
+    },
+    {
+     "name": "Meshing",
+     "value": 7,
+     "doc": ""
+    },
+    {
+     "name": "ReMeshing",
+     "value": 8,
+     "doc": ""
+    },
+    {
+     "name": "MeshingFailed",
+     "value": 9,
+     "doc": ""
+    },
+    {
+     "name": "Meshed",
+     "value": 10,
+     "doc": ""
+    },
+    {
+     "name": "StartSolverFailed",
+     "value": 11,
+     "doc": ""
+    },
+    {
+     "name": "Solving",
+     "value": 12,
+     "doc": ""
+    },
+    {
+     "name": "SolveFailed",
+     "value": 13,
+     "doc": ""
+    },
+    {
+     "name": "Solved",
+     "value": 14,
+     "doc": ""
+    },
+    {
+     "name": "NoResults",
+     "value": 15,
+     "doc": ""
+    },
+    {
+     "name": "BadResults",
+     "value": 16,
+     "doc": ""
+    },
+    {
+     "name": "ResultsLoaded",
+     "value": 17,
+     "doc": ""
+    },
+    {
+     "name": "PreProcessorStopped",
+     "value": 18,
+     "doc": ""
+    },
+    {
+     "name": "SolverStopped",
+     "value": 19,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "IModalVolumeAnalysisAuto",
+   "kind": "dispinterface",
+   "guid": "{55964286-6AF2-4968-B6F3-F29443C88935}",
+   "doc": "IModalVolumeAnalysisAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "AnalysisType",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisType",
+     "doc": "property AnalysisType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryFileName",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property GeometryFileName",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SubjectiveMeshSize",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property SubjectiveMeshSize",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ErrorText",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ErrorText",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Status",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisState",
+     "doc": "property Status",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ParasolidComponentID",
+     "kind": "property",
+     "dispid": 6,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidComponentID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ExecutablePath",
+     "kind": "property",
+     "dispid": 7,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ExecutablePath",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddConstraintSet",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "IConstraintSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddConstraintSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetConstraintSets",
+     "kind": "method",
+     "dispid": 9,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetConstraintSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddLoadSet",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "ILoadSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddLoadSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLoadSets",
+     "kind": "method",
+     "dispid": 11,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetLoadSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetMaterialInfo",
+     "kind": "method",
+     "dispid": 12,
+     "params": [
+      {
+       "name": "strName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ArrDouble",
+       "type": "SAFEARRAY(Double)",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMaterialInfo",
+     "kind": "method",
+     "dispid": 13,
+     "params": [
+      {
+       "name": "pName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(Double)",
+     "doc": "method GetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "NumberOfModes",
+     "kind": "property",
+     "dispid": 14,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property NumberOfModes",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LowerFrequencyRange",
+     "kind": "property",
+     "dispid": 15,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property LowerFrequencyRange",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UpperFrequncyRange",
+     "kind": "property",
+     "dispid": 16,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property UpperFrequncyRange",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetFrequencies",
+     "kind": "method",
+     "dispid": 17,
+     "params": [
+      {
+       "name": "arrLongs",
+       "type": "Double*",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "count",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetFrequencies",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFrequencies",
+     "kind": "method",
+     "dispid": 18,
+     "params": [
+      {
+       "name": "pArrLongs",
+       "type": "Double*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "pCount",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetFrequencies",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IModalSheetAnalysisAuto",
+   "kind": "dispinterface",
+   "guid": "{9D06D55F-5177-4904-B6D5-F3EDE73DA9D5}",
+   "doc": "IModalSheetAnalysisAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "AnalysisType",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisType",
+     "doc": "property AnalysisType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryFileName",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property GeometryFileName",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SubjectiveMeshSize",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property SubjectiveMeshSize",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ErrorText",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ErrorText",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Status",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisState",
+     "doc": "property Status",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ParasolidComponentID",
+     "kind": "property",
+     "dispid": 6,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidComponentID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ExecutablePath",
+     "kind": "property",
+     "dispid": 7,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ExecutablePath",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddConstraintSet",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "IConstraintSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddConstraintSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetConstraintSets",
+     "kind": "method",
+     "dispid": 9,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetConstraintSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddLoadSet",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "ILoadSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddLoadSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLoadSets",
+     "kind": "method",
+     "dispid": 11,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetLoadSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetMaterialInfo",
+     "kind": "method",
+     "dispid": 12,
+     "params": [
+      {
+       "name": "strName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ArrDouble",
+       "type": "SAFEARRAY(Double)",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMaterialInfo",
+     "kind": "method",
+     "dispid": 13,
+     "params": [
+      {
+       "name": "pName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(Double)",
+     "doc": "method GetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "NumberOfModes",
+     "kind": "property",
+     "dispid": 14,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property NumberOfModes",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LowerFrequencyRange",
+     "kind": "property",
+     "dispid": 15,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property LowerFrequencyRange",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UpperFrequncyRange",
+     "kind": "property",
+     "dispid": 16,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property UpperFrequncyRange",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetFrequencies",
+     "kind": "method",
+     "dispid": 17,
+     "params": [
+      {
+       "name": "arrLongs",
+       "type": "Double*",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "count",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetFrequencies",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFrequencies",
+     "kind": "method",
+     "dispid": 18,
+     "params": [
+      {
+       "name": "pArrLongs",
+       "type": "Double*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "pCount",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetFrequencies",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Thickness",
+     "kind": "property",
+     "dispid": 19,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property Thickness",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IStaticSheetAnalysisAuto",
+   "kind": "dispinterface",
+   "guid": "{DDA30AA3-1EA4-46F2-948D-DECDD1DDF85C}",
+   "doc": "IStaticSheetAnalysisAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "AnalysisType",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisType",
+     "doc": "property AnalysisType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryFileName",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property GeometryFileName",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SubjectiveMeshSize",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property SubjectiveMeshSize",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ErrorText",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ErrorText",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Status",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisState",
+     "doc": "property Status",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ParasolidComponentID",
+     "kind": "property",
+     "dispid": 6,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidComponentID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ExecutablePath",
+     "kind": "property",
+     "dispid": 7,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ExecutablePath",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddConstraintSet",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "IConstraintSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddConstraintSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetConstraintSets",
+     "kind": "method",
+     "dispid": 9,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetConstraintSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddLoadSet",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "ILoadSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddLoadSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLoadSets",
+     "kind": "method",
+     "dispid": 11,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetLoadSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetMaterialInfo",
+     "kind": "method",
+     "dispid": 12,
+     "params": [
+      {
+       "name": "strName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ArrDouble",
+       "type": "SAFEARRAY(Double)",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMaterialInfo",
+     "kind": "method",
+     "dispid": 13,
+     "params": [
+      {
+       "name": "pName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(Double)",
+     "doc": "method GetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Thickness",
+     "kind": "property",
+     "dispid": 14,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property Thickness",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IStaticVolumeAnalysisAuto",
+   "kind": "dispinterface",
+   "guid": "{B188A298-A243-4F18-B834-25EB7E304CBE}",
+   "doc": "IStaticVolumeAnalysisAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "AnalysisType",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisType",
+     "doc": "property AnalysisType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeometryFileName",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property GeometryFileName",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SubjectiveMeshSize",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property SubjectiveMeshSize",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ErrorText",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ErrorText",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Status",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read/write",
+     "params": [],
+     "returns": "AnalysisState",
+     "doc": "property Status",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ParasolidComponentID",
+     "kind": "property",
+     "dispid": 6,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property ParasolidComponentID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ExecutablePath",
+     "kind": "property",
+     "dispid": 7,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property ExecutablePath",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddConstraintSet",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "IConstraintSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddConstraintSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetConstraintSets",
+     "kind": "method",
+     "dispid": 9,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetConstraintSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddLoadSet",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "pSet",
+       "type": "ILoadSetAuto*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method AddLoadSet",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLoadSets",
+     "kind": "method",
+     "dispid": 11,
+     "params": [],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method GetLoadSets",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetMaterialInfo",
+     "kind": "method",
+     "dispid": 12,
+     "params": [
+      {
+       "name": "strName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ArrDouble",
+       "type": "SAFEARRAY(Double)",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method SetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMaterialInfo",
+     "kind": "method",
+     "dispid": 13,
+     "params": [
+      {
+       "name": "pName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(Double)",
+     "doc": "method GetMaterialInfo",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "ICAEProcessMgrAuto",
+   "kind": "dispinterface",
+   "guid": "{ABBACABA-2CBD-4149-816B-ACEB1D79F11A}",
+   "doc": "ICAEProcessMgrAuto Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "analysisModel",
+     "kind": "property",
+     "dispid": 1,
+     "access": "read/write",
+     "params": [],
+     "returns": "IAnalysisModelAuto*",
+     "doc": "property analysisModel",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Analyze",
+     "kind": "method",
+     "dispid": 2,
+     "params": [],
+     "returns": "void",
+     "doc": "method Analyze",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Initialize",
+     "kind": "method",
+     "dispid": 3,
+     "params": [],
+     "returns": "void",
+     "doc": "method Initialize",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StartPreProcessor",
+     "kind": "method",
+     "dispid": 4,
+     "params": [],
+     "returns": "void",
+     "doc": "method StartPreProcessor",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StopPreProcessor",
+     "kind": "method",
+     "dispid": 5,
+     "params": [],
+     "returns": "void",
+     "doc": "method StopPreProcessor",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SolveStatus",
+     "kind": "property",
+     "dispid": 6,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property SolveStatus",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LoadGeometry",
+     "kind": "method",
+     "dispid": 7,
+     "params": [],
+     "returns": "void",
+     "doc": "method LoadGeometry",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Mesh",
+     "kind": "method",
+     "dispid": 8,
+     "params": [],
+     "returns": "void",
+     "doc": "method Mesh",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RemeshSolve",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "MaxTries",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ReductionFactor",
+       "type": "Double",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method RemeshSolve",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DeleteResults",
+     "kind": "method",
+     "dispid": 10,
+     "params": [],
+     "returns": "void",
+     "doc": "method DeleteResults",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Solve",
+     "kind": "method",
+     "dispid": 11,
+     "params": [],
+     "returns": "void",
+     "doc": "method Solve",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StopSolver",
+     "kind": "method",
+     "dispid": 12,
+     "params": [],
+     "returns": "void",
+     "doc": "method StopSolver",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IncidentMgr",
+     "kind": "property",
+     "dispid": 13,
+     "access": "read/write",
+     "params": [],
+     "returns": "IIncidentMgr*",
+     "doc": "property IncidentMgr",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "WorkingDirectory",
+     "kind": "property",
+     "dispid": 14,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property WorkingDirectory",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ProcessResults",
+     "kind": "method",
+     "dispid": 15,
+     "params": [],
+     "returns": "void",
+     "doc": "method ProcessResults",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ResultsFiles",
+     "kind": "property",
+     "dispid": 16,
+     "access": "read-only",
+     "params": [],
+     "returns": "SAFEARRAY(String)",
+     "doc": "property ResultsFiles",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFrequencies",
+     "kind": "method",
+     "dispid": 17,
+     "params": [
+      {
+       "name": "nCount",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "freq",
+       "type": "Double*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetFrequencies",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ResultsFile",
+     "kind": "property",
+     "dispid": 18,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property ResultsFile",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMeshCount",
+     "kind": "method",
+     "dispid": 19,
+     "params": [
+      {
+       "name": "pNodeCount",
+       "type": "Int*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "pElementCount",
+       "type": "Int*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetMeshCount",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  }
+ ]
+}

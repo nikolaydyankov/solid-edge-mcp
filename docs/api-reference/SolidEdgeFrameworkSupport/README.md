@@ -1,0 +1,262 @@
+# SolidEdgeFrameworkSupport
+
+Solid Edge FrameworkSupport Type Library
+
+- Type library: `fwksupp.tlb`
+- LIBID: `{943AC5C6-F4DB-11D1-BE00-080036B4D502}` (version 1.0)
+
+> Auto-generated from the installed Solid Edge 2026 type library by `tools/dump_typelibs.py`. Descriptions are the library's own help strings. Signatures use VB-style notation; `[x]` marks optional parameters, `[out]` marks by-reference outputs.
+
+## dispinterface (114)
+
+- [AnnotAlignmentShape](AnnotAlignmentShape.md) (29 members) — 
+- [AnnotAlignmentShapes](AnnotAlignmentShapes.md) (6 members) — 
+- [AnnotInitData](AnnotInitData.md) (16 members) — Stores the data required to create an annotation. Use with AddPMIAnnotations() method. This is the only way to create PMI annotations.
+- [Arc2d](Arc2d.md) (57 members) — An Arc2d graphic object drawn on a sheet or a profile.
+- [Arcs2d](Arcs2d.md) (9 members) — A collection of Arc2d objects.
+- [AreaProperties](AreaProperties.md) (29 members) — 
+- [AreaPropertiesCollection](AreaPropertiesCollection.md) (6 members) — 
+- [BSplineCurve2d](BSplineCurve2d.md) (71 members) — A multi-curved object that contains poles and transition points.
+- [BSplineCurves2d](BSplineCurves2d.md) (8 members) — A collection of BSplineCurve2d objects.
+- [BackDrop](BackDrop.md) (11 members) — Displays graphics in a Window or SheetWindow that serves as a context backdrop for working in paper space.
+- [Balloon](Balloon.md) (99 members) — An annotation object that consists of text contained within a closed shape.
+- [Balloons](Balloons.md) (13 members) — A collection of Balloon objects.
+- [BoltHoleCircle](BoltHoleCircle.md) (39 members) — 
+- [BoltHoleCircles](BoltHoleCircles.md) (10 members) — 
+- [Boundaries2d](Boundaries2d.md) (7 members) — A collection of Boundary2d objects.
+- [Boundary2d](Boundary2d.md) (36 members) — Represents a closed 2-D region.
+- [BoundaryStyle2d](BoundaryStyle2d.md) (11 members) — Provides properties and methods that allow you to change the Fill Style or to override the display characteristics of a Boundary2d object.
+- [BoundingObjects2d](BoundingObjects2d.md) (5 members) — Provides access to the linear geometries that drive the Boundary2d geometry.
+- [CenterLine](CenterLine.md) (47 members) — A linear element that delineates the center of a nonlinear object.
+- [CenterLines](CenterLines.md) (21 members) — A collection of CenterLine objects.
+- [CenterMark](CenterMark.md) (46 members) — Consists of two perpendicular linear elements that form a crosshair pattern at the center point of a curved element.
+- [CenterMarks](CenterMarks.md) (16 members) — A collection of CenterMark objects.
+- [ChamferGeometry2d](ChamferGeometry2d.md) (6 members) — Contains methods and properties for a Line2d object defined as a chamfer.
+- [Circle2d](Circle2d.md) (49 members) — A circle graphic object drawn on a sheet or profile.
+- [Circles2d](Circles2d.md) (7 members) — A collection of Circle2d objects.
+- [CircularPattern2d](CircularPattern2d.md) (12 members) — Represents an occurrence of a circular pattern in a sheet or profile.
+- [CircularPatterns2d](CircularPatterns2d.md) (9 members) — A collection of CircularPattern2d objects.
+- [ComplexString2d](ComplexString2d.md) (44 members) — A string of endpoint-coincident 2-D geometry objects.
+- [ComplexStrings2d](ComplexStrings2d.md) (6 members) — A collection of ComplexString2d objects.
+- [ComponentImage2d](ComponentImage2d.md) (8 members) — 
+- [ComponentImages2d](ComponentImages2d.md) (6 members) — 
+- [Conic2d](Conic2d.md) (41 members) — A Conic2d graphic object drawn on a sheet or profile.
+- [Conics2d](Conics2d.md) (6 members) — A collection of Conic2d objects.
+- [Connector](Connector.md) (45 members) — 
+- [Connectors](Connectors.md) (7 members) — 
+- [CornerAnnotation](CornerAnnotation.md) (68 members) — A corner annotation on a mechanical drawing.
+- [CornerAnnotations](CornerAnnotations.md) (13 members) — A collection of CornerAnnotation objects.
+- [Curve2d](Curve2d.md) (51 members) — An object that passes through a series of points.
+- [Curves2d](Curves2d.md) (6 members) — A collection of Curve2d objects.
+- [DatumFrame](DatumFrame.md) (58 members) — A datum feature on a mechanical drawing.
+- [DatumFrames](DatumFrames.md) (13 members) — A collection of DatumFrame objects.
+- [DatumPoint](DatumPoint.md) (50 members) — An object in the DatumPoints object collection.
+- [DatumPoints](DatumPoints.md) (14 members) — A collection of DatumPoint objects.
+- [DatumTarget](DatumTarget.md) (64 members) — An object in the DatumTargets object collection.
+- [DatumTargets](DatumTargets.md) (13 members) — A collection of DatumTarget objects.
+- [DimInitData](DimInitData.md) (18 members) — Stores the data required to create a dimension.  Use with AddDimension() method.  This is the only way to create PMI dimensions.
+- [DimStyle](DimStyle.md) (191 members) — A virtual object on a specific dimension.
+- [Dimension](Dimension.md) (145 members) — Stores characteristics such as size, distance, and angle.
+- [DimensionStyle](DimensionStyle.md) (200 members) — Consists of a group of parameters that control the dimension format and presentation characteristics.
+- [DimensionStyles](DimensionStyles.md) (10 members) — A collection of DimensionStyle objects.
+- [Dimensions](Dimensions.md) (36 members) — A collection of Dimension objects.
+- [DisplayData](DisplayData.md) (17 members) — 
+- [DrawingObjects](DrawingObjects.md) (5 members) — Contains a single drawing object or a collection of all the drawing objects on a sheet.
+- [DrawingViewStyle](DrawingViewStyle.md) (52 members) — Consists of a group of parameters that control the format and presentation characteristics of captions and lines of drawing views and other view annot
+- [DrawingViewStyles](DrawingViewStyles.md) (8 members) — A collection of DrawingViewStyle objects.
+- [Ellipse2d](Ellipse2d.md) (54 members) — An Ellipse2d graphic object drawn on a sheet or a profile.
+- [Ellipses2d](Ellipses2d.md) (6 members) — A collection of Ellipse2d objects.
+- [EllipticalArc2d](EllipticalArc2d.md) (59 members) — An asymmetrical arc graphic object drawn on a sheet or a profile.
+- [EllipticalArcs2d](EllipticalArcs2d.md) (7 members) — A collection of EllipticalArc2d objects.
+- [FeatureControlFrame](FeatureControlFrame.md) (80 members) — A graphic object used for conveying the acceptable tolerance or variation allowd on a feature or dimension.
+- [FeatureControlFrameDataSet](FeatureControlFrameDataSet.md) (21 members) — A collection of predefined Feature Control Frame property settings.
+- [FeatureControlFrameDataSets](FeatureControlFrameDataSets.md) (7 members) — A collection of FeatureControlFrameDataSet objects.
+- [FeatureControlFrames](FeatureControlFrames.md) (15 members) — A collection of FeatureControlFrame objects.
+- [FilletGeometry2d](FilletGeometry2d.md) (1 members) — Contains methods and properties for an Arc2d object defined as a fillet.
+- [Frame](Frame.md) (7 members) — Contains a set of style properties that specify how a frame is drawn.
+- [GeometryStyle2d](GeometryStyle2d.md) (11 members) — Controls geometric characteristics for 2-D geometry objects.
+- [GostWeldSymbol](GostWeldSymbol.md) (67 members) — Specifies all unique GOST weld types necessary in the fabrication of the weldment.
+- [GostWeldSymbols](GostWeldSymbols.md) (12 members) — A collection of GOST WeldSymbol objects.
+- [Group](Group.md) (72 members) — An object in the Groups object collection.
+- [GroupStyle](GroupStyle.md) (11 members) — Represents the editable style characteristics of the associated Group object.
+- [Groups](Groups.md) (8 members) — A collection of Group objects.
+- [Image2d](Image2d.md) (29 members) — 
+- [Images2d](Images2d.md) (7 members) — 
+- [Leader](Leader.md) (61 members) — A linear object that associates an annotation to a point of reference.
+- [Leaders](Leaders.md) (15 members) — A collection of Leader objects.
+- [Line2d](Line2d.md) (51 members) — A Line2d graphic object drawn on a sheet or profile.
+- [LineString2d](LineString2d.md) (51 members) — An endpoint-connected set of lines drawn as a single object.
+- [LineStrings2d](LineStrings2d.md) (6 members) — A collection of LineString2d objects.
+- [Lines2d](Lines2d.md) (8 members) — A collection of Line2d objects.
+- [PMI](PMI.md) (27 members) — 
+- [PMIModelView](PMIModelView.md) (22 members) — A PMI Model View object.
+- [PMIModelViews](PMIModelViews.md) (6 members) — A collection of PMI Model View objects.
+- [Point2d](Point2d.md) (41 members) — A Point2d graphic object drawn in a document or sheet.
+- [Points2d](Points2d.md) (6 members) — A collection of Point2d objects.
+- [RectangularPattern2d](RectangularPattern2d.md) (19 members) — Represents an occurrence of a rectangular pattern in a sheet or profile.
+- [RectangularPatterns2d](RectangularPatterns2d.md) (7 members) — A collection of RectangularPattern2d objects.
+- [Relation2d](Relation2d.md) (15 members) — Controls the graphic behavior of one or more graphic objects.
+- [Relations2d](Relations2d.md) (29 members) — A collection of Relation2d objects.
+- [Relationships2d](Relationships2d.md) (5 members) — A collection of Relations2d collection objects.
+- [SmartFrame2d](SmartFrame2d.md) (63 members) — A placeholder for an OLE object.
+- [SmartFrame2dDefaults](SmartFrame2dDefaults.md) (12 members) — A set of default properties that are used when an OLE object is attached to a SmartFrame2d object.
+- [SmartFrame2dStyle](SmartFrame2dStyle.md) (31 members) — Holds properties to be used to determine the behavior of a SmartFrame2d object.
+- [SmartFrame2dStyles](SmartFrame2dStyles.md) (7 members) — A collection of SmartFrame2dStyle objects.
+- [SmartFrames2d](SmartFrames2d.md) (7 members) — A collection of SmartFrame2d objects.
+- [SurfaceFinishSymbol](SurfaceFinishSymbol.md) (71 members) — Defines surface roughness, waviness, and any necessary machining lay markings.
+- [SurfaceFinishSymbolDataSet](SurfaceFinishSymbolDataSet.md) (14 members) — A collection of predefined Surface Finish Symbol property settings.
+- [SurfaceFinishSymbolDataSets](SurfaceFinishSymbolDataSets.md) (7 members) — A collection of SurfaceFinishSymbolDataSet objects.
+- [SurfaceFinishSymbols](SurfaceFinishSymbols.md) (14 members) — A collection of SurfaceFinishSymbol objects.
+- [SymbolicPMI](SymbolicPMI.md) (13 members) — Specifies all unique GOST weld types necessary in the fabrication of the weldment.
+- [SymbolicPMIGroup](SymbolicPMIGroup.md) (5 members) — A collection of GOST WeldSymbol objects.
+- [TableStyle](TableStyle.md) (9 members) — Consists of a group of parameters that control the format and presentation characteristics of Tables.
+- [TableStyles](TableStyles.md) (7 members) — A collection of TableStyle objects.
+- [TechnicalRequirement](TechnicalRequirement.md) (11 members) — A Technical Requirements object.
+- [TechnicalRequirements](TechnicalRequirements.md) (6 members) — A collection of Technical Requirements objects.
+- [TextBox](TextBox.md) (66 members) — A rectangular element that contains paragraphs of text or symbols.
+- [TextBoxes](TextBoxes.md) (10 members) — A collection of TextBox objects.
+- [TextEdit](TextEdit.md) (52 members) — A virtual object that has common methods and properties to act on the text data of the associated text.
+- [TextProfile](TextProfile.md) (27 members) — A TextProfile object.
+- [TextProfiles](TextProfiles.md) (5 members) — A collection of TextProfile objects.
+- [VFSet](VFSet.md) (7 members) — A View Filter Set object.
+- [WeldSymbol](WeldSymbol.md) (95 members) — Specifies all unique weld types necessary in the fabrication of the weldment.
+- [WeldSymbolDataSet](WeldSymbolDataSet.md) (22 members) — A collection of predefined Weld Symbol property settings.
+- [WeldSymbolDataSets](WeldSymbolDataSets.md) (7 members) — A collection of WeldSymbolDataSet objects.
+- [WeldSymbols](WeldSymbols.md) (15 members) — A collection of WeldSymbol objects.
+
+## interface (5)
+
+- [_IBspCurve2dAuto](_IBspCurve2dAuto.md) (71 members) — A multi-curved object that contains poles and transition points.
+- [_IBspCurves2dAuto](_IBspCurves2dAuto.md) (8 members) — A collection of BSplineCurve2d objects.
+- [_IEllipArc2dAuto](_IEllipArc2dAuto.md) (59 members) — An asymmetrical arc graphic object drawn on a sheet or a profile.
+- [_IEllipArcs2dAuto](_IEllipArcs2dAuto.md) (7 members) — A collection of EllipticalArc2d objects.
+- [_IFilletGeom2dAuto](_IFilletGeom2dAuto.md) (1 members) — Contains methods and properties for an Arc2d object defined as a fillet.
+
+## enum (120)
+
+All enums are in [enums.md](enums.md).
+
+- [AnchorPointLocationConstants](enums.md#anchorpointlocationconstants) — 
+- [AngularDimensionQuadrantConstants](enums.md#angulardimensionquadrantconstants) — Angular dimension quadrant
+- [Boundary2dStateConstants](enums.md#boundary2dstateconstants) — 
+- [ComponentImageCreationModeConstants](enums.md#componentimagecreationmodeconstants) — 
+- [ConnectorTypeConstants](enums.md#connectortypeconstants) — 
+- [CurveFitTypeConstants](enums.md#curvefittypeconstants) — Used by the Curve.FitType property.
+- [CuttingPlaneLineDisplayStyleConstants](enums.md#cuttingplanelinedisplaystyleconstants) — Cutting Plane Line constants for display style.
+- [DimAngularCoordnateOrientationConstants](enums.md#dimangularcoordnateorientationconstants) — Angular Coordinate Dimension Orientation
+- [DimAngularUnitConstants](enums.md#dimangularunitconstants) — Dimension Angular Units
+- [DimAxisModeConstants](enums.md#dimaxismodeconstants) — Dimension Axis Modes
+- [DimBalloonDirTypeConstants](enums.md#dimballoondirtypeconstants) — Dimension Chained Balloon Direction Types
+- [DimBalloonTypeConstants](enums.md#dimballoontypeconstants) — Dimension Balloon Types
+- [DimBreakPositionConstants](enums.md#dimbreakpositionconstants) — Dimension Break Positions
+- [DimCalloutBalloonBreaklineDirectionConstants](enums.md#dimcalloutballoonbreaklinedirectionconstants) — Breakline direction for callout and balloon
+- [DimCalloutLeaderTextConnectionPointConstants](enums.md#dimcalloutleadertextconnectionpointconstants) — Connection point of callout text with leader or breakline
+- [DimCalloutTextWidthModeConstants](enums.md#dimcallouttextwidthmodeconstants) — Callout Text Width Mode Constants.
+- [DimCenterlineTypeConstants](enums.md#dimcenterlinetypeconstants) — Centerline Types
+- [DimChamferModeConstants](enums.md#dimchamfermodeconstants) — Chamfer Dimension Modes
+- [DimCommonOriginTypeConstants](enums.md#dimcommonorigintypeconstants) — Dimension Common Origin Types
+- [DimCoordTextPositionConstants](enums.md#dimcoordtextpositionconstants) — Dimension Coordinate Text Position
+- [DimDMSRoundOffTypeConstants](enums.md#dimdmsroundofftypeconstants) — Dimension Angle Degree-Minute-Sec Round off
+- [DimDatumPointTypeConstants](enums.md#dimdatumpointtypeconstants) — Datum Point Types
+- [DimDatumTargetLeaderTypeConstants](enums.md#dimdatumtargetleadertypeconstants) — Datum Target Leader Types
+- [DimDatumTargetTermTypeConstants](enums.md#dimdatumtargettermtypeconstants) — Dimension Datum Target Terminator Type
+- [DimDatumTargetTypeConstants](enums.md#dimdatumtargettypeconstants) — Datum Target Type
+- [DimDatumTermTypeConstants](enums.md#dimdatumtermtypeconstants) — Dimension Datum Terminator Type
+- [DimDecimalRoundOffTypeConstants](enums.md#dimdecimalroundofftypeconstants) — Dimension Decimal Round off
+- [DimDelimiterTypeConstants](enums.md#dimdelimitertypeconstants) — Dimension Delimiter Types
+- [DimDispTypeConstants](enums.md#dimdisptypeconstants) — Dimension Display Types
+- [DimDualUnitPositionConstants](enums.md#dimdualunitpositionconstants) — Constants for Dual Unit Position
+- [DimFCFLeaderTextConnectionPointConstants](enums.md#dimfcfleadertextconnectionpointconstants) — Connection point of FCF text with leader or breakline
+- [DimFCFOrientationConstants](enums.md#dimfcforientationconstants) — Feature control frame orientation
+- [DimFractionRoundOffTypeConstants](enums.md#dimfractionroundofftypeconstants) — Dimension Fraction Round off
+- [DimGostWeldPermanentJointTypeConstants](enums.md#dimgostweldpermanentjointtypeconstants) — GOST Weld Permanent Joint Type
+- [DimGostWeldTerminatorTypeConstants](enums.md#dimgostweldterminatortypeconstants) — GOST Weld Terminator Side Type
+- [DimGroupMemberTypeConstants](enums.md#dimgroupmembertypeconstants) — Dimension Group Type
+- [DimHoleShaftSeparatorTypeConstants](enums.md#dimholeshaftseparatortypeconstants) — Constants for Hole Shaft Separator
+- [DimItemNumDirConstants](enums.md#dimitemnumdirconstants) — Defines item numbers of balloons connected to alignment shape and part list based on the order in which balloons are placed around the drawing view.
+- [DimLimitTextArrangmentConstants](enums.md#dimlimittextarrangmentconstants) — Dimension Limit Text Arrangment
+- [DimLineDisplayTypeConstants](enums.md#dimlinedisplaytypeconstants) — Dimension Line Display Type
+- [DimLinearUnitConstants](enums.md#dimlinearunitconstants) — Dimension Linear Units
+- [DimNTSTypeConstants](enums.md#dimntstypeconstants) — Dimension NTS Type
+- [DimOffsetLeaderTypeConstants](enums.md#dimoffsetleadertypeconstants) — Dimension Offset Leader Type
+- [DimProjArcConstants](enums.md#dimprojarcconstants) — Dimension Radial Projection Arc
+- [DimProjDisplayTypeConstants](enums.md#dimprojdisplaytypeconstants) — Dimension Projection Line Display Types
+- [DimProjTolZonePositionConstants](enums.md#dimprojtolzonepositionconstants) — Dimension Projection Tolerance Zone Type
+- [DimReattachStatusConstants](enums.md#dimreattachstatusconstants) — Dimension Reattach Status
+- [DimRoundOffTypeConstants](enums.md#dimroundofftypeconstants) — Dimension Round Off Types
+- [DimRoundUpTypeConstants](enums.md#dimrounduptypeconstants) — Dimension RoundUp Types
+- [DimScaleModeConstants](enums.md#dimscalemodeconstants) — Dimension Scale Modes
+- [DimStackFractionSizeConstants](enums.md#dimstackfractionsizeconstants) — Dimension Stack Fraction Size
+- [DimStackFractionTypeConstants](enums.md#dimstackfractiontypeconstants) — Dimension Stack Fraction Types
+- [DimStatusConstants](enums.md#dimstatusconstants) — Dimension Status
+- [DimStyleDatumFrameShapeConstants](enums.md#dimstyledatumframeshapeconstants) — Datum Frame shape
+- [DimStyleSecondaryUnitSeparatorConstants](enums.md#dimstylesecondaryunitseparatorconstants) — Secondary Unit Separator
+- [DimStyleSymbolFontConstants](enums.md#dimstylesymbolfontconstants) — Dimension Symbol Font
+- [DimSurfTextureLaySymTypeConstants](enums.md#dimsurftexturelaysymtypeconstants) — Surface Finish Texture Lay Symbol Types
+- [DimSurfTextureSymTypeConstants](enums.md#dimsurftexturesymtypeconstants) — Surface Finish Texture Symbol Types
+- [DimSymbolPositionConstants](enums.md#dimsymbolpositionconstants) — Dimension Symbol Positions
+- [DimTermDisplayTypeConstants](enums.md#dimtermdisplaytypeconstants) — Dimension Terminators Display Type
+- [DimTermTypeConstants](enums.md#dimtermtypeconstants) — Dimension Terminators Types
+- [DimTextFontStyleConstants](enums.md#dimtextfontstyleconstants) — Dimension Text Font Styles
+- [DimTextOrientationConstants](enums.md#dimtextorientationconstants) — Dimension Text Orientation
+- [DimTextPositionConstants](enums.md#dimtextpositionconstants) — Dimension Text Position
+- [DimToleranceTextHorizontalAlignOptionsConstants](enums.md#dimtolerancetexthorizontalalignoptionsconstants) — Constants for Tolerance Text Horizontal Alignemnt
+- [DimTypeConstants](enums.md#dimtypeconstants) — Dimension Types
+- [DimViewCPLCaptionLocationConstants](enums.md#dimviewcplcaptionlocationconstants) — Cutting Plane Caption Location
+- [DimViewCaptionLocationConstants](enums.md#dimviewcaptionlocationconstants) — Drawing View Caption Location
+- [DimViewCuttingPlaneDisplayTypeConstants](enums.md#dimviewcuttingplanedisplaytypeconstants) — Dimension View Cutting Plane Display Type
+- [DimViewPlaneDisplayTypeConstants](enums.md#dimviewplanedisplaytypeconstants) — Dimension View Plane Display Type
+- [DimWeldDashLineTypeConstants](enums.md#dimwelddashlinetypeconstants) — Dimension Weld Dash Line Types
+- [DimWeldModifierConstants](enums.md#dimweldmodifierconstants) — 
+- [DimWeldTailTypeConstants](enums.md#dimweldtailtypeconstants) — Weld Tail Type
+- [DimWeldTreatmentTypeConstants](enums.md#dimweldtreatmenttypeconstants) — Weld Treatement Types
+- [DimWeldTypeConstants](enums.md#dimweldtypeconstants) — Weld Types
+- [DimensionOrientationConstants](enums.md#dimensionorientationconstants) — Dimension Orientation
+- [DisplayTypeConstants](enums.md#displaytypeconstants) — Predefined Values for DisplayType
+- [DrawingViewAnnotationTypeConstants](enums.md#drawingviewannotationtypeconstants) — Drawing View Annotation Type constants for defining captions.
+- [DrawingViewCaptionTextAlignment](enums.md#drawingviewcaptiontextalignment) — Drawing View Caption Text Alignment constants
+- [DrawingViewCaptionTypeConstants](enums.md#drawingviewcaptiontypeconstants) — Drawing View Type constants for defining captions.
+- [DrawingViewStyleSheetNumberLocationConstants](enums.md#drawingviewstylesheetnumberlocationconstants) — Constants for Sheet Number Location for cutting planes and view planes.
+- [DynamicGridSpacingConstants](enums.md#dynamicgridspacingconstants) — Grid Spacing Constants
+- [FrameShapeConstants](enums.md#frameshapeconstants) — Predefined Values for FrameShape
+- [Geom2dFormConstants](enums.md#geom2dformconstants) — Form Constants
+- [Geom2dOrientationConstants](enums.md#geom2dorientationconstants) — Orientation Constants
+- [Geom2dScopeConstants](enums.md#geom2dscopeconstants) — Scope Constants
+- [GridTypeConstants](enums.md#gridtypeconstants) — Grid Type Constants
+- [HandleType](enums.md#handletype) — Handle Type Constants
+- [LayoutElementTypeConstants](enums.md#layoutelementtypeconstants) — 
+- [PMIEditDirectionConstants](enums.md#pmieditdirectionconstants) — Enumerates the PMI dimension edit direction – will be used to set the edit direction of locked PMI dimensions
+- [PMIModelViewStandardOrientationConstants](enums.md#pmimodelviewstandardorientationconstants) — PMI Model View Standard View Orientation
+- [PMIRenderModeConstants](enums.md#pmirendermodeconstants) — PMI Model View Render Mode
+- [PatternOffsetTypeConstants](enums.md#patternoffsettypeconstants) — Pattern Offset Type Constants
+- [PlacementMethodConstants](enums.md#placementmethodconstants) — Predefined Values specifying placement methods for Insert command
+- [ReferencedObjectTypeConstants](enums.md#referencedobjecttypeconstants) — Referenced Object Type Constants
+- [SizeModeConstants](enums.md#sizemodeconstants) — Predefined Values for when links are updated
+- [StaggerTypeConstants](enums.md#staggertypeconstants) — Stagger Type Constants
+- [SubfixAlignmentConstants](enums.md#subfixalignmentconstants) — 
+- [TableStyleLineTypeConstants](enums.md#tablestylelinetypeconstants) — Table Style Line Type
+- [TextBorderTypeConstants](enums.md#textbordertypeconstants) — Border Type
+- [TextBulletTypeConstants](enums.md#textbullettypeconstants) — Text Bullet Types
+- [TextControlTypeConstants](enums.md#textcontroltypeconstants) — Text Control Types
+- [TextFlowDirectionConstants](enums.md#textflowdirectionconstants) — Text Flow Direction
+- [TextFlowOrientationConstants](enums.md#textfloworientationconstants) — Text Flow Orientation
+- [TextFractionAlignConstants](enums.md#textfractionalignconstants) — Text Fraction Align Types
+- [TextFractionSizeConstants](enums.md#textfractionsizeconstants) — Text Fraction Sizes
+- [TextFractionTypeConstants](enums.md#textfractiontypeconstants) — Text Fraction Types
+- [TextHorizontalAlignmentConstants](enums.md#texthorizontalalignmentconstants) — Horizontal Alignment
+- [TextJustificationConstants](enums.md#textjustificationconstants) — Justification
+- [TextLineSpacingTypeConstants](enums.md#textlinespacingtypeconstants) — Text Line Spacing Types
+- [TextNumberFormatConstants](enums.md#textnumberformatconstants) — Text Number Format
+- [TextNumberJustificationConstants](enums.md#textnumberjustificationconstants) — Text Number Justification
+- [TextNumberTypeConstants](enums.md#textnumbertypeconstants) — Text Number Types
+- [TextPlacementTypeConstants](enums.md#textplacementtypeconstants) — Text Placement Types
+- [TextSelectConstants](enums.md#textselectconstants) — Constants used with TextEdit.SetSelect
+- [TextSpecialIndentTypeConstants](enums.md#textspecialindenttypeconstants) — Text Special Indent Types
+- [TextTabTypeConstants](enums.md#texttabtypeconstants) — Text Tab Types
+- [TextVerticalAlignmentConstants](enums.md#textverticalalignmentconstants) — Vertical Alignment
+- [UpdateOptionConstants](enums.md#updateoptionconstants) — Predefined Values for when links are updated
+- [WeldSymbolFlagDirectionConstants](enums.md#weldsymbolflagdirectionconstants) — Weld symbol 'weld in field' flag direction
+
+## Omitted vtable interfaces (109)
+
+These `_I<Name>Auto` interfaces are the early-bound vtable twins of the dispinterfaces above (same members); see the JSON dump for them.

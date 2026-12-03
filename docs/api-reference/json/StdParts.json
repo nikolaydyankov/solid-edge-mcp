@@ -1,0 +1,684 @@
+{
+ "name": "StdParts",
+ "doc": "StdParts 1.0 Type Library",
+ "file": "StdParts\\StdParts.tlb",
+ "guid": "{DB33F102-2FBF-4996-AAA4-4400E8330B8D}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "CPFCOM",
+   "kind": "coclass",
+   "guid": "{EC61C63E-1598-4871-832C-6F3714920CE5}",
+   "doc": "PFCOM Class",
+   "implements": [
+    {
+     "name": "IPFCOM",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IPFCOM",
+   "kind": "dispinterface",
+   "guid": "{A366B2D9-FD34-49CB-AF2F-C43E545AAF03}",
+   "doc": "IPFCOM Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Init",
+     "kind": "method",
+     "dispid": 100,
+     "params": [
+      {
+       "name": "createDatabase",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "method Init",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectPart",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "filePath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "method SelectPart",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Dispose",
+     "kind": "method",
+     "dispid": 8,
+     "params": [],
+     "returns": "void",
+     "doc": "method Dispose",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GeneratePart",
+     "kind": "method",
+     "dispid": 4,
+     "params": [
+      {
+       "name": "partID",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "CADVisible",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "cad",
+       "type": "IUnknown*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "String",
+     "doc": "method GeneratePart",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GenerateParts",
+     "kind": "method",
+     "dispid": 5,
+     "params": [
+      {
+       "name": "partIDs",
+       "type": "SAFEARRAY(Long)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "cad",
+       "type": "IUnknown*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "CADVisible",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "method GenerateParts",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Start",
+     "kind": "method",
+     "dispid": 6,
+     "params": [],
+     "returns": "void",
+     "doc": "method Start",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Close",
+     "kind": "method",
+     "dispid": 7,
+     "params": [],
+     "returns": "void",
+     "doc": "method Close",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SaveSettings",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "ToRegistryOnly",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "method SaveSettings",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LoadSettings",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "SMAPFolder",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "method LoadSettings",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PFFilter",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "SAFEARRAY(String)",
+     "doc": "property PFFilter",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DBName",
+     "kind": "property",
+     "dispid": 11,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property DBName",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DBType",
+     "kind": "property",
+     "dispid": 13,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property DBType",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SMAPFolder",
+     "kind": "property",
+     "dispid": 14,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property SMAPFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "WorkingFolder",
+     "kind": "property",
+     "dispid": 15,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property WorkingFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StandardFolder",
+     "kind": "property",
+     "dispid": 16,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property StandardFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Prefix",
+     "kind": "property",
+     "dispid": 17,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property Prefix",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Suffix",
+     "kind": "property",
+     "dispid": 18,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property Suffix",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CategoryDescriptionFolder",
+     "kind": "property",
+     "dispid": 19,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property CategoryDescriptionFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "StandardPartsVersioningSubFolder",
+     "kind": "property",
+     "dispid": 20,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property StandardPartsVersioningSubFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ParentPartsSubfolder",
+     "kind": "property",
+     "dispid": 21,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property ParentPartsSubfolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PreviewsSubfolder",
+     "kind": "property",
+     "dispid": 22,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property PreviewsSubfolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UseIdenticalParts",
+     "kind": "property",
+     "dispid": 23,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property UseIdenticalParts",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "EmbedObjectInDraft",
+     "kind": "property",
+     "dispid": 24,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property EmbedObjectInDraft",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UseCategoryDescription",
+     "kind": "property",
+     "dispid": 25,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property UseCategoryDescription",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CopyToWorkingFolder",
+     "kind": "property",
+     "dispid": 26,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property CopyToWorkingFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AccessCopyToWorkingFolder",
+     "kind": "property",
+     "dispid": 27,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property AccessCopyToWorkingFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PropertyForStoringPartName",
+     "kind": "property",
+     "dispid": 28,
+     "access": "read-only",
+     "params": [],
+     "returns": "Long",
+     "doc": "property PropertyForStoringPartName",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreatingOfFolders",
+     "kind": "property",
+     "dispid": 29,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property CreatingOfFolders",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "VersionOfStandardParts",
+     "kind": "property",
+     "dispid": 30,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property VersionOfStandardParts",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ReadOnlyAfterGenerate",
+     "kind": "property",
+     "dispid": 31,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property ReadOnlyAfterGenerate",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LastError",
+     "kind": "property",
+     "dispid": 32,
+     "access": "read-only",
+     "params": [],
+     "returns": "Long",
+     "doc": "property LastError",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LastErrorDescription",
+     "kind": "property",
+     "dispid": 33,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property LastErrorDescription",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDocByGUID",
+     "kind": "method",
+     "dispid": 34,
+     "params": [
+      {
+       "name": "guidArr",
+       "type": "SAFEARRAY(String)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "cats",
+       "type": "SAFEARRAY(String)",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "SortBy",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "method GetDocByGUID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDocByID",
+     "kind": "method",
+     "dispid": 35,
+     "params": [
+      {
+       "name": "id",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "method GetDocByID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLicense",
+     "kind": "method",
+     "dispid": 36,
+     "params": [
+      {
+       "name": "partID",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "method GetLicense",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetTeamCenterID",
+     "kind": "method",
+     "dispid": 37,
+     "params": [
+      {
+       "name": "path",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ItemID",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "RevID",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ItemName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "method GetTeamCenterID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsStandardPart",
+     "kind": "method",
+     "dispid": 38,
+     "params": [
+      {
+       "name": "FullFilePath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "method IsStandardPart",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDocPropsByID",
+     "kind": "method",
+     "dispid": 39,
+     "params": [
+      {
+       "name": "id",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "method GetDocPropsByID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectFromAppDB",
+     "kind": "method",
+     "dispid": 42,
+     "params": [
+      {
+       "name": "SQL",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(Variant)",
+     "doc": "method SelectFromAppDB",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DBServer",
+     "kind": "property",
+     "dispid": 43,
+     "access": "read-only",
+     "params": [],
+     "returns": "String",
+     "doc": "property DBServer",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectPartByID",
+     "kind": "method",
+     "dispid": 40,
+     "params": [
+      {
+       "name": "partID",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "method SelectPartByID",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindOriginDoc",
+     "kind": "method",
+     "dispid": 44,
+     "params": [
+      {
+       "name": "filePath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "SAFEARRAY(String)",
+     "doc": "method FindOriginDoc",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UseAssemblyAsWorkingFolder",
+     "kind": "property",
+     "dispid": 53,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property UseAssemblyAsWorkingFolder",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AccessUseAssemblyAsWorkingFolder",
+     "kind": "property",
+     "dispid": 54,
+     "access": "read/write",
+     "params": [],
+     "returns": "Boolean",
+     "doc": "property AccessUseAssemblyAsWorkingFolder",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,436 @@
+{
+ "name": "refattrlib",
+ "doc": "",
+ "file": "REFATTR.tlb",
+ "guid": "{31039810-9535-11CE-91D1-080036661F02}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "RefAttr",
+   "kind": "dispinterface",
+   "guid": "{CD798350-0622-11CE-91D1-080036661F02}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "_Reference",
+     "kind": "property",
+     "dispid": 0,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_Site",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_Properties",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Quantity",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Name",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "Char*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "User1",
+     "kind": "property",
+     "dispid": 5,
+     "params": [],
+     "returns": "Char*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "User2",
+     "kind": "property",
+     "dispid": 6,
+     "params": [],
+     "returns": "Char*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "RefAttr2",
+   "kind": "dispinterface",
+   "guid": "{0452B1EF-80C5-4B77-A419-3BBB7A47716E}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "_Reference",
+     "kind": "property",
+     "dispid": 0,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_Site",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_Properties",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Quantity",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Name",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "UShort*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "User1",
+     "kind": "property",
+     "dispid": 5,
+     "params": [],
+     "returns": "UShort*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "User2",
+     "kind": "property",
+     "dispid": 6,
+     "params": [],
+     "returns": "UShort*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "AsmPhysPropsAttrs",
+   "kind": "dispinterface",
+   "guid": "{1DF20990-C109-11CE-ADDF-08003601EC0E}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Volume",
+     "kind": "property",
+     "dispid": 0,
+     "params": [],
+     "returns": "Double",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Area",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Double",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Mass",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Double",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CenterOfMass",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CenterOfVolume",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GlobalMomentsOfInertia",
+     "kind": "property",
+     "dispid": 5,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PrincipleAxis1",
+     "kind": "property",
+     "dispid": 6,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PrincipleAxis2",
+     "kind": "property",
+     "dispid": 7,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PrincipleAxis3",
+     "kind": "property",
+     "dispid": 8,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PrincipleMomentOfInertia",
+     "kind": "property",
+     "dispid": 9,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RadiiOfGyration",
+     "kind": "property",
+     "dispid": 10,
+     "params": [],
+     "returns": "CARRAY(Double)",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RelativeAccuracy",
+     "kind": "property",
+     "dispid": 11,
+     "params": [],
+     "returns": "Double",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AssemblyIsSick",
+     "kind": "property",
+     "dispid": 12,
+     "params": [],
+     "returns": "Short",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UpToDate",
+     "kind": "property",
+     "dispid": 13,
+     "params": [],
+     "returns": "Short",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Identification",
+   "kind": "dispinterface",
+   "guid": "{42D31160-E2A9-11CE-951B-080036892C02}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Name",
+     "kind": "property",
+     "dispid": 0,
+     "params": [],
+     "returns": "Char*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ODBC_ID",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ODBC_PATH",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Char*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreationID",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "ULong",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Identification2",
+   "kind": "dispinterface",
+   "guid": "{79D23E30-2BC4-4FAC-B8F1-86F194E53422}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Name",
+     "kind": "property",
+     "dispid": 0,
+     "params": [],
+     "returns": "UShort*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ODBC_ID",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ODBC_PATH",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "UShort*",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreationID",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "ULong",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "__IdentificationNoCopy",
+   "kind": "module",
+   "guid": "{42D31163-E2A9-11CE-951B-080036892C02}",
+   "doc": ""
+  },
+  {
+   "name": "__Identification2NoCopy",
+   "kind": "module",
+   "guid": "{79D23E33-2BC4-4FAC-B8F1-86F194E53422}",
+   "doc": ""
+  }
+ ]
+}

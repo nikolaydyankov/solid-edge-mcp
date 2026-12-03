@@ -1,0 +1,383 @@
+[
+ {
+  "lib": "SolidEdgeFramework",
+  "file": "framewrk.tlb",
+  "doc": "Solid Edge Framework Type Library",
+  "folder": "SolidEdgeFramework",
+  "counts": {
+   "enum": 113,
+   "interface": 177,
+   "dispinterface": 124,
+   "coclass": 44,
+   "alias": 5,
+   "struct": 2
+  },
+  "members": 1882,
+  "guid": "{8A7EFA3A-F000-11D1-BDFC-080036B4D502}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SolidEdgeFrameworkSupport",
+  "file": "fwksupp.tlb",
+  "doc": "Solid Edge FrameworkSupport Type Library",
+  "folder": "SolidEdgeFrameworkSupport",
+  "counts": {
+   "interface": 114,
+   "dispinterface": 114,
+   "enum": 120
+  },
+  "members": 3296,
+  "guid": "{943AC5C6-F4DB-11D1-BE00-080036B4D502}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SolidEdgePart",
+  "file": "Part.tlb",
+  "doc": "Solid Edge Part Type Library",
+  "folder": "SolidEdgePart",
+  "counts": {
+   "interface": 456,
+   "dispinterface": 459,
+   "enum": 176
+  },
+  "members": 9060,
+  "guid": "{8A7EFA42-F000-11D1-BDFC-080036B4D502}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SolidEdgeAssembly",
+  "file": "assembly.tlb",
+  "doc": "Solid Edge Assembly Type Library",
+  "folder": "SolidEdgeAssembly",
+  "counts": {
+   "interface": 144,
+   "dispinterface": 144,
+   "enum": 75
+  },
+  "members": 2506,
+  "guid": "{3E2B3BD4-F0B9-11D1-BDFD-080036B4D502}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SolidEdgeDraft",
+  "file": "draft.tlb",
+  "doc": "Solid Edge Draft Type Library",
+  "folder": "SolidEdgeDraft",
+  "counts": {
+   "dispinterface": 99,
+   "interface": 98,
+   "enum": 78,
+   "alias": 1
+  },
+  "members": 2192,
+  "guid": "{3E2B3BDC-F0B9-11D1-BDFD-080036B4D502}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SolidEdgeGeometry",
+  "file": "geometry.tlb",
+  "doc": "Solid Edge Geometry Type Library",
+  "folder": "SolidEdgeGeometry",
+  "counts": {
+   "dispinterface": 34,
+   "interface": 34,
+   "enum": 5,
+   "struct": 1
+  },
+  "members": 417,
+  "guid": "{3E2B3BE1-F0B9-11D1-BDFD-080036B4D502}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SolidEdgeConstants",
+  "file": "constant.tlb",
+  "doc": "Solid Edge Constants Type Library",
+  "folder": "SolidEdgeConstants",
+  "counts": {
+   "enum": 745,
+   "alias": 8,
+   "module": 1
+  },
+  "members": 0,
+  "guid": "{C467A6F5-27ED-11D2-BE30-080036B4D502}",
+  "version": "1.0"
+ },
+ {
+  "lib": "RevisionManager",
+  "file": "RevMgr.tlb",
+  "doc": "Solid Edge Revision Manager Object Library (Deprecated)",
+  "folder": "RevisionManager",
+  "counts": {
+   "enum": 16,
+   "dispinterface": 7,
+   "coclass": 7
+  },
+  "members": 158,
+  "guid": "{DF778D1A-0AA4-11D1-BC6E-0800360E1E02}",
+  "version": "1.0"
+ },
+ {
+  "lib": "DesignManager",
+  "file": "DesMgr.tlb",
+  "doc": "Solid Edge Design Manager Object Library",
+  "folder": "DesignManager",
+  "counts": {
+   "enum": 16,
+   "dispinterface": 7,
+   "coclass": 7
+  },
+  "members": 155,
+  "guid": "{427C71BD-B200-4421-AB49-12DA610B369E}",
+  "version": "1.0"
+ },
+ {
+  "lib": "StructureEditor",
+  "file": "StructureEditor.tlb",
+  "doc": "Solid Edge Structure Editor Object Library",
+  "folder": "StructureEditor",
+  "counts": {
+   "dispinterface": 3,
+   "coclass": 3
+  },
+  "members": 53,
+  "guid": "{A91AA076-8091-48A7-9F9B-B59BDAF78127}",
+  "version": "1.0"
+ },
+ {
+  "lib": "DDMSEAPILib",
+  "file": "ddmseapi.tlb",
+  "doc": "Dynamic Designer Motion Solid Edge Type Library",
+  "folder": "DDMSEAPILib",
+  "counts": {
+   "coclass": 46,
+   "dispinterface": 47,
+   "enum": 17
+  },
+  "members": 649,
+  "guid": "{5FC1B7D8-1CDE-4784-B1C1-DA062DEE7FAD}",
+  "version": "1.0"
+ },
+ {
+  "lib": "CAEInterfaces",
+  "file": "CAEInterfaces.tlb",
+  "doc": "CAEInterfaces 1.0 Type Library",
+  "folder": "CAEInterfaces",
+  "counts": {
+   "dispinterface": 14,
+   "alias": 2,
+   "enum": 2
+  },
+  "members": 121,
+  "guid": "{AAAC8060-4AD5-101B-B826-00DD01103DE1}",
+  "version": "1.0"
+ },
+ {
+  "lib": "FEAnalysisAdaptorLib",
+  "file": "FEAnalysisAdaptor.tlb",
+  "doc": "FEAnalysisAdaptor 1.0 Type Library",
+  "folder": "FEAnalysisAdaptorLib",
+  "counts": {
+   "coclass": 6,
+   "dispinterface": 6
+  },
+  "members": 4,
+  "guid": "{4BCB26FC-5C89-43E5-BA88-D30247FBF5BD}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SEInstallDataLib",
+  "file": "InstallData.tlb",
+  "doc": "Solid Edge Install Data Library",
+  "folder": "SEInstallDataLib",
+  "counts": {
+   "coclass": 1,
+   "dispinterface": 1
+  },
+  "members": 12,
+  "guid": "{42E04299-18A0-11D5-BBB2-00C04F79BEA5}",
+  "version": "1.0"
+ },
+ {
+  "lib": "PARTDYNATTR",
+  "file": "partattr.tlb",
+  "doc": "Part Dynamic Attributes Type Library",
+  "folder": "PARTDYNATTR",
+  "counts": {
+   "dispinterface": 3,
+   "module": 2
+  },
+  "members": 21,
+  "guid": "{6D683D60-FA27-11D1-A271-0800362BDC02}",
+  "version": "1.0"
+ },
+ {
+  "lib": "refattrlib",
+  "file": "REFATTR.tlb",
+  "doc": "",
+  "folder": "refattrlib",
+  "counts": {
+   "dispinterface": 5,
+   "module": 2
+  },
+  "members": 36,
+  "guid": "{31039810-9535-11CE-91D1-080036661F02}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SEPreviewLib",
+  "file": "SEPreview.tlb",
+  "doc": "SEPreview ActiveX Control module",
+  "folder": "SEPreviewLib",
+  "counts": {
+   "dispinterface": 2,
+   "coclass": 1
+  },
+  "members": 10,
+  "guid": "{7940C9BD-91D6-4884-8967-659987ACAC0A}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SeThumbnailLib",
+  "file": "SeThumbnail.tlb",
+  "doc": "SeThumbnail 1.0 Type Library",
+  "folder": "SeThumbnailLib",
+  "counts": {
+   "coclass": 2,
+   "dispinterface": 1,
+   "interface": 1
+  },
+  "members": 1,
+  "guid": "{4F322DC8-10E3-40F4-AA89-4367BA4FA755}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SE3DTRANSLib",
+  "file": "SE3Dtrans.tlb",
+  "doc": "SE3Dtrans 1.0 Type Library",
+  "folder": "SE3DTRANSLib",
+  "counts": {
+   "coclass": 4,
+   "interface": 5
+  },
+  "members": 0,
+  "guid": "{CC13ED95-5B97-4B36-8AA4-546860079EAF}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SEAcisTransLib",
+  "file": "SEAcisTrans.tlb",
+  "doc": "SEAcisTrans 1.0 Type Library",
+  "folder": "SEAcisTransLib",
+  "counts": {
+   "coclass": 1,
+   "interface": 2
+  },
+  "members": 0,
+  "guid": "{823C4DDE-D9A5-4F3A-96C8-4D500ED73D9B}",
+  "version": "1.0"
+ },
+ {
+  "lib": "EdgeManagerLib",
+  "file": "EdgeManager.tlb",
+  "doc": "EdgeManager 1.0 Type Library",
+  "folder": "EdgeManagerLib",
+  "counts": {
+   "coclass": 22
+  },
+  "members": 0,
+  "guid": "{934F7164-E501-4BE7-ABF6-021AABF55E49}",
+  "version": "1.0"
+ },
+ {
+  "lib": "StdParts",
+  "file": "StdParts\\StdParts.tlb",
+  "doc": "StdParts 1.0 Type Library",
+  "folder": "StdParts",
+  "counts": {
+   "coclass": 1,
+   "dispinterface": 1
+  },
+  "members": 44,
+  "guid": "{DB33F102-2FBF-4996-AAA4-4400E8330B8D}",
+  "version": "1.0"
+ },
+ {
+  "lib": "PFCOM",
+  "file": "StdParts\\PFCOM.tlb",
+  "doc": "PFCOM",
+  "folder": "PFCOM",
+  "counts": {
+   "coclass": 1,
+   "enum": 5,
+   "dispinterface": 1
+  },
+  "members": 59,
+  "guid": "{444657C2-CC6B-4DCF-B835-8C653AE63528}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SERecordAndPublish",
+  "file": "SERecordAndPublish\\SERecordAndPublish.tlb",
+  "doc": "",
+  "folder": "SERecordAndPublish",
+  "counts": {
+   "coclass": 1,
+   "interface": 2
+  },
+  "members": 0,
+  "guid": "{F1CAC65B-F28D-4081-977F-9330BDD40BA7}",
+  "version": "226.0"
+ },
+ {
+  "lib": "DATAPATHLib",
+  "file": "DataPath.tlb",
+  "doc": "DataPath 1.0 Type Library",
+  "folder": "DATAPATHLib",
+  "counts": {
+   "interface": 1
+  },
+  "members": 0,
+  "guid": "{FFE478E7-3FA9-11D3-BEF5-080036D7B302}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SolidEdgeGateway",
+  "file": "SolidEdgeGateway.tlb",
+  "doc": "",
+  "folder": "SolidEdgeGateway",
+  "counts": {
+   "coclass": 2,
+   "dispinterface": 3
+  },
+  "members": 5,
+  "guid": "{05406F26-4B8F-407A-8750-D81A82CE14A8}",
+  "version": "226.0"
+ },
+ {
+  "lib": "InsightConnect",
+  "file": "iCnct.tlb",
+  "doc": "Solid Edge View And Markup Object Library",
+  "folder": "InsightConnect",
+  "counts": {
+   "enum": 1,
+   "dispinterface": 1,
+   "coclass": 1
+  },
+  "members": 11,
+  "guid": "{0E6AA0AE-9E97-4440-B6E0-41E3FF654FFE}",
+  "version": "1.0"
+ },
+ {
+  "lib": "SEElectricalConnector",
+  "file": "SEElectricalConnector.tlb",
+  "doc": "",
+  "folder": "SEElectricalConnector",
+  "counts": {
+   "interface": 1,
+   "coclass": 1
+  },
+  "members": 0,
+  "guid": "{A3B22E58-92DE-4410-B148-35A64615E502}",
+  "version": "226.0"
+ }
+]

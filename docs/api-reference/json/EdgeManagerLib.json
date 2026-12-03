@@ -1,0 +1,295 @@
+{
+ "name": "EdgeManagerLib",
+ "doc": "EdgeManager 1.0 Type Library",
+ "file": "EdgeManager.tlb",
+ "guid": "{934F7164-E501-4BE7-ABF6-021AABF55E49}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "EDGEMANAGERAddInEvents",
+   "kind": "coclass",
+   "guid": "{FD4645A2-3167-440B-AA2F-B440E144D921}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEAddInEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "Commands",
+   "kind": "coclass",
+   "guid": "{28175248-9930-4A1E-A8DF-E4E117DB43C7}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "IUnknown",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERCommand",
+   "kind": "coclass",
+   "guid": "{12E2E139-DEFD-499A-BDD1-FD4A19AE181A}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "IUnknown",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERApplicationEvents",
+   "kind": "coclass",
+   "guid": "{D1E02795-5DBF-4A40-9F8A-58993F13D215}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "IUnknown",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERApplicationWindowEvents",
+   "kind": "coclass",
+   "guid": "{129A7C91-EF05-4D2F-AFDE-A0C73FC2825F}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "IUnknown",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERFileUIEvents",
+   "kind": "coclass",
+   "guid": "{13C76E4C-78EF-4CAC-B560-00D67354F01F}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEFileUIEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERFeatureLibraryEvents",
+   "kind": "coclass",
+   "guid": "{BA574906-FE1C-40C0-B6DE-2B060BFF22BF}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEFeatureLibraryEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "CommandEvents",
+   "kind": "coclass",
+   "guid": "{31C948CB-EC74-46D8-884E-08E7DD4DA2B6}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISECommandEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "MouseEvents",
+   "kind": "coclass",
+   "guid": "{4EB18198-9485-4372-93C8-7628018C1F83}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEMouseEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "CommandWindowEvents",
+   "kind": "coclass",
+   "guid": "{3E695F92-7617-4600-9D8D-751CA6BF9A52}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISECommandWindowEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERModel",
+   "kind": "coclass",
+   "guid": "{8F836C94-258D-4F08-B9EF-D77181610CED}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "IUnknown",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERModelRecomputeEvents",
+   "kind": "coclass",
+   "guid": "{5F9C7268-B649-48D7-9585-1B7DFD5EC201}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEModelRecomputeEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERView",
+   "kind": "coclass",
+   "guid": "{6FEEDEF1-FACE-450D-AD7F-0C2B72FEB5F4}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "IUnknown",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERViewEvents",
+   "kind": "coclass",
+   "guid": "{F91D18CD-101A-4E41-86BD-C9D37548EEF1}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEViewEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERhDCDisplayEvents",
+   "kind": "coclass",
+   "guid": "{E51C3D69-317B-40D9-950E-261DB0358542}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEhDCDisplayEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERGLDisplayEvents",
+   "kind": "coclass",
+   "guid": "{E06EC383-9088-4FEF-BE86-6D6759F499A1}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEIGLDisplayEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERDocument",
+   "kind": "coclass",
+   "guid": "{EFF4D97C-0405-4AA7-988C-2744EE35762F}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "IUnknown",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERDocumentEvents",
+   "kind": "coclass",
+   "guid": "{D5033624-CF0E-4AD7-B818-1C014E266EEE}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEDocumentEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERAssemblyRecomputeEvents",
+   "kind": "coclass",
+   "guid": "{A9431525-4DDE-415B-8F7A-2B9F975CFB51}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEAssemblyRecomputeEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERFamilyOfPartsEvents",
+   "kind": "coclass",
+   "guid": "{181B1371-9704-4B09-BA7D-A539B5F849F3}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEFamilyOfPartsEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERDividePartEvents",
+   "kind": "coclass",
+   "guid": "{FF36717C-8C3C-41A3-90BB-1F4F8774DC84}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEDividePartEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "EDGEMANAGERDrawingViewEvents",
+   "kind": "coclass",
+   "guid": "{82729C59-E91D-4473-BE4D-C52EB9F44ECD}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "ISEDrawingViewEvents",
+     "default": true,
+     "source": false
+    }
+   ]
+  }
+ ]
+}

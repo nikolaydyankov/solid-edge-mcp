@@ -1,0 +1,136 @@
+{
+ "name": "SolidEdgeGateway",
+ "doc": "",
+ "file": "SolidEdgeGateway.tlb",
+ "guid": "{05406F26-4B8F-407A-8750-D81A82CE14A8}",
+ "version": "226.0",
+ "types": [
+  {
+   "name": "SESAMAccessHelper",
+   "kind": "coclass",
+   "guid": "{EF934D6E-D970-3AB6-BA98-3AAFA2DC6D4A}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "_SESAMAccessHelper",
+     "default": true,
+     "source": false
+    },
+    {
+     "name": "_Object",
+     "default": false,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ICESE",
+   "kind": "dispinterface",
+   "guid": "{D77CE07F-4B6F-4E4C-AD9C-23C6F8010521}",
+   "doc": "",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "GetFeatures",
+     "kind": "method",
+     "dispid": 1610743808,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsDashboardLocked",
+     "kind": "method",
+     "dispid": 1610743809,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Lock",
+     "kind": "method",
+     "dispid": 1610743810,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Unlock",
+     "kind": "method",
+     "dispid": 1610743811,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetUserDetails",
+     "kind": "method",
+     "dispid": 1610743812,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "DashboardFeatures",
+   "kind": "coclass",
+   "guid": "{F5839BF1-5B1D-4890-9884-3EB73E672A79}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "_DashboardFeatures",
+     "default": true,
+     "source": false
+    },
+    {
+     "name": "_Object",
+     "default": false,
+     "source": false
+    },
+    {
+     "name": "ICESE",
+     "default": false,
+     "source": false
+    },
+    {
+     "name": "IDisposable",
+     "default": false,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "_SESAMAccessHelper",
+   "kind": "dispinterface",
+   "guid": "{55DD775E-35BB-3D6C-B8B8-FBD5A651BC04}",
+   "doc": "",
+   "dual": true,
+   "hidden": true,
+   "inherits": "IDispatch",
+   "members": []
+  },
+  {
+   "name": "_DashboardFeatures",
+   "kind": "dispinterface",
+   "guid": "{991A4A70-64F3-3708-9370-2AA375B4E23A}",
+   "doc": "",
+   "dual": true,
+   "hidden": true,
+   "inherits": "IDispatch",
+   "members": []
+  }
+ ]
+}

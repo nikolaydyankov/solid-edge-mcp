@@ -1,0 +1,773 @@
+# SolidEdgeConstants
+
+Solid Edge Constants Type Library
+
+- Type library: `constant.tlb`
+- LIBID: `{C467A6F5-27ED-11D2-BE30-080036B4D502}` (version 1.0)
+
+> Auto-generated from the installed Solid Edge 2026 type library by `tools/dump_typelibs.py`. Descriptions are the library's own help strings. Signatures use VB-style notation; `[x]` marks optional parameters, `[out]` marks by-reference outputs.
+
+## enum (745)
+
+All enums are in [enums.md](enums.md).
+
+- [AcceleratorTypeConstants](enums.md#acceleratortypeconstants) — 
+- [ActivatePartsOnFileOpenConstants](enums.md#activatepartsonfileopenconstants) — File Open Activate Parts Consatnats
+- [AddBodyTypeConstants](enums.md#addbodytypeconstants) — 
+- [AlignBodyFaceType](enums.md#alignbodyfacetype) — Body Face Type of Bounding Box
+- [AlignBodyPointTypeOnFace](enums.md#alignbodypointtypeonface) — Point Type on Bounding Box Face
+- [AlternateAssemblyTypeConstants](enums.md#alternateassemblytypeconstants) — Constants that describe what type of Alternate Assembly the assembly document is
+- [AnchorPointLocationConstants](enums.md#anchorpointlocationconstants) — 
+- [AnglePrecisionConstants](enums.md#angleprecisionconstants) — 
+- [AngularAccelerationPrecisionConstants](enums.md#angularaccelerationprecisionconstants) — 
+- [AngularDimensionQuadrantConstants](enums.md#angulardimensionquadrantconstants) — Angular dimension quadrant
+- [AngularVelocityPrecisionConstants](enums.md#angularvelocityprecisionconstants) — 
+- [AnimationEventConstants](enums.md#animationeventconstants) — Animation Event Constants
+- [ApplicationCommandConstants](enums.md#applicationcommandconstants) — Application command constants.
+- [ApplicationDisplayConstants](enums.md#applicationdisplayconstants) — Application Display constants
+- [ApplicationGlobalAntiAliasLevelConstants](enums.md#applicationglobalantialiaslevelconstants) — Global anti-alias level constants
+- [ApplicationGlobalAntiAliasStateConstants](enums.md#applicationglobalantialiasstateconstants) — Global anti-alias state constants
+- [ApplicationGlobalConstants](enums.md#applicationglobalconstants) — Application global constants
+- [ApplicationGlobalFloorReflectionIntensityConstants](enums.md#applicationglobalfloorreflectionintensityconstants) — Global floor reflection intensity constants
+- [ArcSmoothnessConstants](enums.md#arcsmoothnessconstants) — Arc Smoothness Constant
+- [AreaPrecisionConstants](enums.md#areaprecisionconstants) — 
+- [ArrangeWindowsStyles](enums.md#arrangewindowsstyles) — Styles for window arrangement.
+- [AssemblyBaseStylesConstants](enums.md#assemblybasestylesconstants) — 
+- [AssemblyChangeEventsConstants](enums.md#assemblychangeeventsconstants) — Assembly Change Event Constants
+- [AssemblyCommandConstants](enums.md#assemblycommandconstants) — 
+- [AssemblyComponentTypeConstants](enums.md#assemblycomponenttypeconstants) — AssemblyComponentType - flags
+- [AssemblyCopyActionConstants](enums.md#assemblycopyactionconstants) — 
+- [AssemblyCopyComponentConstants](enums.md#assemblycopycomponentconstants) — 
+- [AssemblyCopyPlaneConstants](enums.md#assemblycopyplaneconstants) — 
+- [AssemblyCopyStatusConstants](enums.md#assemblycopystatusconstants) — 
+- [AssemblyCopyTypeConstants](enums.md#assemblycopytypeconstants) — 
+- [AssemblyCopyUserConstants](enums.md#assemblycopyuserconstants) — 
+- [AssemblyDrawingViewTypeConstants](enums.md#assemblydrawingviewtypeconstants) — Assembly Drawing View Type Constants
+- [AssemblyEventConstants](enums.md#assemblyeventconstants) — Assembly Event constants
+- [AssemblyFaceStyleOverrideConstants](enums.md#assemblyfacestyleoverrideconstants) — Assembly face style override constants
+- [AssemblyFamilyMemberPropertyConstants](enums.md#assemblyfamilymemberpropertyconstants) — 
+- [AssemblyFamilyMemberStatusConstants](enums.md#assemblyfamilymemberstatusconstants) — 
+- [AssemblyFeaturePresenceConstants](enums.md#assemblyfeaturepresenceconstants) — Type of Assembly Feature present in the Assembly Document
+- [AssemblyFileOpenActivateChangedPartOptions](enums.md#assemblyfileopenactivatechangedpartoptions) — Options for activating changed parts when opening assembly files
+- [AssemblyFileOpenPartActivationOptions](enums.md#assemblyfileopenpartactivationoptions) — Options for activating parts when opening assembly files
+- [AssemblyFileOpenSimplificationOptions](enums.md#assemblyfileopensimplificationoptions) — Options for using simplified parts/subassemblies when opening assembly files
+- [AssemblyGlobalConstants](enums.md#assemblyglobalconstants) — Assembly Global constants
+- [AssemblyOpenModeConstants](enums.md#assemblyopenmodeconstants) — Assembly open mode Constants
+- [AssemblyPathfinderUpdateConstants](enums.md#assemblypathfinderupdateconstants) — 
+- [AssemblyPatternTypeConstants](enums.md#assemblypatterntypeconstants) — Constants that describe what type of Assembly Pattern
+- [AssemblyReportConstants](enums.md#assemblyreportconstants) — 
+- [AssemblyReportTypeConstants](enums.md#assemblyreporttypeconstants) — 
+- [AssemblyWeldmentOccurrencesOptionsConstants](enums.md#assemblyweldmentoccurrencesoptionsconstants) — 
+- [AssemblyWireHarnessBOMPropertiesConstants](enums.md#assemblywireharnessbompropertiesconstants) — 
+- [AssemblyWireHarnessComponentPropertiesConstants](enums.md#assemblywireharnesscomponentpropertiesconstants) — 
+- [AssemblyWireHarnessConnectionPropertiesConstants](enums.md#assemblywireharnessconnectionpropertiesconstants) — 
+- [AssemblyWireHarnessJustificationConstants](enums.md#assemblywireharnessjustificationconstants) — 
+- [AssemblyWireHarnessReportOnConstants](enums.md#assemblywireharnessreportonconstants) — 
+- [AssemblyWireHarnessReportTypeConstants](enums.md#assemblywireharnessreporttypeconstants) — 
+- [AssemblyWireHarnessSortOrderConstants](enums.md#assemblywireharnesssortorderconstants) — 
+- [AttachedStatusConstants](enums.md#attachedstatusconstants) — Attached Status Constants
+- [AttributeTypeConstants](enums.md#attributetypeconstants) — 
+- [AutoConstrainDimPlacementOptionConstants](enums.md#autoconstraindimplacementoptionconstants) — AutoConstrain Dimension Placement Constants
+- [AutoConstrainLinearDimOptionConstants](enums.md#autoconstrainlineardimoptionconstants) — AutoConstrain Linear Dimension Constants
+- [AutoExplodeSelectionTypeConstants](enums.md#autoexplodeselectiontypeconstants) — Auto Explode Selection Type Constants
+- [AutoExplodeTechniqueConstants](enums.md#autoexplodetechniqueconstants) — Auto Explode Technique Constants
+- [AutoSharpenConstants](enums.md#autosharpenconstants) — Auto Sharpen
+- [BendCalculationMethodConstants](enums.md#bendcalculationmethodconstants) — Bend Calculation Method Constants
+- [BendDirectionConstants](enums.md#benddirectionconstants) — 
+- [BendFeatureConstants](enums.md#bendfeatureconstants) — Bend Feature Constants
+- [BlendShapeConstants](enums.md#blendshapeconstants) — 
+- [BlockLabelOriginLocationConstants](enums.md#blocklabeloriginlocationconstants) — 
+- [BlockTableType](enums.md#blocktabletype) — 
+- [BooleanFeatureConstants](enums.md#booleanfeatureconstants) — Boolean Feature Constants
+- [Boundary2dStateConstants](enums.md#boundary2dstateconstants) — 
+- [BreakLinePairDirConstants](enums.md#breaklinepairdirconstants) — Orientation of break line pair
+- [BreakLinePairOrientConstants](enums.md#breaklinepairorientconstants) — Orientation of break line pair
+- [BreakLinePairTypeConstants](enums.md#breaklinepairtypeconstants) — Style of break line pair.
+- [BulkMigrationTypeConstants](enums.md#bulkmigrationtypeconstants) — Bulk Migration Type Constants
+- [CageOffsetTypes](enums.md#cageoffsettypes) — 
+- [CapturedRelationshipOffsetTypeConstants](enums.md#capturedrelationshipoffsettypeconstants) — 
+- [CapturedRelationshipTypeConstants](enums.md#capturedrelationshiptypeconstants) — 
+- [ChangedPartActivationOption](enums.md#changedpartactivationoption) — 
+- [CheckInOptions](enums.md#checkinoptions) — 
+- [CleanProfileOptions](enums.md#cleanprofileoptions) — The options available for cleaning profiles.
+- [CloneComponentOptions](enums.md#clonecomponentoptions) — Constants that describe what type of Assembly Relationships
+- [CloneMatchTypeOptions](enums.md#clonematchtypeoptions) — Constants that describes the matching criteria for clone finding.
+- [CloseCornerFeatureConstants](enums.md#closecornerfeatureconstants) — Close Corner Feature Constants
+- [CoefOfThermalExpansionPrecisionConstants](enums.md#coefofthermalexpansionprecisionconstants) — 
+- [ColorConstants](enums.md#colorconstants) — Color Constants
+- [ColorSchemeConstants](enums.md#colorschemeconstants) — Color Scheme Constants
+- [CommandUserInterfaceConstants](enums.md#commanduserinterfaceconstants) — Command User interface Consatnats
+- [ComponentImageCreationModeConstants](enums.md#componentimagecreationmodeconstants) — 
+- [ConfigForForeignFileType](enums.md#configforforeignfiletype) — 
+- [ConfigResetType](enums.md#configresettype) — 
+- [ConfigurationTypeConstants](enums.md#configurationtypeconstants) — 
+- [ConnectorTypeConstants](enums.md#connectortypeconstants) — 
+- [ConstraintReplacementConstants](enums.md#constraintreplacementconstants) — 
+- [ConstraintTypeConstants](enums.md#constrainttypeconstants) — 
+- [CookieDataToGet](enums.md#cookiedatatoget) — 
+- [CoordinateSystem2dAxisConstants](enums.md#coordinatesystem2daxisconstants) — Coordinate Systems 2d Axis Constants
+- [CoordinateSystemFeatureConstants](enums.md#coordinatesystemfeatureconstants) — Coordinate System Feature Constants
+- [CoordinateSystemOffsetTypeConstants](enums.md#coordinatesystemoffsettypeconstants) — Coordinate System Offset type Constants
+- [CoordinateSystemRotationTypeConstants](enums.md#coordinatesystemrotationtypeconstants) — Coordinate System Rotation Type Constants
+- [CoordinateSystemTypeConstants](enums.md#coordinatesystemtypeconstants) — Coordinate System Type Constants
+- [CopySketchErrorStatusConstants](enums.md#copysketcherrorstatusconstants) — Indicates success or identifies specific failures.
+- [CopySurfaceExternalBoundaryConstants](enums.md#copysurfaceexternalboundaryconstants) — Copy surface external boundary options.
+- [CopySurfaceInternalBoundaryConstants](enums.md#copysurfaceinternalboundaryconstants) — Copy surface internal boundary options.
+- [CurveFitTypeConstants](enums.md#curvefittypeconstants) — Used by the Curve.FitType property.
+- [CurveSegmentPathAdditionStatusConstants](enums.md#curvesegmentpathadditionstatusconstants) — 
+- [CurveSegmentPathRemovalStatusConstants](enums.md#curvesegmentpathremovalstatusconstants) — 
+- [CurveSegmentValidationConstants](enums.md#curvesegmentvalidationconstants) — 
+- [CurveSegmentWhichKeypointsConstants](enums.md#curvesegmentwhichkeypointsconstants) — 
+- [CuttingPlaneLineCommandConstants](enums.md#cuttingplanelinecommandconstants) — 
+- [CuttingPlaneLineDisplayStyleConstants](enums.md#cuttingplanelinedisplaystyleconstants) — Cutting Plane Line constants for display style.
+- [DVThreadDisplayModeConstants](enums.md#dvthreaddisplaymodeconstants) — Specifies drawing view thread display preference
+- [DecalMappingType](enums.md#decalmappingtype) — Allowed values for the decal mapping property.
+- [DeleteFaceConstants](enums.md#deletefaceconstants) — Delete face options.
+- [DeleteTopologyHealConstants](enums.md#deletetopologyhealconstants) — 
+- [DeleteTopologyOptionsConstants](enums.md#deletetopologyoptionsconstants) — 
+- [DensityPrecisionConstants](enums.md#densityprecisionconstants) — 
+- [DerivedCurveTypeConstants](enums.md#derivedcurvetypeconstants) — 
+- [DetailCommandConstants](enums.md#detailcommandconstants) — 
+- [DetailEnvelopConstants](enums.md#detailenvelopconstants) — BSpline Constants
+- [DetailEnvelopeStandardConstants](enums.md#detailenvelopestandardconstants) — Enumerates the standards used to display the detail envelope.
+- [DimAngularCoordnateOrientationConstants](enums.md#dimangularcoordnateorientationconstants) — Angular Coordinate Dimension Orientation
+- [DimAngularUnitConstants](enums.md#dimangularunitconstants) — Dimension Angular Units
+- [DimAxisModeConstants](enums.md#dimaxismodeconstants) — Dimension Axis Modes
+- [DimBalloonDirTypeConstants](enums.md#dimballoondirtypeconstants) — Dimension Chained Balloon Direction Types
+- [DimBalloonTypeConstants](enums.md#dimballoontypeconstants) — Dimension Balloon Types
+- [DimBreakPositionConstants](enums.md#dimbreakpositionconstants) — Dimension Break Positions
+- [DimCalloutBalloonBreaklineDirectionConstants](enums.md#dimcalloutballoonbreaklinedirectionconstants) — Breakline direction for callout and balloon
+- [DimCalloutLeaderTextConnectionPointConstants](enums.md#dimcalloutleadertextconnectionpointconstants) — Connection point of callout text with leader or breakline
+- [DimCalloutTextWidthModeConstants](enums.md#dimcallouttextwidthmodeconstants) — Callout Text Width Mode Constants.
+- [DimCenterlineTypeConstants](enums.md#dimcenterlinetypeconstants) — Centerline Types
+- [DimChamferModeConstants](enums.md#dimchamfermodeconstants) — Chamfer Dimension Modes
+- [DimCommonOriginTypeConstants](enums.md#dimcommonorigintypeconstants) — Dimension Common Origin Types
+- [DimCoordTextPositionConstants](enums.md#dimcoordtextpositionconstants) — Dimension Coordinate Text Position
+- [DimDMSRoundOffTypeConstants](enums.md#dimdmsroundofftypeconstants) — Dimension Angle Degree-Minute-Sec Round off
+- [DimDatumPointTypeConstants](enums.md#dimdatumpointtypeconstants) — Datum Point Types
+- [DimDatumTargetLeaderTypeConstants](enums.md#dimdatumtargetleadertypeconstants) — Datum Target Leader Types
+- [DimDatumTargetTermTypeConstants](enums.md#dimdatumtargettermtypeconstants) — Dimension Datum Target Terminator Type
+- [DimDatumTargetTypeConstants](enums.md#dimdatumtargettypeconstants) — Datum Target Type
+- [DimDatumTermTypeConstants](enums.md#dimdatumtermtypeconstants) — Dimension Datum Terminator Type
+- [DimDecimalRoundOffTypeConstants](enums.md#dimdecimalroundofftypeconstants) — Dimension Decimal Round off
+- [DimDelimiterTypeConstants](enums.md#dimdelimitertypeconstants) — Dimension Delimiter Types
+- [DimDispTypeConstants](enums.md#dimdisptypeconstants) — Dimension Display Types
+- [DimDualUnitPositionConstants](enums.md#dimdualunitpositionconstants) — Constants for Dual Unit Position
+- [DimFCFGeometrySymbolTypeConstants](enums.md#dimfcfgeometrysymboltypeconstants) — Dimension Feature Control Frame Geometry Symbol Types
+- [DimFCFLeaderTextConnectionPointConstants](enums.md#dimfcfleadertextconnectionpointconstants) — Connection point of FCF text with leader or breakline
+- [DimFCFMaterialConditionTypeConstants](enums.md#dimfcfmaterialconditiontypeconstants) — Feature Control Frame Material Condition
+- [DimFCFOrientationConstants](enums.md#dimfcforientationconstants) — Feature control frame orientation
+- [DimFractionRoundOffTypeConstants](enums.md#dimfractionroundofftypeconstants) — Dimension Fraction Round off
+- [DimGostWeldPermanentJointTypeConstants](enums.md#dimgostweldpermanentjointtypeconstants) — GOST Weld Permanent Joint Type
+- [DimGostWeldTerminatorTypeConstants](enums.md#dimgostweldterminatortypeconstants) — GOST Weld Terminator Side Type
+- [DimGroupMemberTypeConstants](enums.md#dimgroupmembertypeconstants) — Dimension Group Type
+- [DimHoleShaftSeparatorTypeConstants](enums.md#dimholeshaftseparatortypeconstants) — Constants for Hole Shaft Separator
+- [DimItemNumDirConstants](enums.md#dimitemnumdirconstants) — Defines item numbers of balloons connected to alignment shape and part list based on the order in which balloons are placed around the drawing view.
+- [DimLimitTextArrangmentConstants](enums.md#dimlimittextarrangmentconstants) — Dimension Limit Text Arrangment
+- [DimLineDisplayTypeConstants](enums.md#dimlinedisplaytypeconstants) — Dimension Line Display Type
+- [DimLinearUnitConstants](enums.md#dimlinearunitconstants) — Dimension Linear Units
+- [DimNTSTypeConstants](enums.md#dimntstypeconstants) — Dimension NTS Type
+- [DimOffsetLeaderTypeConstants](enums.md#dimoffsetleadertypeconstants) — Dimension Offset Leader Type
+- [DimProjArcConstants](enums.md#dimprojarcconstants) — Dimension Radial Projection Arc
+- [DimProjDisplayTypeConstants](enums.md#dimprojdisplaytypeconstants) — Dimension Projection Line Display Types
+- [DimProjTolZonePositionConstants](enums.md#dimprojtolzonepositionconstants) — Dimension Projection Tolerance Zone Type
+- [DimReattachStatusConstants](enums.md#dimreattachstatusconstants) — Dimension Reattach Status
+- [DimRoundOffTypeConstants](enums.md#dimroundofftypeconstants) — Dimension Round Off Types
+- [DimRoundUpTypeConstants](enums.md#dimrounduptypeconstants) — Dimension RoundUp Types
+- [DimScaleModeConstants](enums.md#dimscalemodeconstants) — Dimension Scale Modes
+- [DimStackFractionSizeConstants](enums.md#dimstackfractionsizeconstants) — Dimension Stack Fraction Size
+- [DimStackFractionTypeConstants](enums.md#dimstackfractiontypeconstants) — Dimension Stack Fraction Types
+- [DimStatusConstants](enums.md#dimstatusconstants) — Dimension Status
+- [DimStyleDatumFrameShapeConstants](enums.md#dimstyledatumframeshapeconstants) — Datum Frame shape
+- [DimStyleSecondaryUnitSeparatorConstants](enums.md#dimstylesecondaryunitseparatorconstants) — Secondary Unit Separator
+- [DimStyleSymbolFontConstants](enums.md#dimstylesymbolfontconstants) — Dimension Symbol Font
+- [DimSurfTextureLaySymTypeConstants](enums.md#dimsurftexturelaysymtypeconstants) — Surface Finish Texture Lay Symbol Types
+- [DimSurfTextureSymTypeConstants](enums.md#dimsurftexturesymtypeconstants) — Surface Finish Texture Symbol Types
+- [DimSymbolPositionConstants](enums.md#dimsymbolpositionconstants) — Dimension Symbol Positions
+- [DimTermDisplayTypeConstants](enums.md#dimtermdisplaytypeconstants) — Dimension Terminators Display Type
+- [DimTermTypeConstants](enums.md#dimtermtypeconstants) — Dimension Terminators Types
+- [DimTextFontStyleConstants](enums.md#dimtextfontstyleconstants) — Dimension Text Font Styles
+- [DimTextOrientationConstants](enums.md#dimtextorientationconstants) — Dimension Text Orientation
+- [DimTextPositionConstants](enums.md#dimtextpositionconstants) — Dimension Text Position
+- [DimToleranceTextHorizontalAlignOptionsConstants](enums.md#dimtolerancetexthorizontalalignoptionsconstants) — Constants for Tolerance Text Horizontal Alignemnt
+- [DimToleranceZoneTypeConstants](enums.md#dimtolerancezonetypeconstants) — Feature Control Frame Tolerance Zone Types
+- [DimTypeConstants](enums.md#dimtypeconstants) — Dimension Types
+- [DimViewCPLCaptionLocationConstants](enums.md#dimviewcplcaptionlocationconstants) — Cutting Plane Caption Location
+- [DimViewCaptionLocationConstants](enums.md#dimviewcaptionlocationconstants) — Drawing View Caption Location
+- [DimViewCuttingPlaneDisplayTypeConstants](enums.md#dimviewcuttingplanedisplaytypeconstants) — Dimension View Cutting Plane Display Type
+- [DimViewPlaneDisplayTypeConstants](enums.md#dimviewplanedisplaytypeconstants) — Dimension View Plane Display Type
+- [DimWeldBeadWeldImportConstants](enums.md#dimweldbeadweldimportconstants) — Weld Bead Weld Imports
+- [DimWeldBeadWeldStandardConstants](enums.md#dimweldbeadweldstandardconstants) — Weld Bead Weld Standards
+- [DimWeldBeadWeldTypeConstants](enums.md#dimweldbeadweldtypeconstants) — Weld Bead Weld Types
+- [DimWeldBeadWeldmentShapeConstants](enums.md#dimweldbeadweldmentshapeconstants) — Weld Bead Weldment Shapes
+- [DimWeldBeadWeldmentTypeConstants](enums.md#dimweldbeadweldmenttypeconstants) — Weld Bead Weldment Types
+- [DimWeldDashLineTypeConstants](enums.md#dimwelddashlinetypeconstants) — Dimension Weld Dash Line Types
+- [DimWeldLabelImportConstants](enums.md#dimweldlabelimportconstants) — 
+- [DimWeldModifierConstants](enums.md#dimweldmodifierconstants) — 
+- [DimWeldTailTypeConstants](enums.md#dimweldtailtypeconstants) — Weld Tail Type
+- [DimWeldTreatmentTypeConstants](enums.md#dimweldtreatmenttypeconstants) — Weld Treatement Types
+- [DimWeldTypeConstants](enums.md#dimweldtypeconstants) — Weld Types
+- [DimensionOrientationConstants](enums.md#dimensionorientationconstants) — Dimension Orientation
+- [DimensionTrackerReasonCode](enums.md#dimensiontrackerreasoncode) — 
+- [DimpleFeatureConstants](enums.md#dimplefeatureconstants) — Dimple Feature Constants
+- [DisableBuilInDataMgmt](enums.md#disablebuilindatamgmt) — 
+- [DisplayArcQualityConstants](enums.md#displayarcqualityconstants) — Display Arc Quality constants
+- [DisplayQualityConstants](enums.md#displayqualityconstants) — Display Quality constants
+- [DisplayTypeConstant](enums.md#displaytypeconstant) — Display types for a placeholder object.
+- [DisplayTypeConstants](enums.md#displaytypeconstants) — Predefined Values for DisplayType
+- [DistancePrecisionConstants](enums.md#distanceprecisionconstants) — 
+- [DividedPartCutDirectionConstants](enums.md#dividedpartcutdirectionconstants) — Divided Part Cut Direction constants
+- [DividedPartStatusConstants](enums.md#dividedpartstatusconstants) — Divided Part Status constants
+- [DocumentAccess](enums.md#documentaccess) — Document Access Constants
+- [DocumentDownloadLevel](enums.md#documentdownloadlevel) — 
+- [DocumentStatus](enums.md#documentstatus) — Document Status Constants
+- [DocumentTypeConstants](enums.md#documenttypeconstants) — Document Type Constants
+- [DraftGlobalConstants](enums.md#draftglobalconstants) — Draft Global Constants
+- [DraftPrintOrientationConstants](enums.md#draftprintorientationconstants) — Orientation of print output - portrait or landscape.
+- [DraftPrintPaperSizeConstants](enums.md#draftprintpapersizeconstants) — Common printer paper sizes
+- [DraftPrintScaleTooLargeActionConstants](enums.md#draftprintscaletoolargeactionconstants) — Defines what action will be taken when printing a sheet that will not fit on the selected paper size.
+- [DraftPrintSheetsPerPageConstants](enums.md#draftprintsheetsperpageconstants) — Number of sheets to be printed per page.
+- [DraftPrintUnitsConstants](enums.md#draftprintunitsconstants) — Units for Draft Print Utility options.
+- [DraftSaveAsPDFPrintQualityDPIConstants](enums.md#draftsaveaspdfprintqualitydpiconstants) — PDF print quality DPI
+- [DraftSaveAsPDFSheetOptionsConstants](enums.md#draftsaveaspdfsheetoptionsconstants) — PDF sheet options
+- [DraftSectionViewType](enums.md#draftsectionviewtype) — 
+- [DraftSideConstants](enums.md#draftsideconstants) — Draft side constants.
+- [DragComponentAnalysisOptionConstants](enums.md#dragcomponentanalysisoptionconstants) — Drag Component Analysis Option Constants
+- [DragComponentCollisionOptionConstants](enums.md#dragcomponentcollisionoptionconstants) — Drag Component Collision Option Constants
+- [DrawingStandardConstants](enums.md#drawingstandardconstants) — Drawing Standard Constants
+- [DrawingViewAnnotationTypeConstants](enums.md#drawingviewannotationtypeconstants) — Drawing View Annotation Type constants for defining captions.
+- [DrawingViewBsplineSimplificationConstants](enums.md#drawingviewbsplinesimplificationconstants) — DrawingView Bspline Simplification Constants
+- [DrawingViewCaptionTextAlignment](enums.md#drawingviewcaptiontextalignment) — Drawing View Caption Text Alignment constants
+- [DrawingViewCaptionTypeConstants](enums.md#drawingviewcaptiontypeconstants) — Drawing View Type constants for defining captions.
+- [DrawingViewDefaultsConstants](enums.md#drawingviewdefaultsconstants) — Specifies the defaults for drawing view creation using AddEmptyView.
+- [DrawingViewEdgeStyleMappingEdgeType](enums.md#drawingviewedgestylemappingedgetype) — Drawing view edge type used to get or set its edge style
+- [DrawingViewEditCommandConstants](enums.md#drawingvieweditcommandconstants) — 
+- [DrawingViewIntersectionProcessingConstants](enums.md#drawingviewintersectionprocessingconstants) — DrawingView Intersection Processing Constants
+- [DrawingViewProjectionAngleConstants](enums.md#drawingviewprojectionangleconstants) — Specifies first or third angle projection drawing view preference
+- [DrawingViewShadingQualityConstants](enums.md#drawingviewshadingqualityconstants) — 
+- [DrawingViewSimplifiedAssemblyOptionConstants](enums.md#drawingviewsimplifiedassemblyoptionconstants) — Specifies how simplified assemblies will be used in the drawing view.
+- [DrawingViewSimplifiedPartOptionConstants](enums.md#drawingviewsimplifiedpartoptionconstants) — Specifies how simplified parts will be used in the drawing view.
+- [DrawingViewSnapShotQualityConstants](enums.md#drawingviewsnapshotqualityconstants) — DrawingView SnapShot/Draft Quality Constants
+- [DrawingViewStyleMappingElementType](enums.md#drawingviewstylemappingelementtype) — Drawing view type used to get or set the style name to use when creating drawing views of the specified type.
+- [DrawingViewStyleSheetNumberLocationConstants](enums.md#drawingviewstylesheetnumberlocationconstants) — Constants for Sheet Number Location for cutting planes and view planes.
+- [DrawingViewTypeConstants](enums.md#drawingviewtypeconstants) — Drawing View Type Constants
+- [DrawingViewVHL_ToleranceOverrideQualityConstants](enums.md#drawingviewvhl_toleranceoverridequalityconstants) — DrawingView VHL Tolerance Constants
+- [DrawnCutoutFeatureConstants](enums.md#drawncutoutfeatureconstants) — Drawn Cutout Feature Constants
+- [DynamicGridSpacingConstants](enums.md#dynamicgridspacingconstants) — Grid Spacing Constants
+- [EdgeBarConstant](enums.md#edgebarconstant) — Edge Bar Constants
+- [EnableDynamicEditProfilesSketches](enums.md#enabledynamiceditprofilessketches) — Enable Dynamic Edit Profile
+- [EnclosureTypeConstant](enums.md#enclosuretypeconstant) — 
+- [EndCapTreatmentConstants](enums.md#endcaptreatmentconstants) — End Cap Treatment Constants
+- [EndCapTypeConstants](enums.md#endcaptypeconstants) — End Cap Type Constants
+- [EnergyDensityPrecisionConstants](enums.md#energydensityprecisionconstants) — 
+- [EnergyPrecisionConstants](enums.md#energyprecisionconstants) — 
+- [EquationDrivenCurveErrorCode](enums.md#equationdrivencurveerrorcode) — AddEquationDrivenCurve API Error codes
+- [ExpandSelectionOptions](enums.md#expandselectionoptions) — 
+- [ExplodeCommandConstants](enums.md#explodecommandconstants) — 
+- [ExtendSurfaceExtentTypeConstants](enums.md#extendsurfaceextenttypeconstants) — 
+- [FEABoltConnGeomTypeEnum_Auto](enums.md#feaboltconngeomtypeenum_auto) — 
+- [FEABoltConnHoleTypeEnum_Auto](enums.md#feaboltconnholetypeenum_auto) — 
+- [FEAConnectorTypeEnum_Auto](enums.md#feaconnectortypeenum_auto) — 
+- [FEAConstraintTypeEnum_Auto](enums.md#feaconstrainttypeenum_auto) — 
+- [FEADesBoundType_Auto](enums.md#feadesboundtype_auto) — 
+- [FEADesObjAction_Auto](enums.md#feadesobjaction_auto) — 
+- [FEADesObjType_Auto](enums.md#feadesobjtype_auto) — 
+- [FEADesObjValueType_Auto](enums.md#feadesobjvaluetype_auto) — 
+- [FEADesOptResultFlags_Auto](enums.md#feadesoptresultflags_auto) — 
+- [FEADesignVarType_Auto](enums.md#feadesignvartype_auto) — 
+- [FEAFileType_Auto](enums.md#feafiletype_auto) — 
+- [FEAFunctionType_Auto](enums.md#feafunctiontype_auto) — 
+- [FEAInitialPenetrationTypeEnum_Auto](enums.md#feainitialpenetrationtypeenum_auto) — 
+- [FEALoadTypeEnum_Auto](enums.md#fealoadtypeenum_auto) — 
+- [FEAMeshTypeEnum_Auto](enums.md#feameshtypeenum_auto) — 
+- [FEAMesherType_Auto](enums.md#feameshertype_auto) — 
+- [FEAPlotsOwnerTypeEnum_Auto](enums.md#feaplotsownertypeenum_auto) — 
+- [FEAResultOptions_Auto](enums.md#fearesultoptions_auto) — 
+- [FEAStudyGeomTypeEnum_Auto](enums.md#feastudygeomtypeenum_auto) — 
+- [FEAStudyStatusEnum_Auto](enums.md#feastudystatusenum_auto) — 
+- [FEAStudyTypeEnum_Auto](enums.md#feastudytypeenum_auto) — 
+- [FaceMoveConstants](enums.md#facemoveconstants) — 
+- [FaceOffsetConstants](enums.md#faceoffsetconstants) — 
+- [FaceRotateConstants](enums.md#facerotateconstants) — 
+- [FamilyMemberStatusConstants](enums.md#familymemberstatusconstants) — Family Member Status constants
+- [FeatureLoopType](enums.md#featurelooptype) — 
+- [FeaturePropertyConstants](enums.md#featurepropertyconstants) — Part Feature and Reference Element Properties
+- [FeatureStatusConstants](enums.md#featurestatusconstants) — Part Feature Status Constants
+- [FeatureTopologyQueryTypeConstants](enums.md#featuretopologyquerytypeconstants) — Feature Topology Query Type Constants
+- [FeatureTypeConstants](enums.md#featuretypeconstants) — Part Feature Object Type Constants
+- [FileTranslationMode](enums.md#filetranslationmode) — 
+- [FillHoleType](enums.md#fillholetype) — Fill Hole Types.
+- [FillPatternMethodConstants](enums.md#fillpatternmethodconstants) — 
+- [FilletWeldSetbackConstants](enums.md#filletweldsetbackconstants) — 
+- [FindWhereUsedDocuments](enums.md#findwhereuseddocuments) — 
+- [FlangeFeatureConstants](enums.md#flangefeatureconstants) — Flange Feature properties
+- [FlattenPatternModelTypeConstants](enums.md#flattenpatternmodeltypeconstants) — 
+- [FoldTypeConstants](enums.md#foldtypeconstants) — Fold Type Constants
+- [ForcePerAreaPrecisionConstants](enums.md#forceperareaprecisionconstants) — 
+- [ForcePrecisionConstants](enums.md#forceprecisionconstants) — 
+- [FrameShapeConstants](enums.md#frameshapeconstants) — Predefined Values for FrameShape
+- [FrequencyPrecisionConstants](enums.md#frequencyprecisionconstants) — 
+- [GNTTypePropertyConstants](enums.md#gnttypepropertyconstants) — GNT Type Property Constants
+- [GenerateMasterImportListError](enums.md#generatemasterimportlisterror) — Error while generating master import list
+- [GenerateSourceImportListError](enums.md#generatesourceimportlisterror) — Error while generating Source import list
+- [GenerativeConstraintTypeConstants](enums.md#generativeconstrainttypeconstants) — The type of Generative Design constraint.
+- [GenerativeDirectionTypeConstants](enums.md#generativedirectiontypeconstants) — The type defining how a direction is defined for Generative Design loads and constraints.
+- [GenerativeLoadTypeConstants](enums.md#generativeloadtypeconstants) — The type of Generative Design load.
+- [GenerativeMaterialExtrusionAxisConstants](enums.md#generativematerialextrusionaxisconstants) — The type defining the material extrusion axis.
+- [GenerativeMaterialExtrusionDirectionConstants](enums.md#generativematerialextrusiondirectionconstants) — The type defining the material extrusion direction.
+- [GenerativeOverhangDraftAngleDirectionConstants](enums.md#generativeoverhangdraftangledirectionconstants) — The type defining the draft angle direction.
+- [GenerativePlanarSymmetryTypeConstants](enums.md#generativeplanarsymmetrytypeconstants) — The type of Generative Design Planar Symmetry.
+- [GenerativeStudyNotReadyForSolveReasons](enums.md#generativestudynotreadyforsolvereasons) — The type defining reasons that a study is not ready to be solved.
+- [GenerativeStudyOptimizationType](enums.md#generativestudyoptimizationtype) — 
+- [Geom2dFormConstants](enums.md#geom2dformconstants) — Form Constants
+- [Geom2dOrientationConstants](enums.md#geom2dorientationconstants) — Orientation Constants
+- [Geom2dScopeConstants](enums.md#geom2dscopeconstants) — Scope Constants
+- [GetFileOpenOptions](enums.md#getfileopenoptions) — 
+- [GraphicMemberEdgeTypeConstants](enums.md#graphicmemberedgetypeconstants) — GraphicMember Edge Type Constants
+- [GridDisplayOptionsConstants](enums.md#griddisplayoptionsconstants) — Options for displaying the grid.
+- [GridSnapOptionsConstants](enums.md#gridsnapoptionsconstants) — Options for snapping to the grid.
+- [GridTypeConstants](enums.md#gridtypeconstants) — Grid Type Constants
+- [GussetConstants](enums.md#gussetconstants) — 
+- [GussetPlateAlignmentConstants](enums.md#gussetplatealignmentconstants) — Gusset Plate Alignment Type
+- [GussetPlateErrorCode](enums.md#gussetplateerrorcode) — Gusset Plate API Error Code.
+- [GussetPlateNamingFormat](enums.md#gussetplatenamingformat) — Gusset Plate Naming Representation Type
+- [GussetPlateThicknessDirConstants](enums.md#gussetplatethicknessdirconstants) — Gusset Plate Thickness Direction
+- [GussetPlateUniquenessCriteria](enums.md#gussetplateuniquenesscriteria) — Gusset Plate Uniqueness Criteria Type
+- [HTHoleTypeConstants](enums.md#htholetypeconstants) — 
+- [HandleType](enums.md#handletype) — Handle Type Constants
+- [HarnessSaveAsEcadStatusConstants](enums.md#harnesssaveasecadstatusconstants) — Harness Save As ECAD Status Constants
+- [HarnessTypeConstants](enums.md#harnesstypeconstants) — 
+- [HatchElementType](enums.md#hatchelementtype) — Defines the type of hatch element - Linear or Radial
+- [HeatFluxPerDistancePrecisionConstants](enums.md#heatfluxperdistanceprecisionconstants) — 
+- [HeatFluxPrecisionConstants](enums.md#heatfluxprecisionconstants) — 
+- [HeatGenerationPrecisionConstants](enums.md#heatgenerationprecisionconstants) — 
+- [HeatTransferCoefficientPrecisionConstants](enums.md#heattransfercoefficientprecisionconstants) — 
+- [HelicalCurveMethodType](enums.md#helicalcurvemethodtype) — 
+- [HelicalCurveTaperByType](enums.md#helicalcurvetaperbytype) — 
+- [HemFeatureConstants](enums.md#hemfeatureconstants) — Hem Feature Constants
+- [HideAllcomponentsConstants](enums.md#hideallcomponentsconstants) — Hide All Component Constnats
+- [HoleDataUnitsConstants](enums.md#holedataunitsconstants) — 
+- [HoleTable2AngularUnit](enums.md#holetable2angularunit) — Hole Table2 Angular Units
+- [HoleTable2DMSRoundOffTypeConstants](enums.md#holetable2dmsroundofftypeconstants) — Hole Table2 Angle Degree-Minute-Sec Round off
+- [HoleTable2DecimalRoundOffTypeConstants](enums.md#holetable2decimalroundofftypeconstants) — Hole Table2 Decimal Round off
+- [HoleTable2PrimaryLinearUnit](enums.md#holetable2primarylinearunit) — 
+- [HoleTableAnnotPosition](enums.md#holetableannotposition) — 
+- [HoleTableCalloutType](enums.md#holetablecallouttype) — 
+- [HoleTableDelimiterType](enums.md#holetabledelimitertype) — 
+- [HoleTableType](enums.md#holetabletype) — 
+- [HoleToleranceTypeConstants](enums.md#holetolerancetypeconstants) — Hole Tolerance Type Constants
+- [HoleTypeToDeleteConstants](enums.md#holetypetodeleteconstants) — 
+- [InsightSPUserRights](enums.md#insightspuserrights) — 
+- [InterDocumentUpdateMode](enums.md#interdocumentupdatemode) — 
+- [InterPartLinkOption](enums.md#interpartlinkoption) — 
+- [InterferenceComparisonConstants](enums.md#interferencecomparisonconstants) — Interference Comparison constants
+- [InterferenceOptionsConstants](enums.md#interferenceoptionsconstants) — 
+- [InterferenceReportConstants](enums.md#interferencereportconstants) — Interference Report constants
+- [InterferenceStatusConstants](enums.md#interferencestatusconstants) — Interference Status constants
+- [InternalComponentTypeConstant](enums.md#internalcomponenttypeconstant) — Internal Component type constants
+- [IsoclineDirectionConstants](enums.md#isoclinedirectionconstants) — Isocline Curve Constants
+- [ItemNumberGenerationModeConstants](enums.md#itemnumbergenerationmodeconstants) — Item numbers genration constants
+- [ItemNumberModeConstants](enums.md#itemnumbermodeconstants) — 
+- [JogFeatureConstants](enums.md#jogfeatureconstants) — Jog Feature Constants
+- [KeyPointExtentConstants](enums.md#keypointextentconstants) — Key-point extent constants
+- [KeyPointType](enums.md#keypointtype) — Keypoint Type Constants
+- [KeypointEndConditionConstants](enums.md#keypointendconditionconstants) — Keypoint End Condition Constants
+- [KeypointIndexConstants](enums.md#keypointindexconstants) — KeyPoint Index Constants
+- [LayoutCommandConstants](enums.md#layoutcommandconstants) — 
+- [LayoutElementTypeConstants](enums.md#layoutelementtypeconstants) — 
+- [LayoutInPartCommandConstants](enums.md#layoutinpartcommandconstants) — 
+- [LayoutStatusConstants](enums.md#layoutstatusconstants) — Specifies status messages for the Add method.
+- [LinearAccelerationPrecisionConstants](enums.md#linearaccelerationprecisionconstants) — 
+- [LinearDensityPrecisionConstants](enums.md#lineardensityprecisionconstants) — 
+- [LinearVelocityPrecisionConstants](enums.md#linearvelocityprecisionconstants) — 
+- [LineupTextAlignOptionConstants](enums.md#lineuptextalignoptionconstants) — Line up text alignment options
+- [LinksUpdateOption](enums.md#linksupdateoption) — Links Update Options
+- [LipFeatureConstants](enums.md#lipfeatureconstants) — Lip Feature Constants
+- [LiveRulesConstants](enums.md#liverulesconstants) — Live Rules relations
+- [LoadSymbDirOptsEnum_Auto](enums.md#loadsymbdiroptsenum_auto) — 
+- [LoftedFlangeFeatureAutoReliefConstants](enums.md#loftedflangefeatureautoreliefconstants) — 
+- [LoftedFlangeFeatureAutoReliefTrimConstants](enums.md#loftedflangefeatureautorelieftrimconstants) — 
+- [LoftedFlangeFeatureBendingMethodConstants](enums.md#loftedflangefeaturebendingmethodconstants) — 
+- [LoftedFlangeFeatureDivideBendConstants](enums.md#loftedflangefeaturedividebendconstants) — 
+- [LouverFeatureConstants](enums.md#louverfeatureconstants) — Louver Feature Constants
+- [MassPrecisionConstants](enums.md#massprecisionconstants) — 
+- [MatTablePropIndexConstants](enums.md#mattablepropindexconstants) — Material Property Index Constants
+- [MeasureDistanceTypeConstants](enums.md#measuredistancetypeconstants) — 
+- [MeasureVariableTypeConstants](enums.md#measurevariabletypeconstants) — Measure variable type constants
+- [MeasureVariableValueConstants](enums.md#measurevariablevalueconstants) — Measure variable value type constants
+- [MeshControlType_Auto](enums.md#meshcontroltype_auto) — 
+- [MirrorOptionConstants](enums.md#mirroroptionconstants) — 
+- [ModelLinkTypeConstants](enums.md#modellinktypeconstants) — ModelLink Constants
+- [ModelMemberComponentTypeConstants](enums.md#modelmembercomponenttypeconstants) — ModelMember Type Constants
+- [ModelMemberDisplayTypeConstants](enums.md#modelmemberdisplaytypeconstants) — ModelMember Display Type Constants
+- [ModelMemberTypeConstants](enums.md#modelmembertypeconstants) — ModelMember Type Constants
+- [ModelNodeTypeConstants](enums.md#modelnodetypeconstants) — 
+- [ModelingModeConstants](enums.md#modelingmodeconstants) — 
+- [ModellingEnvironmentConstants](enums.md#modellingenvironmentconstants) — Modelling Environment Constants
+- [MotionCommandConstants](enums.md#motioncommandconstants) — 
+- [MoveConnectedFaceTypes](enums.md#moveconnectedfacetypes) — Specifies how the faces connected to the selection adapt during the modification.
+- [MoveMultipleMoveTypeConstants](enums.md#movemultiplemovetypeconstants) — 
+- [MoveMultipleRelationshipConstants](enums.md#movemultiplerelationshipconstants) — 
+- [MovePrecedenceConstants](enums.md#moveprecedenceconstants) — Determines behavior of the selected faces versus the other model faces.
+- [MultiBodyPublishStatusConstants](enums.md#multibodypublishstatusconstants) — 
+- [NewWindowOptionConstants](enums.md#newwindowoptionconstants) — 
+- [NotifyOption](enums.md#notifyoption) — Notify Options
+- [OLEInsertionTypeConstant](enums.md#oleinsertiontypeconstant) — Insertion types for an OLE object into a placeholder.
+- [OLEUpdateOptionConstant](enums.md#oleupdateoptionconstant) — Update options of the placeholder when source is modified.
+- [ObjectType](enums.md#objecttype) — Object Types
+- [OccurrenceSectionedFacetDataConstants](enums.md#occurrencesectionedfacetdataconstants) — Sectioned facet data constants
+- [OccurrenceStatusConstants](enums.md#occurrencestatusconstants) — Assembly Occurrence Status Constants
+- [OffsetEditDirectionConstants](enums.md#offseteditdirectionconstants) — 
+- [OffsetSideConstants](enums.md#offsetsideconstants) — Offset side constants.
+- [OpenNonSolidEdgeFileContext](enums.md#opennonsolidedgefilecontext) — Context flag for opening non Solid Edge files.
+- [OrientXpressSizeConstants](enums.md#orientxpresssizeconstants) — Orient Xpress Size Constant
+- [OverWriteFilesOption](enums.md#overwritefilesoption) — 
+- [OverlayColorModeConstants](enums.md#overlaycolormodeconstants) — Overlay Color Mode constants
+- [PCFFilePermissions](enums.md#pcffilepermissions) — Permissions for the PCF file to be created
+- [PMIEditDirectionConstants](enums.md#pmieditdirectionconstants) — Enumerates the PMI dimension edit direction – will be used to set the edit direction of locked PMI dimensions
+- [PMIModelStateConstants](enums.md#pmimodelstateconstants) — Enumerates the model states – will be used to get PMI dimensions and annotations based on model state through the function PMI_ByModelState()
+- [PMIModelViewStandardOrientationConstants](enums.md#pmimodelviewstandardorientationconstants) — PMI Model View Standard View Orientation
+- [PMIRenderModeConstants](enums.md#pmirendermodeconstants) — PMI Model View Render Mode
+- [PMISectionDisplayModeConstants](enums.md#pmisectiondisplaymodeconstants) — PMI Section Display Mode
+- [PaperSizeConstants](enums.md#papersizeconstants) — Predefined Values for Paper Size
+- [PaperToModelScaleConstants](enums.md#papertomodelscaleconstants) — Predefined Values for Paper Scale
+- [PaperUnitConstants](enums.md#paperunitconstants) — Predefined Values for Paper Units
+- [ParasolidVersionConstants](enums.md#parasolidversionconstants) — Parasolid Versions Supported
+- [PartActivationAssemblyConstants](enums.md#partactivationassemblyconstants) — Part Activation Assembly Consatnats
+- [PartBaseStylesConstants](enums.md#partbasestylesconstants) — 
+- [PartCommandConstants](enums.md#partcommandconstants) — 
+- [PartCopyUpdateModeConstants](enums.md#partcopyupdatemodeconstants) — 
+- [PartDrawingViewTypeConstants](enums.md#partdrawingviewtypeconstants) — Part Drawing View Type Constants
+- [PartGlobalConstants](enums.md#partglobalconstants) — 
+- [PartIntersectionsConstants](enums.md#partintersectionsconstants) — Part Intersectins Constants
+- [PartListEndAngleRepresentationType](enums.md#partlistendanglerepresentationtype) — End Angle Representation Type.
+- [PartSimplificationAssemblyConstants](enums.md#partsimplificationassemblyconstants) — Part Simplification Constants
+- [PartStatusConstants](enums.md#partstatusconstants) — Assembly Part Status Constants
+- [PartsListComponentType](enums.md#partslistcomponenttype) — 
+- [PartsListType](enums.md#partslisttype) — 
+- [PatternCurveAnchorSideConstants](enums.md#patterncurveanchorsideconstants) — Pattern curve anchor side constants.
+- [PatternOffsetTypeConstants](enums.md#patternoffsettypeconstants) — Pattern Offset Type Constants
+- [PatternTransformRotateTypeConstants](enums.md#patterntransformrotatetypeconstants) — Pattern transformation rotate type constants.
+- [PatternTransformTypeConstants](enums.md#patterntransformtypeconstants) — Pattern transformation type constants.
+- [PatternTypeConstants](enums.md#patterntypeconstants) — Pattern Type Constants
+- [PhysicalPropertiesStatusConstants](enums.md#physicalpropertiesstatusconstants) — 
+- [PhysicalThreadClearanceTypeConstants](enums.md#physicalthreadclearancetypeconstants) — Physical Thread Clearance Type
+- [PhysicalThreadErrorCode](enums.md#physicalthreaderrorcode) — Physical Thread Error codes
+- [PipeFittingEndTreatmentConstants](enums.md#pipefittingendtreatmentconstants) — 
+- [PipeFittingTypeConstants](enums.md#pipefittingtypeconstants) — 
+- [PlacementMethodConstants](enums.md#placementmethodconstants) — Predefined Values specifying placement methods for Insert command
+- [PointTypeConstants](enums.md#pointtypeconstants) — 
+- [PowerPrecisionConstants](enums.md#powerprecisionconstants) — 
+- [PrecisionConstants](enums.md#precisionconstants) — Predefined Values for Paper Unit Precision
+- [PredefineRelationGroupPolarityConstants](enums.md#predefinerelationgrouppolarityconstants) — 
+- [PressurePrecisionConstants](enums.md#pressureprecisionconstants) — 
+- [Print3DFileType](enums.md#print3dfiletype) — 
+- [PrintRangeConstants](enums.md#printrangeconstants) — Print Range Constants
+- [ProfileCommandConstants](enums.md#profilecommandconstants) — 
+- [ProfileHoleCommandConstants](enums.md#profileholecommandconstants) — 
+- [ProfilePatternCommandConstants](enums.md#profilepatterncommandconstants) — 
+- [ProfileRevolvedCommandConstants](enums.md#profilerevolvedcommandconstants) — 
+- [ProfileValidationStatus](enums.md#profilevalidationstatus) — 
+- [ProfileValidationType](enums.md#profilevalidationtype) — Profile Validation Types
+- [PropertyFilterTypeConstants](enums.md#propertyfiltertypeconstants) — Property Filter Type Constants
+- [PropertyTableConstants](enums.md#propertytableconstants) — Property Table Constants
+- [PropertyTextErrorConstants](enums.md#propertytexterrorconstants) — Property Constants
+- [PropertyTypeConstants](enums.md#propertytypeconstants) — Property Type Constants
+- [QueryConditionConstants](enums.md#queryconditionconstants) — 
+- [QueryPropertyConstants](enums.md#querypropertyconstants) — 
+- [QueryReferenceConstants](enums.md#queryreferenceconstants) — 
+- [QueryScopeConstants](enums.md#queryscopeconstants) — 
+- [QueryStatusConstants](enums.md#querystatusconstants) — 
+- [RadialHatchElementCenterLocation](enums.md#radialhatchelementcenterlocation) — Defines the location of hatch ellipse center
+- [RayIntersectionEntityConstants](enums.md#rayintersectionentityconstants) — Ray Intersection Entity Type Constants
+- [RayIntersectionTypeConstants](enums.md#rayintersectiontypeconstants) — Ray Intersection Type Constants
+- [RecomputeAsmSketchEditConstants](enums.md#recomputeasmsketcheditconstants) — Recompute Asm Sketch Edit Constants
+- [RedefineFaceTangencyType](enums.md#redefinefacetangencytype) — 
+- [ReferenceElementConstants](enums.md#referenceelementconstants) — Reference Element constants
+- [ReferencePointCloudDensity](enums.md#referencepointclouddensity) — Allowed values for the reference point cloud density property.
+- [ReferencePointTypeEnumForFromPointOption](enums.md#referencepointtypeenumforfrompointoption) — 
+- [ReferencePointTypeEnumForToPointOption](enums.md#referencepointtypeenumfortopointoption) — 
+- [ReferencedObjectTypeConstants](enums.md#referencedobjecttypeconstants) — Referenced Object Type Constants
+- [ReflectivePlaneConstants](enums.md#reflectiveplaneconstants) — 
+- [Relation3dDetailedStatusConstants](enums.md#relation3ddetailedstatusconstants) — Assembly Relation3d Detailed Status Constants
+- [Relation3dGearRatioTypeConstants](enums.md#relation3dgearratiotypeconstants) — 
+- [Relation3dGearTypeConstants](enums.md#relation3dgeartypeconstants) — 
+- [Relation3dGeometryConstants](enums.md#relation3dgeometryconstants) — Assembly Relation3d Geometry Constants
+- [Relation3dOrientationConstants](enums.md#relation3dorientationconstants) — 
+- [Relation3dStatusConstants](enums.md#relation3dstatusconstants) — Assembly Relation3d Status Constants
+- [RevisionManagerAction](enums.md#revisionmanageraction) — Action to be set on Revision Manager grid
+- [RevisionRuleType](enums.md#revisionruletype) — 
+- [RibbonBarConstants](enums.md#ribbonbarconstants) — 
+- [RibbonBarControlSize](enums.md#ribbonbarcontrolsize) — The size of a control.
+- [RibbonBarControlText](enums.md#ribbonbarcontroltext) — The text style of a control.
+- [RibbonBarInsertMode](enums.md#ribbonbarinsertmode) — Operation that is done on the item being inserted.
+- [RoundTypeConstants](enums.md#roundtypeconstants) — Round type constants
+- [RouteStatus](enums.md#routestatus) — Route Status Constants
+- [RouteType](enums.md#routetype) — Route Type Constants
+- [RuledSurfaceDirectionConstants](enums.md#ruledsurfacedirectionconstants) — Ruled Surface direction constants
+- [RuledSurfaceSideConstants](enums.md#ruledsurfacesideconstants) — Ruled Surface side constants
+- [RuledSurfaceTypeConstants](enums.md#ruledsurfacetypeconstants) — Ruled Surface type constants
+- [SEBlendRadiusType](enums.md#seblendradiustype) — 
+- [SECommandActivation](enums.md#secommandactivation) — Solid Edge Command Flag Masks
+- [SECommandBarModeConstants](enums.md#secommandbarmodeconstants) — Command mode display, command bar or quick bar
+- [SEECOptions](enums.md#seecoptions) — 
+- [SEFamilyOfPartsOptionConstants](enums.md#sefamilyofpartsoptionconstants) — Family of parts options
+- [SEFenceMode](enums.md#sefencemode) — Fence mode
+- [SEFenceOption](enums.md#sefenceoption) — Fence option
+- [SEFixedLengthConstraintDirection](enums.md#sefixedlengthconstraintdirection) — 
+- [SELicenseCheck](enums.md#selicensecheck) — License Check
+- [SEPatternRecognitionLevel](enums.md#sepatternrecognitionlevel) — Pattern Recognition Level
+- [SESubtractDirection](enums.md#sesubtractdirection) — 
+- [SETargetConstructionBodyOption](enums.md#setargetconstructionbodyoption) — 
+- [SETargetDesignBodyOption](enums.md#setargetdesignbodyoption) — 
+- [SEUserTypeConstants](enums.md#seusertypeconstants) — Solid Edge User Type
+- [SPServerType](enums.md#spservertype) — SharePoint ServerTypeConstants
+- [SaveAsFlatFileTypes](enums.md#saveasflatfiletypes) — 
+- [SaveAsHarnessFileFormats](enums.md#saveasharnessfileformats) — Save As Harness File Formats
+- [SaveAsHarnessTopologyStatusConstants](enums.md#saveasharnesstopologystatusconstants) — Save As Harness Topology Status Constants
+- [SaveBodyConstants](enums.md#savebodyconstants) — Format in which the Model is to be saved in
+- [SaveOptions](enums.md#saveoptions) — 
+- [SeAnalysisModeType](enums.md#seanalysismodetype) — Analysis Mode Types
+- [SeAnalysisStateType](enums.md#seanalysisstatetype) — Analysis State Types
+- [SeAntiAliasLevel](enums.md#seantialiaslevel) — 
+- [SeBackgroundType](enums.md#sebackgroundtype) — Background Types
+- [SeBarPosition](enums.md#sebarposition) — Solid Edge CommandBar Positions
+- [SeBarType](enums.md#sebartype) — Solid Edge CommandBar Types
+- [SeButtonState](enums.md#sebuttonstate) — Solid Edge Control Types
+- [SeButtonStyle](enums.md#sebuttonstyle) — Solid Edge Button Styles
+- [SeConnectMode](enums.md#seconnectmode) — Solid Edge AddIn Connect Modes
+- [SeControlType](enums.md#secontroltype) — Solid Edge Control Types
+- [SeDisconnectMode](enums.md#sedisconnectmode) — Solid Edge AddIn Disconnect Modes
+- [SeFeatureAddFlag](enums.md#sefeatureaddflag) — Solid Edge Model Recompute, feature add flags
+- [SeFeatureDeleteFlag](enums.md#sefeaturedeleteflag) — Solid Edge Model Recompute, feature delete flags
+- [SeFeatureModifyFlag](enums.md#sefeaturemodifyflag) — Solid Edge Model Recompute, feature modification flags
+- [SeGradientType](enums.md#segradienttype) — 
+- [SeHiddenLineMode](enums.md#sehiddenlinemode) — 
+- [SeImageQualityType](enums.md#seimagequalitytype) — Solid Edge Image Quality Types
+- [SeModifySketchFlag](enums.md#semodifysketchflag) — Sketch Recompute Event - Sketch Modification flags
+- [SeObjectType](enums.md#seobjecttype) — Solid Edge Object Types
+- [SeRenderColorType](enums.md#serendercolortype) — 
+- [SeRenderFillMode](enums.md#serenderfillmode) — 
+- [SeRenderMaterialGetMode](enums.md#serendermaterialgetmode) — 
+- [SeRenderMaterialSetMode](enums.md#serendermaterialsetmode) — 
+- [SeRenderModeType](enums.md#serendermodetype) — Solid Edge Render Mode Types
+- [SeRenderShadeMode](enums.md#serendershademode) — 
+- [SeRenderShapeType](enums.md#serendershapetype) — 
+- [SeRenderSpaceType](enums.md#serenderspacetype) — 
+- [SeSkyboxSide](enums.md#seskyboxside) — 
+- [SeSkyboxType](enums.md#seskyboxtype) — 
+- [SearchType](enums.md#searchtype) — 
+- [SectionSketchesErrorCode](enums.md#sectionsketcheserrorcode) — Section Sketches Error codes
+- [SectionSketchesPlanesDirection](enums.md#sectionsketchesplanesdirection) — Offset Planes Direction
+- [SectionViewExtentSide](enums.md#sectionviewextentside) — Extent side options.
+- [SectionViewPlaneExtentTypeConstant](enums.md#sectionviewplaneextenttypeconstant) — Section View by Plane Extent type constants.
+- [SectionViewPlaneType](enums.md#sectionviewplanetype) — Section View plane type.
+- [SectionViewProfileSide](enums.md#sectionviewprofileside) — Profile side options.
+- [SeedOptionConstants](enums.md#seedoptionconstants) — 
+- [SegmentRelation3dDirectionConstants](enums.md#segmentrelation3ddirectionconstants) — 
+- [SegmentRelation3dDistanceConstants](enums.md#segmentrelation3ddistanceconstants) — 
+- [SegmentRelation3dGeometryConstants](enums.md#segmentrelation3dgeometryconstants) — 
+- [SegmentRelation3dStatusConstants](enums.md#segmentrelation3dstatusconstants) — 
+- [SensorDisplayTypeConstants](enums.md#sensordisplaytypeconstants) — Sensor Display Type constants
+- [SensorOperatorConstants](enums.md#sensoroperatorconstants) — Sensor Operator constants
+- [SensorStatusConstants](enums.md#sensorstatusconstants) — Sensor Status constants
+- [SensorTypeConstants](enums.md#sensortypeconstants) — Sensor Type constants
+- [SensorUpdateMechanismConstants](enums.md#sensorupdatemechanismconstants) — Sensor Update Mechanism constants
+- [SetColorConstants](enums.md#setcolorconstants) — Set Color Constants
+- [SheetFitConstants](enums.md#sheetfitconstants) — 
+- [SheetMetalCommandConstants](enums.md#sheetmetalcommandconstants) — 
+- [SheetMetalDrawingViewTypeConstants](enums.md#sheetmetaldrawingviewtypeconstants) — Sheet Metal Drawing View Type Constants
+- [SheetMetalGlobalConstants](enums.md#sheetmetalglobalconstants) — 
+- [SheetMetalGlobalConstantsBendEquationType](enums.md#sheetmetalglobalconstantsbendequationtype) — 
+- [SheetMetalGlobalConstantsFlatPatternCornerTreatmentType](enums.md#sheetmetalglobalconstantsflatpatterncornertreatmenttype) — 
+- [SheetMetalSensorFeatureTypeConstants](enums.md#sheetmetalsensorfeaturetypeconstants) — 
+- [SheetSectionTypeConstants](enums.md#sheetsectiontypeconstants) — 
+- [ShortCutMenuContextConstants](enums.md#shortcutmenucontextconstants) — Constants for context of short-cut menu event
+- [SimplifiedAssemblyMode](enums.md#simplifiedassemblymode) — Defines the whether the particular document has modeled or visible simplification
+- [SimplifyBSplineEdgesConstants](enums.md#simplifybsplineedgesconstants) — BSpline Constants
+- [SimplifyCommandConstants](enums.md#simplifycommandconstants) — 
+- [SizeModeConstants](enums.md#sizemodeconstants) — Predefined Values for when links are updated
+- [Sketch3DCurveEndConditionConstants](enums.md#sketch3dcurveendconditionconstants) — Sketch 3D Curve End Condition Constants
+- [Sketch3DKeypointType](enums.md#sketch3dkeypointtype) — 
+- [Sketch3DRelationTypeConstants](enums.md#sketch3drelationtypeconstants) — 
+- [SmartCollectionTypeConstants](enums.md#smartcollectiontypeconstants) — Smart Collection Type Constants
+- [SolidEdgeCommandConstants](enums.md#solidedgecommandconstants) — Solid Edge Command Constants
+- [SolveTypeConstants](enums.md#solvetypeconstants) — 
+- [SpecificHeatPrecisionConstants](enums.md#specificheatprecisionconstants) — 
+- [SpiralCurveMethodType](enums.md#spiralcurvemethodtype) — 
+- [StaggerTypeConstants](enums.md#staggertypeconstants) — Stagger Type Constants
+- [StandardOLEVerbConstants](enums.md#standardoleverbconstants) — Predefined Values for Standard OLE Verbs
+- [StartUsingTemplateConstants](enums.md#startusingtemplateconstants) — Start Using Template Constants
+- [StitchWeldAnnotationFormat](enums.md#stitchweldannotationformat) — 
+- [StitchWeldType](enums.md#stitchweldtype) — 
+- [StreeringWheelSizeConstants](enums.md#streeringwheelsizeconstants) — Streering wheel Constant
+- [StructuralFrameEndConditionConstants](enums.md#structuralframeendconditionconstants) — 
+- [StructuralFrameExtendTrimPositionConstants](enums.md#structuralframeextendtrimpositionconstants) — Frame Extend Trim Positions Constants
+- [StructuralFrameOrientationConstants](enums.md#structuralframeorientationconstants) — 
+- [StudioCommandConstants](enums.md#studiocommandconstants) — 
+- [StudyStatusType_Auto](enums.md#studystatustype_auto) — 
+- [StudyTypeConstants](enums.md#studytypeconstants) — Study Type Constants
+- [StyleConstants](enums.md#styleconstants) — Style Constants
+- [StyleUnitsConstant](enums.md#styleunitsconstant) — Style Units Type constant
+- [SubdivisionDragTypeConstants](enums.md#subdivisiondragtypeconstants) — Subdivision Drag Type
+- [SubfixAlignmentConstants](enums.md#subfixalignmentconstants) — 
+- [SuppressRegionsConstants](enums.md#suppressregionsconstants) — 
+- [SurfaceAreaSensorAreaTypeConstants](enums.md#surfaceareasensorareatypeconstants) — Sensor Surface Area Type - Positive / Negative
+- [SurfaceAreaSensorSelectionTypeConstants](enums.md#surfaceareasensorselectiontypeconstants) — Sensor Surface Area Selection Type - Face / Face Chain
+- [SurfaceByBoundaryConstants](enums.md#surfacebyboundaryconstants) — Surface By Boundary options.
+- [SurfaceByBoundaryFillPreference](enums.md#surfacebyboundaryfillpreference) — 
+- [SurfaceByBoundaryInternalSmoothness](enums.md#surfacebyboundaryinternalsmoothness) — 
+- [SurfaceByBoundaryOptimise](enums.md#surfacebyboundaryoptimise) — 
+- [SurfaceByBoundaryPatchTopology](enums.md#surfacebyboundarypatchtopology) — 
+- [SurfaceByBoundaryTangencyType](enums.md#surfacebyboundarytangencytype) — 
+- [SyncOption](enums.md#syncoption) — 
+- [TCDownloadOptions](enums.md#tcdownloadoptions) — 
+- [TCESETypes](enums.md#tcesetypes) — 
+- [TabAndSlotExtentTypeConstants](enums.md#tabandslotextenttypeconstants) — TabAndSlot Extent Type Constants
+- [TabAndSlotGapTypeConstants](enums.md#tabandslotgaptypeconstants) — TabAndSlot Slot Gap Type Constants
+- [TabAndSlotPatternOffsetTypeConstants](enums.md#tabandslotpatternoffsettypeconstants) — TabAndSlot Pattern Offset Type Constants
+- [TabAndSlotTreatmentTypeConstants](enums.md#tabandslottreatmenttypeconstants) — TabAndSlot Treatment Type Constants
+- [TableAnchorPoint](enums.md#tableanchorpoint) — 
+- [TableStyleLineTypeConstants](enums.md#tablestylelinetypeconstants) — Table Style Line Type
+- [TableTextOrientation](enums.md#tabletextorientation) — 
+- [TemperatureGradientPrecisionConstants](enums.md#temperaturegradientprecisionconstants) — 
+- [TemperaturePrecisionConstants](enums.md#temperatureprecisionconstants) — 
+- [TemplatesListType](enums.md#templateslisttype) — Templates list type
+- [TextBorderTypeConstants](enums.md#textbordertypeconstants) — Border Type
+- [TextBulletTypeConstants](enums.md#textbullettypeconstants) — Text Bullet Types
+- [TextControlTypeConstants](enums.md#textcontroltypeconstants) — Text Control Types
+- [TextFlowDirectionConstants](enums.md#textflowdirectionconstants) — Text Flow Direction
+- [TextFlowOrientationConstants](enums.md#textfloworientationconstants) — Text Flow Orientation
+- [TextFractionAlignConstants](enums.md#textfractionalignconstants) — Text Fraction Align Types
+- [TextFractionSizeConstants](enums.md#textfractionsizeconstants) — Text Fraction Sizes
+- [TextFractionTypeConstants](enums.md#textfractiontypeconstants) — Text Fraction Types
+- [TextHorizontalAlignmentConstants](enums.md#texthorizontalalignmentconstants) — Horizontal Alignment
+- [TextJustificationConstants](enums.md#textjustificationconstants) — Justification
+- [TextLineSpacingTypeConstants](enums.md#textlinespacingtypeconstants) — Text Line Spacing Types
+- [TextNumberFormatConstants](enums.md#textnumberformatconstants) — Text Number Format
+- [TextNumberJustificationConstants](enums.md#textnumberjustificationconstants) — Text Number Justification
+- [TextNumberTypeConstants](enums.md#textnumbertypeconstants) — Text Number Types
+- [TextPlacementTypeConstants](enums.md#textplacementtypeconstants) — Text Placement Types
+- [TextSelectConstants](enums.md#textselectconstants) — Constants used with TextEdit.SetSelect
+- [TextSpecialIndentTypeConstants](enums.md#textspecialindenttypeconstants) — Text Special Indent Types
+- [TextStyleNumberJustificationConstants](enums.md#textstylenumberjustificationconstants) — Text Number Justification
+- [TextTabTypeConstants](enums.md#texttabtypeconstants) — Text Tab Types
+- [TextVerticalAlignmentConstants](enums.md#textverticalalignmentconstants) — Vertical Alignment
+- [ThermalConductivityPrecisionConstants](enums.md#thermalconductivityprecisionconstants) — 
+- [ThreadDiameterOptionConstants](enums.md#threaddiameteroptionconstants) — Thread Diameter Option
+- [ThreadDisplayModeConstants](enums.md#threaddisplaymodeconstants) — Thread Display Constants
+- [TitlePosition](enums.md#titleposition) — 
+- [TopologyCollectionTypeConstants](enums.md#topologycollectiontypeconstants) — Topology Collection Type Constants
+- [TorquePrecisionConstants](enums.md#torqueprecisionconstants) — 
+- [TreatmentCrownCurvatureSideConstants](enums.md#treatmentcrowncurvaturesideconstants) — Crown curvature side constants.
+- [TreatmentCrownSideConstants](enums.md#treatmentcrownsideconstants) — Crown side constants.
+- [TreatmentCrownTypeConstants](enums.md#treatmentcrowntypeconstants) — Crown type constants.
+- [TreatmentTypeConstants](enums.md#treatmenttypeconstants) — Treatment type constants.
+- [TrimExtendErrorCode](enums.md#trimextenderrorcode) — TrimExtend API Error Code.
+- [TrimSurfaceAreaSideConstants](enums.md#trimsurfaceareasideconstants) — 
+- [TubeEndTreatmentTypeConstants](enums.md#tubeendtreatmenttypeconstants) — 
+- [TubePropertyPidConstants](enums.md#tubepropertypidconstants) — 
+- [TubeSegmentAdditionStatusConstants](enums.md#tubesegmentadditionstatusconstants) — 
+- [TubeSegmentRemovalStatusConstants](enums.md#tubesegmentremovalstatusconstants) — 
+- [TubingCommandConstants](enums.md#tubingcommandconstants) — 
+- [UnitOfMeasureAngleReadoutConstants](enums.md#unitofmeasureanglereadoutconstants) — 
+- [UnitOfMeasureAngularAccelerationReadoutConstants](enums.md#unitofmeasureangularaccelerationreadoutconstants) — 
+- [UnitOfMeasureAngularVelocityReadoutConstants](enums.md#unitofmeasureangularvelocityreadoutconstants) — 
+- [UnitOfMeasureAreaReadoutConstants](enums.md#unitofmeasureareareadoutconstants) — 
+- [UnitOfMeasureCoefOfThermalExpansionReadoutConstants](enums.md#unitofmeasurecoefofthermalexpansionreadoutconstants) — 
+- [UnitOfMeasureDensityReadoutConstants](enums.md#unitofmeasuredensityreadoutconstants) — 
+- [UnitOfMeasureEnergyDensityReadoutConstants](enums.md#unitofmeasureenergydensityreadoutconstants) — 
+- [UnitOfMeasureEnergyReadoutConstants](enums.md#unitofmeasureenergyreadoutconstants) — 
+- [UnitOfMeasureForcePerAreaReadoutConstants](enums.md#unitofmeasureforceperareareadoutconstants) — 
+- [UnitOfMeasureForceReadoutConstants](enums.md#unitofmeasureforcereadoutconstants) — 
+- [UnitOfMeasureFrequencyReadoutConstants](enums.md#unitofmeasurefrequencyreadoutconstants) — 
+- [UnitOfMeasureHeatFluxPerDistanceReadoutConstants](enums.md#unitofmeasureheatfluxperdistancereadoutconstants) — 
+- [UnitOfMeasureHeatFluxReadoutConstants](enums.md#unitofmeasureheatfluxreadoutconstants) — 
+- [UnitOfMeasureHeatGenerationReadoutConstants](enums.md#unitofmeasureheatgenerationreadoutconstants) — 
+- [UnitOfMeasureHeatTransferCoefficientReadoutConstants](enums.md#unitofmeasureheattransfercoefficientreadoutconstants) — 
+- [UnitOfMeasureLengthReadoutConstants](enums.md#unitofmeasurelengthreadoutconstants) — 
+- [UnitOfMeasureLinearAccelerationReadoutConstants](enums.md#unitofmeasurelinearaccelerationreadoutconstants) — 
+- [UnitOfMeasureLinearDensityReadoutConstants](enums.md#unitofmeasurelineardensityreadoutconstants) — 
+- [UnitOfMeasureLinearVelocityReadoutConstants](enums.md#unitofmeasurelinearvelocityreadoutconstants) — 
+- [UnitOfMeasureMassReadoutConstants](enums.md#unitofmeasuremassreadoutconstants) — 
+- [UnitOfMeasurePowerReadoutConstants](enums.md#unitofmeasurepowerreadoutconstants) — 
+- [UnitOfMeasurePressureReadoutConstants](enums.md#unitofmeasurepressurereadoutconstants) — 
+- [UnitOfMeasureSpecificHeatReadoutConstants](enums.md#unitofmeasurespecificheatreadoutconstants) — 
+- [UnitOfMeasureTemperatureGradientReadoutConstants](enums.md#unitofmeasuretemperaturegradientreadoutconstants) — 
+- [UnitOfMeasureTemperatureReadoutConstants](enums.md#unitofmeasuretemperaturereadoutconstants) — 
+- [UnitOfMeasureThermalConductivityReadoutConstants](enums.md#unitofmeasurethermalconductivityreadoutconstants) — 
+- [UnitOfMeasureTorqueReadoutConstants](enums.md#unitofmeasuretorquereadoutconstants) — 
+- [UnitOfMeasureVolumeReadoutConstants](enums.md#unitofmeasurevolumereadoutconstants) — 
+- [UnitTypeConstants](enums.md#unittypeconstants) — Unit Type Constants
+- [UpdateOptionConstants](enums.md#updateoptionconstants) — Predefined Values for when links are updated
+- [UpdateStructureCacheConstants](enums.md#updatestructurecacheconstants) — 
+- [UploadType](enums.md#uploadtype) — 
+- [VariableLimitValueConstant](enums.md#variablelimitvalueconstant) — Variable Limit Value to constants
+- [VariableNameBy](enums.md#variablenameby) — 
+- [VariableVarType](enums.md#variablevartype) — 
+- [VentDraftSideConstants](enums.md#ventdraftsideconstants) — Constants that specify vent draft side.
+- [VentExtentSideConstants](enums.md#ventextentsideconstants) — Constants that specify vent extent side.
+- [VentExtentTypeConstants](enums.md#ventextenttypeconstants) — Constants that specify vent extent type.
+- [ViewAttributeConstants](enums.md#viewattributeconstants) — View Attributes constants
+- [ViewOrientationConstants](enums.md#vieworientationconstants) — View orientation constants
+- [VirtualComponentPublishConstants](enums.md#virtualcomponentpublishconstants) — 
+- [VirtualComponentStatusConstants](enums.md#virtualcomponentstatusconstants) — 
+- [VirtualComponentTypeConstants](enums.md#virtualcomponenttypeconstants) — 
+- [VisibilityBasedSimplifiedAssemblyCopyType](enums.md#visibilitybasedsimplifiedassemblycopytype) — Defines the whether faces or bodies are copied to the simplified assembly representation after visibility processing
+- [VolumePrecisionConstants](enums.md#volumeprecisionconstants) — 
+- [WallThicknessDisplayResolution](enums.md#wallthicknessdisplayresolution) — WallThickness - Display Resolution
+- [WebNetworkFeatureConstants](enums.md#webnetworkfeatureconstants) — WebNetwork Feature Constants
+- [WeldSymbolFlagDirectionConstants](enums.md#weldsymbolflagdirectionconstants) — Weld symbol 'weld in field' flag direction
+- [WeldmentCommandConstants](enums.md#weldmentcommandconstants) — 
+- [WeldmentDrawingViewTypeConstants](enums.md#weldmentdrawingviewtypeconstants) — Weldment Drawing View Type Constants
+- [WeldmentGlobalConstants](enums.md#weldmentglobalconstants) — 
+- [WeldmentLinkStatusConstants](enums.md#weldmentlinkstatusconstants) — 
+- [WeldmentSectionTypeConstants](enums.md#weldmentsectiontypeconstants) — 
+- [WirePathConstants](enums.md#wirepathconstants) — 
+- [WirePathConstantsEx](enums.md#wirepathconstantsex) — 
+- [WorkflowAction](enums.md#workflowaction) — 
+- [WorkflowType](enums.md#workflowtype) — 
+- [ZoomToolClickOptionsConstants](enums.md#zoomtoolclickoptionsconstants) — Item numbers genration constants
+- [ZoomToolDragConstants](enums.md#zoomtooldragconstants) — Zoom Tool Drag constants
+- [__MIDL___MIDL_itf_constant_0001_0000_0001](enums.md#__midl___midl_itf_constant_0001_0000_0001) — Show/Hide edge override types
+- [eCPDMode](enums.md#ecpdmode) — 
+- [eSaveAllOption](enums.md#esavealloption) — 
+- [seActionProp](enums.md#seactionprop) — 
+- [seAssemblyBodyTypeConstants](enums.md#seassemblybodytypeconstants) — 
+- [seButton](enums.md#sebutton) — Solid Edge Mouse Buttons; Constants are consistent with VB
+- [seCmdFlag](enums.md#secmdflag) — Solid Edge Command types
+- [seCopytoPMIConstants](enums.md#secopytopmiconstants) — CopytoPMI Constants
+- [seDynamicsModes](enums.md#sedynamicsmodes) — Solid Edge Dynamics Modes
+- [seKey](enums.md#sekey) — Solid Edge Key States; Constants are consistent with VB
+- [seLocateFilterConstants](enums.md#selocatefilterconstants) — Solid Edge Locate Filters
+- [seLocateModes](enums.md#selocatemodes) — Solid Edge Locate Modes
+- [seMouseAction](enums.md#semouseaction) — Solid Edge Mouse event types
+- [seMouseDragState](enums.md#semousedragstate) — Solid Edge Drag Event Modes
+- [seMovieFormatConstants](enums.md#semovieformatconstants) — Solid Edge Movie Formats
+- [seMovieStandardResolutionConstants](enums.md#semoviestandardresolutionconstants) — Solid Edge Standard Movie Resolutions
+- [sePropValidationTypes](enums.md#sepropvalidationtypes) — 
+- [seRefreshViewConstants](enums.md#serefreshviewconstants) — View refresh options
+- [seSectionPlanesOptionsConstants](enums.md#sesectionplanesoptionsconstants) — Section Planes Options
+- [seSharpenLevelConstants](enums.md#sesharpenlevelconstants) — Sharpen level
+- [seSteeringWheelConstants](enums.md#sesteeringwheelconstants) — Constants to define input arguments to get/set methods on the Steering Wheel automation object
+- [seStyleShaderConstant](enums.md#sestyleshaderconstant) — Style shader type constants
+- [seStyleTypeConstants](enums.md#sestyletypeconstants) — Style types.
+- [seStyleVersionConstant](enums.md#sestyleversionconstant) — Style version constants
+- [seUnitsTypeConstants](enums.md#seunitstypeconstants) — 
+- [seVariableTypeConstants](enums.md#sevariabletypeconstants) — 
+- [uomPrecisionConstants](enums.md#uomprecisionconstants) — Unit of measure precision
+
+## alias (8)
+
+- [DVShowHideEdgeOverrideType](DVShowHideEdgeOverrideType.md) — Show/Hide edge override types
+- [MatTablePropIndex](MatTablePropIndex.md) — Material Property Index Constants
+- [SheetMetalGlobalBendEquationConstants](SheetMetalGlobalBendEquationConstants.md) — 
+- [SheetMetalGlobalFlatPatternCornerTreatmentConstants](SheetMetalGlobalFlatPatternCornerTreatmentConstants.md) — 
+- [seAssemblyChangeEventsConstants](seAssemblyChangeEventsConstants.md) — Assembly Change Event Constants
+- [seAssemblyEventConstants](seAssemblyEventConstants.md) — Assembly Event constants
+- [seStyleShaderConstants](seStyleShaderConstants.md) — Style shader type constants
+- [seStyleVersionConstants](seStyleVersionConstants.md) — Style version constants
+
+## module (1)
+
+- [LocateOptions](LocateOptions.md) — 

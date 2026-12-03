@@ -1,0 +1,665 @@
+# SolidEdgePart
+
+Solid Edge Part Type Library
+
+- Type library: `Part.tlb`
+- LIBID: `{8A7EFA42-F000-11D1-BDFC-080036B4D502}` (version 1.0)
+
+> Auto-generated from the installed Solid Edge 2026 type library by `tools/dump_typelibs.py`. Descriptions are the library's own help strings. Signatures use VB-style notation; `[x]` marks optional parameters, `[out]` marks by-reference outputs.
+
+## dispinterface (459)
+
+- [AdjustableDefinition](AdjustableDefinition.md) (9 members) — Adjustable Definition object.
+- [Arc3D](Arc3D.md) (8 members) — 
+- [Arcs3D](Arcs3D.md) (8 members) — 
+- [AsmGussetPlate](AsmGussetPlate.md) (11 members) — Gusset Plate Occurance
+- [AsmGussetPlateCollection](AsmGussetPlateCollection.md) (6 members) — Gusset Plate Collection
+- [AsmTrimExtend](AsmTrimExtend.md) (7 members) — Trim Extend Occurance
+- [AsmTrimExtendCollection](AsmTrimExtendCollection.md) (6 members) — Trim Extend Collection
+- [AssemblyTrimTubeFeature](AssemblyTrimTubeFeature.md) (24 members) — Represents an occurrence of an Assembly Tube Trim Feature in an Assembly document.
+- [AssemblyTrimTubeFeatures](AssemblyTrimTubeFeatures.md) (6 members) — Represents a collection of Assembly Tube Trim Feature objects.
+- [AssemblyWeldment](AssemblyWeldment.md) (15 members) — Represents an insert weldment feature created from an assembly.
+- [AssemblyWeldments](AssemblyWeldments.md) (5 members) — A collection of AssemblyWeldment objects.
+- [AttachedProperties](AttachedProperties.md) (5 members) — Represents a collection of AttachedProperty objects.
+- [AttachedProperty](AttachedProperty.md) (6 members) — Represents an occurrence of a custom property with values assigned for a specific topological element.
+- [AttachedPropertyTable](AttachedPropertyTable.md) (15 members) — Represents an occurrence of a PropertyTableDefinition object with values assigned for a specific topological element.
+- [AttachedPropertyTables](AttachedPropertyTables.md) (6 members) — Represents a collection of AttachedPropertyTable objects.
+- [AutoSimplifyFeature](AutoSimplifyFeature.md) (2 members) — 
+- [AutoSimplifyFeatures](AutoSimplifyFeatures.md) (7 members) — 
+- [BSplineCurve3D](BSplineCurve3D.md) (14 members) — 
+- [BSplineCurves3D](BSplineCurves3D.md) (7 members) — 
+- [BSplineSurfaces](BSplineSurfaces.md) (6 members) — Create a BSpline Surface by poles, weights, knots...
+- [Bead](Bead.md) (41 members) — Represents an occurrence of a bead feature in a Sheet Metal document.
+- [Beads](Beads.md) (6 members) — Represents a collection of Bead objects.
+- [Bend](Bend.md) (51 members) — An occurrence of a Bend feature in a Part document.
+- [BendBulgeReliefFeature](BendBulgeReliefFeature.md) (32 members) — Collection of Bulge Relief Features
+- [BendBulgeReliefFeatures](BendBulgeReliefFeatures.md) (6 members) — Collection of Bulge Relief Features
+- [BendTable](BendTable.md) (22 members) — 
+- [Bends](Bends.md) (7 members) — A collection of Bend objects.
+- [Blank](Blank.md) (37 members) — Blank Feature
+- [BlankSurface](BlankSurface.md) (33 members) — Blank Feature
+- [BlankSurfaces](BlankSurfaces.md) (6 members) — Blanks collection
+- [Blanks](Blanks.md) (6 members) — Blanks collection
+- [Blend](Blend.md) (19 members) — 
+- [Blends](Blends.md) (8 members) — 
+- [BlueSurf](BlueSurf.md) (45 members) — Represents an occurrence of a curve created from existing sections or part edges.
+- [BlueSurfs](BlueSurfs.md) (6 members) — A collection of BlueSurf objects.
+- [BodyFeature](BodyFeature.md) (27 members) — Represents the base feature object in the Features object collection.
+- [BooleanFeature](BooleanFeature.md) (28 members) — Represents an occurrence of a Boolean feature in a Part of Sheet Metal document.
+- [BooleanFeatures](BooleanFeatures.md) (6 members) — Represents a collection of BooleanFeature objects.
+- [BoxFeature](BoxFeature.md) (9 members) — 
+- [BoxFeatures](BoxFeatures.md) (11 members) — 
+- [BreakCorner](BreakCorner.md) (27 members) — An object that breaks thickness edges on a Sheet Metal part.
+- [BreakCorners](BreakCorners.md) (6 members) — A collection of BreakCorner objects.
+- [Chamfer](Chamfer.md) (33 members) — An occurrence of a Chamfer object.
+- [Chamfers](Chamfers.md) (9 members) — A collection of Chamfer objects.
+- [ChangeBendAngle](ChangeBendAngle.md) (29 members) — An occurrence of Change Bend Angle feature.
+- [ChangeBendAngles](ChangeBendAngles.md) (6 members) — A collection of Change Bend Angle object.
+- [CloseCorner](CloseCorner.md) (35 members) — An occurrence of a CloseCorner feature in a Sheet Metal part.
+- [CloseCorners](CloseCorners.md) (6 members) — A collection of CloseCorner objects.
+- [ComponentSketch](ComponentSketch.md) (10 members) — 
+- [ComponentSketches](ComponentSketches.md) (6 members) — 
+- [ConnectorOwner](ConnectorOwner.md) (14 members) — Study Owner Interface
+- [Constraint](Constraint.md) (12 members) — 
+- [ConstraintOwner](ConstraintOwner.md) (4 members) — Study Owner Interface
+- [Constraints](Constraints.md) (10 members) — 
+- [ConstructionModel](ConstructionModel.md) (60 members) — 
+- [Constructions](Constructions.md) (40 members) — Represents a collection of Construction objects.
+- [ContourCurve](ContourCurve.md) (28 members) — Represents an occurrence of a ContourCurve construction element.
+- [ContourCurves](ContourCurves.md) (6 members) — Represents a collection of ContourCurve objects.
+- [ContourFlange](ContourFlange.md) (64 members) — An occurrence of a Contour Flange feature in a Sheet Metal part.
+- [ContourFlanges](ContourFlanges.md) (12 members) — A collection of ContourFlange objects.
+- [ConvToSM](ConvToSM.md) (38 members) — An occurrence of Convert to Sheet Metal feature.
+- [ConvToSMs](ConvToSMs.md) (8 members) — A collection of Convert to Sheet Metal objects.
+- [ConvertPartToSM](ConvertPartToSM.md) (63 members) — 
+- [ConvertPartToSMCollection](ConvertPartToSMCollection.md) (7 members) — 
+- [ConvertToMesh](ConvertToMesh.md) (14 members) — Body converted to Mesh
+- [ConvertToMeshes](ConvertToMeshes.md) (6 members) — Collection of conversions to Mesh
+- [CoordinateSystem](CoordinateSystem.md) (27 members) — Represents an occurrence of a user-defined coordinate system in a Part or Sheet Metal document.
+- [CoordinateSystems](CoordinateSystems.md) (10 members) — Represents a collection of CoordinateSystem objects.
+- [CopiedPart](CopiedPart.md) (41 members) — Represents an occurrence of a CopiedPart feature.
+- [CopiedParts](CopiedParts.md) (5 members) — Returns the copied part collection.
+- [CopyConstruction](CopyConstruction.md) (56 members) — Represents an occurrence of a Copy Construction construction element.
+- [CopyConstructions](CopyConstructions.md) (12 members) — Represents a collection of CopyConstruction objects.
+- [CopySurface](CopySurface.md) (30 members) — Represents an occurrence of a CopySurface construction element.
+- [CopySurfaces](CopySurfaces.md) (6 members) — Represents a collection of CopySurface objects.
+- [CrossBrake](CrossBrake.md) (20 members) — 
+- [CrossBrakes](CrossBrakes.md) (6 members) — 
+- [CrossCurve](CrossCurve.md) (27 members) — Represents an occurrence of a CrossCurve feature in a Part document.
+- [CrossCurves](CrossCurves.md) (6 members) — Represents a collection of CrossCurve objects.
+- [CurveByTable](CurveByTable.md) (33 members) — Represents an occurrence of a CurveByTable object.
+- [CurvesByTables](CurvesByTables.md) (6 members) — Represents a collection of CurveByTable objects.
+- [CylinderFeature](CylinderFeature.md) (9 members) — 
+- [CylinderFeatures](CylinderFeatures.md) (7 members) — 
+- [Decal](Decal.md) (22 members) — Represents an occurrence of a user-defined Decal in a Part, Sheet Metal, or Assembly document.
+- [Decals](Decals.md) (8 members) — Represents a collection of Decal objects.
+- [DelSMFace](DelSMFace.md) (26 members) — An occurrence of Delete Sheet Metal Face feature.
+- [DelSMFaces](DelSMFaces.md) (6 members) — A collection of Delete Sheet Metal Face object.
+- [DeleteBlend](DeleteBlend.md) (26 members) — An occurrence of a Delete Blend feature on a part.
+- [DeleteBlends](DeleteBlends.md) (6 members) — Represents a collection of Delete Blend features
+- [DeleteFace](DeleteFace.md) (29 members) — An occurrence of a Delete Face feature on a part.
+- [DeleteFaces](DeleteFaces.md) (8 members) — Represents a collection of Delete Face features
+- [DeleteHole](DeleteHole.md) (26 members) — An occurrence of a Delete Hole feature on a part.
+- [DeleteHoles](DeleteHoles.md) (7 members) — Represents a collection of Delete Hole features
+- [DeleteRegion](DeleteRegion.md) (26 members) — An occurrence of a Delete Region feature on a part.
+- [DeleteRegions](DeleteRegions.md) (6 members) — Represents a collection of Delete Region features
+- [DerivedCurve](DerivedCurve.md) (30 members) — Represents an occurrence of a curve that is derived from one or more input curves or edges.
+- [DerivedCurves](DerivedCurves.md) (6 members) — Represents a collection of DerivedCurve objects.
+- [Dimple](Dimple.md) (41 members) — An occurrence of a Dimple feature in a Sheet Metal part.
+- [Dimples](Dimples.md) (7 members) — A collection of Dimple objects.
+- [DividedPart](DividedPart.md) (13 members) — Represents an occurrence of a DividedPart in a Part document.
+- [DividedParts](DividedParts.md) (7 members) — Represents a collection of a DividedPart objects.
+- [Draft](Draft.md) (32 members) — A material treatment to an existing face or set of faces.
+- [Drafts](Drafts.md) (6 members) — A collection of Draft objects.
+- [DrawnCutout](DrawnCutout.md) (39 members) — An occurrence of a DrawnCutout feature in a Sheet Metal part.
+- [DrawnCutouts](DrawnCutouts.md) (7 members) — A collection of DrawnCutout objects.
+- [Duplicate](Duplicate.md) (2 members) — 
+- [Duplicates](Duplicates.md) (6 members) — 
+- [EdgebarFeatures](EdgebarFeatures.md) (5 members) — A collection of Edgebar Feature objects.
+- [Ellipse3D](Ellipse3D.md) (9 members) — 
+- [Ellipses3D](Ellipses3D.md) (7 members) — 
+- [EmbossFeature](EmbossFeature.md) (35 members) — 
+- [EmbossFeatures](EmbossFeatures.md) (6 members) — 
+- [Enclosure](Enclosure.md) (15 members) — 
+- [Enclosures](Enclosures.md) (5 members) — 
+- [Etch](Etch.md) (31 members) — An occurrence of a Etch feature in a Sheet Metal part.
+- [Etches](Etches.md) (8 members) — A collection of Etch objects.
+- [ExtendSurface](ExtendSurface.md) (29 members) — Represents an occurrence of an extended surface feature.
+- [ExtendSurfaces](ExtendSurfaces.md) (9 members) — Represents a collection of ExtendSurface objects.
+- [ExtrudedCutout](ExtrudedCutout.md) (55 members) — A cutout with a profile that follows a linear, extruded path.
+- [ExtrudedCutouts](ExtrudedCutouts.md) (21 members) — A collection of ExtrudedCutout objects.
+- [ExtrudedProtrusion](ExtrudedProtrusion.md) (55 members) — A protrusion with a profile that follows a linear, extruded path.
+- [ExtrudedProtrusions](ExtrudedProtrusions.md) (17 members) — A collection of ExtrudedProtrusion objects.
+- [ExtrudedSurface](ExtrudedSurface.md) (44 members) — Represents an occurrence of an Extruded Surface construction element.
+- [ExtrudedSurfaces](ExtrudedSurfaces.md) (10 members) — Represents a collection of ExtrudedSurface objects.
+- [FEAConnector](FEAConnector.md) (41 members) — Study Owner Interface
+- [FEAConstraint](FEAConstraint.md) (11 members) — Study Owner Interface
+- [FaceMove](FaceMove.md) (44 members) — 
+- [FaceMoves](FaceMoves.md) (7 members) — 
+- [FaceOffset](FaceOffset.md) (36 members) — 
+- [FaceOffsets](FaceOffsets.md) (7 members) — 
+- [FaceRotate](FaceRotate.md) (38 members) — 
+- [FaceRotates](FaceRotates.md) (7 members) — 
+- [FaceSet](FaceSet.md) (21 members) — 
+- [FamilyMember](FamilyMember.md) (42 members) — Represents an occurrence of a Family of Parts member in a Part or Sheet Metal document.
+- [FamilyMembers](FamilyMembers.md) (13 members) — Represents a collection of FamilyMember objects.
+- [FeatureGroup](FeatureGroup.md) (30 members) — 
+- [FeatureGroups](FeatureGroups.md) (7 members) — 
+- [Features](Features.md) (5 members) — A collection of Feature objects.
+- [FilletWeld](FilletWeld.md) (25 members) — Represents an occurrence of a fillet weld in a Weldment document.
+- [FilletWelds](FilletWelds.md) (6 members) — Represents a collection of FilletWeld objects.
+- [Flange](Flange.md) (50 members) — An occurrence of a Flange feature on a Sheet Metal part.
+- [Flanges](Flanges.md) (13 members) — A collection of Flange objects.
+- [FlatPattern](FlatPattern.md) (29 members) — Flatpattern feature
+- [FlatPatternModel](FlatPatternModel.md) (43 members) — Flatpattern model collection
+- [FlatPatternModels](FlatPatternModels.md) (7 members) — Flatpattern models collection
+- [FlatPatterns](FlatPatterns.md) (7 members) — Flatpattern feature collection
+- [Function](Function.md) (4 members) — FEA function automation object.
+- [FunctionOwner](FunctionOwner.md) (3 members) — FEA function owner automation object.
+- [GenerativeConstraint](GenerativeConstraint.md) (32 members) — Generative Design constraint object.
+- [GenerativeConstraints](GenerativeConstraints.md) (6 members) — A collection of Generative Design constraint objects.
+- [GenerativeGlobalGravityLoad](GenerativeGlobalGravityLoad.md) (9 members) — Generative Design global gravity load object.
+- [GenerativeGlobalPlanarSymmetry](GenerativeGlobalPlanarSymmetry.md) (6 members) — Generative Design global planar symmetry constraint object.
+- [GenerativeLoad](GenerativeLoad.md) (26 members) — Generative Design load object.
+- [GenerativeLoadCase](GenerativeLoadCase.md) (17 members) — Generative Design load case object.
+- [GenerativeLoadCases](GenerativeLoadCases.md) (11 members) — A collection of Generative Design load objects.
+- [GenerativeLoads](GenerativeLoads.md) (6 members) — A collection of Generative Design load objects.
+- [GenerativePreserveRegion](GenerativePreserveRegion.md) (13 members) — Generative Design preserve region object.
+- [GenerativePreserveRegions](GenerativePreserveRegions.md) (6 members) — A collection of Generative Design preserve region objects.
+- [GenerativeStudies](GenerativeStudies.md) (7 members) — A collection of Generative Design study objects.
+- [GenerativeStudy](GenerativeStudy.md) (27 members) — Generative Design study object.
+- [GrooveWeld](GrooveWeld.md) (28 members) — Represents an occurrence of a Groove Weld in a Weldment document.
+- [GrooveWelds](GrooveWelds.md) (6 members) — Represents a collection of GrooveWeld objects.
+- [Gusset](Gusset.md) (37 members) — 
+- [Gussets](Gussets.md) (7 members) — 
+- [HelicalCurve](HelicalCurve.md) (33 members) — 
+- [HelicalCurves](HelicalCurves.md) (8 members) — 
+- [HelixCutout](HelixCutout.md) (29 members) — An occurrence of a Helix Cutout feature in a Part document.
+- [HelixCutouts](HelixCutouts.md) (9 members) — A collection of HelixCutout objects.
+- [HelixProtrusion](HelixProtrusion.md) (31 members) — An occurrence of a Helix Protrusion feature in a Part document.
+- [HelixProtrusions](HelixProtrusions.md) (13 members) — A collection of HelixProtrusion objects.
+- [Hem](Hem.md) (37 members) — 
+- [Hems](Hems.md) (7 members) — 
+- [Hole](Hole.md) (45 members) — A type of cutout that uses a circular pattern.
+- [Hole2d](Hole2d.md) (23 members) — Used to define the centers of holes on a profile that is used to define a Hole object.
+- [HoleData](HoleData.md) (113 members) — Contains the characteristics of an associated Hole object.
+- [HoleDataCollection](HoleDataCollection.md) (8 members) — Represents a collection of HoleData objects.
+- [HoleGeometries](HoleGeometries.md) (5 members) — Returns the collection of HoleGeometry onjects
+- [HoleGeometry](HoleGeometry.md) (4 members) — Data and Faces defining a Hole
+- [Holes](Holes.md) (18 members) — A collection of Hole objects.
+- [Holes2d](Holes2d.md) (6 members) — A collection of Hole2d objects.
+- [InterpartConstruction](InterpartConstruction.md) (33 members) — Represents an occurrence of a InterpartCopy Construction construction element.
+- [InterpartConstructions](InterpartConstructions.md) (7 members) — Represents a collection of InterpartConstruction objects.
+- [Intersect](Intersect.md) (32 members) — 
+- [IntersectSurface](IntersectSurface.md) (33 members) — 
+- [IntersectSurfaces](IntersectSurfaces.md) (8 members) — 
+- [IntersectionCurve](IntersectionCurve.md) (27 members) — Represents an occurrence of an IntersectionCurve feature in a Part document.
+- [IntersectionCurves](IntersectionCurves.md) (6 members) — Represents a collection of IntersectionCurve objects.
+- [IntersectionPoint](IntersectionPoint.md) (25 members) — Represents an occurrence of an Intersection Point construction element.
+- [IntersectionPoints](IntersectionPoints.md) (6 members) — Represents a collection of IntersectionPoint objects.
+- [Intersects](Intersects.md) (6 members) — 
+- [IsoclineCurve](IsoclineCurve.md) (32 members) — Isocline Curve Automation object
+- [IsoclineCurves](IsoclineCurves.md) (6 members) — 
+- [Iteration](Iteration.md) (7 members) — Iteration Interface
+- [IterationOwner](IterationOwner.md) (4 members) — Iteration Owner Interface
+- [Jog](Jog.md) (51 members) — An occurrence of a Jog feature in a Sheet Metal document.
+- [Jogs](Jogs.md) (9 members) — A collection of Jog objects.
+- [KeyPointCurve](KeyPointCurve.md) (38 members) — Represents an occurrence of a KeyPointCurve construction element.
+- [KeyPointCurves](KeyPointCurves.md) (8 members) — Represents a collection of KeyPointCurve objects.
+- [LabelWeld](LabelWeld.md) (27 members) — Represents an instance of a Label Weld feature in a Weldment model.
+- [LabelWeldData](LabelWeldData.md) (37 members) — Represents an occurrence of weld symbology data.
+- [LabelWeldDataCollection](LabelWeldDataCollection.md) (6 members) — Represents a collection of LabelWeldData objects.
+- [LabelWelds](LabelWelds.md) (6 members) — A collection of LabelWeld objects.
+- [Line3D](Line3D.md) (7 members) — 
+- [Lines3D](Lines3D.md) (8 members) — 
+- [Lip](Lip.md) (30 members) — An occurrence of a Lip feature in a Part document.
+- [Lips](Lips.md) (6 members) — A collection of Lip objects.
+- [LiveSection](LiveSection.md) (14 members) — 
+- [LiveSections](LiveSections.md) (6 members) — 
+- [Load](Load.md) (24 members) — Study Owner Interface
+- [LoadOwner](LoadOwner.md) (14 members) — Study Owner Interface
+- [LoftedCutout](LoftedCutout.md) (29 members) — An occurrence of a Lofted Cutout feature in a Part document.
+- [LoftedCutouts](LoftedCutouts.md) (7 members) — A collection of LoftedCutout objects.
+- [LoftedFlange](LoftedFlange.md) (52 members) — An occurrence of a Lofted Flange in a Sheet Metal part.
+- [LoftedFlanges](LoftedFlanges.md) (8 members) — A collection of LoftedFlange objects.
+- [LoftedProtrusion](LoftedProtrusion.md) (31 members) — An occurrence of a Lofted Protrusion feature in a Part document.
+- [LoftedProtrusions](LoftedProtrusions.md) (8 members) — A collection of LoftedProtrusion objects.
+- [LoftedSurface](LoftedSurface.md) (33 members) — Represents an occurrence of a Lofted Surface construction element.
+- [LoftedSurfaces](LoftedSurfaces.md) (7 members) — Represents a collection of LoftedSurface objects.
+- [Louver](Louver.md) (40 members) — An occurrence of a Louver feature in a Sheet Metal part.
+- [Louvers](Louvers.md) (7 members) — A collection of Louver objects.
+- [MatchFlangeFace](MatchFlangeFace.md) (27 members) — 
+- [MatchFlangeFaces](MatchFlangeFaces.md) (6 members) — 
+- [MeasureVariable](MeasureVariable.md) (23 members) — Measure variable object.
+- [MeshControl](MeshControl.md) (7 members) — Study Owner Interface
+- [MeshOwner](MeshOwner.md) (18 members) — Study Owner Interface
+- [MidSurface](MidSurface.md) (30 members) — Represents an occurrence of an Mid Surface construction element.
+- [MidSurfaces](MidSurfaces.md) (7 members) — Represents a collection of MidSurface objects.
+- [MirrorCopies](MirrorCopies.md) (8 members) — A collection of MirrorCopy objects.
+- [MirrorCopy](MirrorCopy.md) (32 members) — An occurrence of a Mirror Copy feature in a Part or Sheet Metal document.
+- [MirrorCopyGeometries](MirrorCopyGeometries.md) (7 members) — 
+- [MirrorCopyGeometry](MirrorCopyGeometry.md) (29 members) — 
+- [MirrorPart](MirrorPart.md) (30 members) — Represents an occurrence of a Mirror Part feature in a Part document.
+- [MirrorParts](MirrorParts.md) (7 members) — Represents a collection of MirrorPart objects.
+- [Mode](Mode.md) (4 members) — Study Owner Interface
+- [Model](Model.md) (163 members) — Represents a collection of features that define a single part.
+- [Models](Models.md) (57 members) — A collection of Model objects.
+- [ModesOwner](ModesOwner.md) (4 members) — Study Owner Interface
+- [MountingBoss](MountingBoss.md) (50 members) — An occurrence of a mounting boss feature.
+- [MountingBoss2d](MountingBoss2d.md) (23 members) — An occurrence of a mounting boss profile.
+- [MountingBoss2dCollection](MountingBoss2dCollection.md) (6 members) — A collection of MountingBoss2d objects.
+- [MountingBossCollection](MountingBossCollection.md) (6 members) — A collection of MountingBoss objects.
+- [MultiEdgeFlange](MultiEdgeFlange.md) (59 members) — 
+- [MultiEdgeFlanges](MultiEdgeFlanges.md) (7 members) — 
+- [NormalCutout](NormalCutout.md) (41 members) — A cutout with a profile that follows a linear, Normal path.
+- [NormalCutouts](NormalCutouts.md) (10 members) — Represents a collection of NormalCutout objects.
+- [NormalToFaceCutout](NormalToFaceCutout.md) (30 members) — A cutout with closed curves that follows a path normal to the faces on which the curves lie.
+- [NormalToFaceCutouts](NormalToFaceCutouts.md) (6 members) — Represents a collection of NormalToFaceProtrusion objects.
+- [NormalToFaceProtrusion](NormalToFaceProtrusion.md) (30 members) — A protrusion with closed curves that follows a path normal to the faces on which the curves lie.
+- [NormalToFaceProtrusions](NormalToFaceProtrusions.md) (6 members) — Represents a collection of NormalToFaceProtrusion objects.
+- [OffsetEdge](OffsetEdge.md) (28 members) — Offset Edge Automation Object.
+- [OffsetEdges](OffsetEdges.md) (6 members) — Offset Edges Automation Object.
+- [OffsetSurface](OffsetSurface.md) (31 members) — Represents an occurrence of an Offset Surface construction element.
+- [OffsetSurfaces](OffsetSurfaces.md) (6 members) — Represents a collection of OffsetSurface objects.
+- [Optimization](Optimization.md) (18 members) — Optimization Interface
+- [OptimizationOwner](OptimizationOwner.md) (2 members) — Optimization Owner Interface
+- [OverProp](OverProp.md) (7 members) — Study Owner Interface
+- [PartConfiguration](PartConfiguration.md) (11 members) — An occurrence of a PartConfiguration.
+- [PartConfigurations](PartConfigurations.md) (10 members) — A collection of PartConfiguration objects.
+- [PartDocument](PartDocument.md) (200 members) — The data file that contains the geometry and properties for a single part.
+- [PartFilletWeld](PartFilletWeld.md) (25 members) — Represents an occurrence of a fillet weld in a Part document.
+- [PartFilletWelds](PartFilletWelds.md) (6 members) — Represents a collection of PartFilletWeld objects.
+- [PartGrooveWeld](PartGrooveWeld.md) (28 members) — Represents an occurrence of a Groove Weld in a Part document.
+- [PartGrooveWelds](PartGrooveWelds.md) (6 members) — Represents a collection of PartGrooveWeld objects.
+- [PartLabelWeld](PartLabelWeld.md) (27 members) — Represents an instance of a Label Weld feature in a Part model.
+- [PartLabelWelds](PartLabelWelds.md) (6 members) — A collection of LabelWeld objects.
+- [PartStitchWeld](PartStitchWeld.md) (27 members) — Represents an occurrence of a stitch weld in a Part document.
+- [PartStitchWelds](PartStitchWelds.md) (6 members) — Represents a collection of PartStitchWeld objects.
+- [PartingSplit](PartingSplit.md) (31 members) — An occurrence of a parting split feature.
+- [PartingSplits](PartingSplits.md) (6 members) — A collection of PartingSplit objects.
+- [PartingSurface](PartingSurface.md) (30 members) — An occurrence of a parting surface feature.
+- [PartingSurfaces](PartingSurfaces.md) (6 members) — A collection of PartingSurface objects.
+- [Pattern](Pattern.md) (76 members) — An occurrence of a Pattern feature in a Part of Sheet Metal document.
+- [PatternCopyGeometries](PatternCopyGeometries.md) (11 members) — 
+- [PatternCopyGeometry](PatternCopyGeometry.md) (63 members) — 
+- [PatternPart](PatternPart.md) (57 members) — An occurrence of a pattern part feature.
+- [PatternParts](PatternParts.md) (11 members) — A collection of PatternPart objects.
+- [Patterns](Patterns.md) (22 members) — A collection of Pattern objects.
+- [Plot](Plot.md) (15 members) — Study Owner Interface
+- [PlotsOwner](PlotsOwner.md) (4 members) — Study Owner Interface
+- [Point3D](Point3D.md) (4 members) — 
+- [Points3D](Points3D.md) (12 members) — 
+- [Profile](Profile.md) (75 members) — One or more endpoint-connected geometric elements that do not intersect with one another.
+- [ProfileSet](ProfileSet.md) (12 members) — Acts as the owner of a Profiles collection object.
+- [ProfileSets](ProfileSets.md) (8 members) — A collection of ProfileSet objects.
+- [Profiles](Profiles.md) (9 members) — A collection of Profile objects.
+- [ProjectCurve](ProjectCurve.md) (28 members) — Represents an occurrence of a Project Curve feature.
+- [ProjectCurves](ProjectCurves.md) (8 members) — Represents a collection of ProjectCurves objects.
+- [PropOwner](PropOwner.md) (3 members) — Study Owner Interface
+- [PropertyDefinition](PropertyDefinition.md) (6 members) — Represents an occurrence of a custom property available for a Part or Sheet Metal document.
+- [PropertyDefinitions](PropertyDefinitions.md) (6 members) — Represents a collection of PropertyDefinition objects.
+- [PropertyTableDefinition](PropertyTableDefinition.md) (9 members) — Represents an occurrence of a set of custom properties available for a Part or Sheet Metal document.
+- [PropertyTableDefinitions](PropertyTableDefinitions.md) (7 members) — Represents a collection of PropertyTableDefinition objects.
+- [Rebend](Rebend.md) (26 members) — An occurrence of a Rebend feature in a Sheet Metal part.
+- [Rebends](Rebends.md) (6 members) — A collection of Rebend objects.
+- [RecoveredBodies](RecoveredBodies.md) (6 members) — 
+- [RecoveredBody](RecoveredBody.md) (28 members) — 
+- [RedefineFace](RedefineFace.md) (30 members) — 
+- [RedefineFaces](RedefineFaces.md) (6 members) — 
+- [RefAxes](RefAxes.md) (5 members) — A collection of RefAxis objects.
+- [RefAxis](RefAxis.md) (19 members) — Defines the axis of conical-based features.
+- [RefPlane](RefPlane.md) (28 members) — A planar object that provides a flat surface on which to create a profile within profile-based features.
+- [RefPlanes](RefPlanes.md) (19 members) — A collection of RefPlane objects.
+- [ReferencePointCloud](ReferencePointCloud.md) (15 members) — Represents an occurrence of a ReferencePointCloud in an Assembly document.
+- [ReferencePointClouds](ReferencePointClouds.md) (8 members) — Represents a collection of ReferencePointCloud objects.
+- [Release](Release.md) — Release Interface
+- [ReleaseOwner](ReleaseOwner.md) — Release Owner Interface
+- [ReliefPatchFeature](ReliefPatchFeature.md) (28 members) — Relief Patch Feature
+- [ReliefPatchFeatures](ReliefPatchFeatures.md) (7 members) — Collection of Relief Patch Features
+- [ReplaceFace](ReplaceFace.md) (28 members) — Represents an occurrence of a ReplaceFace feature in a Part or Sheet Metal part.
+- [ReplaceFaces](ReplaceFaces.md) (6 members) — Represents a collection of ReplaceFace objects.
+- [ResizeBend](ResizeBend.md) (29 members) — 
+- [ResizeBends](ResizeBends.md) (6 members) — 
+- [ResizeHole](ResizeHole.md) (30 members) — 
+- [ResizeHoles](ResizeHoles.md) (6 members) — 
+- [ResizeRound](ResizeRound.md) (29 members) — 
+- [ResizeRounds](ResizeRounds.md) (6 members) — 
+- [ResultsOwner](ResultsOwner.md) (6 members) — Study Owner Interface
+- [RevolvedCutout](RevolvedCutout.md) (46 members) — A feature that is defined by using an open or closed profile that revolves about a reference axis.
+- [RevolvedCutouts](RevolvedCutouts.md) (21 members) — A collection of RevolvedCutout objects.
+- [RevolvedProtrusion](RevolvedProtrusion.md) (47 members) — A feature that is defined using an open or closed profile that revolves about an axis.
+- [RevolvedProtrusions](RevolvedProtrusions.md) (16 members) — A collection of RevolvedProtrusion objects.
+- [RevolvedSurface](RevolvedSurface.md) (36 members) — Represents an occurrence of a Revolved Surface construction element.
+- [RevolvedSurfaces](RevolvedSurfaces.md) (11 members) — Represents a collection of RevolvedSurface objects.
+- [Rib](Rib.md) (34 members) — A feature that is defined by a profile curve that is projected to intersect a part.
+- [Ribs](Ribs.md) (6 members) — A collection of Rib objects.
+- [RipEdge](RipEdge.md) (27 members) — An occurrence of RipEdge feature.
+- [RipEdges](RipEdges.md) (6 members) — A collection of RipEdge objects.
+- [Round](Round.md) (36 members) — A material treatment to an existing edge or set of edges.
+- [Rounds](Rounds.md) (9 members) — A collection of Round objects.
+- [RuledSurface](RuledSurface.md) (36 members) — Ruled surface automation object
+- [RuledSurfaces](RuledSurfaces.md) (6 members) — 
+- [ScaleBodyFeature](ScaleBodyFeature.md) (29 members) — Returns Scale body feature.
+- [ScaleBodyFeatures](ScaleBodyFeatures.md) (6 members) — Return Scale body collection.
+- [SheetMetalDocument](SheetMetalDocument.md) (194 members) — The data file that contains the geometry and properties for a single Sheet Metal part.
+- [SimplifiedAssemblyModel](SimplifiedAssemblyModel.md) (45 members) — 
+- [SimplifiedModel](SimplifiedModel.md) (31 members) — Represents a collection of features that define a single simplified part.
+- [SimplifiedModels](SimplifiedModels.md) (6 members) — Represents a collection of Simplified Models on a Document.
+- [Sketch](Sketch.md) (31 members) — Represents an occurrence of a Sketch feature.
+- [Sketch3D](Sketch3D.md) (34 members) — 
+- [Sketch3DFeature](Sketch3DFeature.md) (25 members) — 
+- [Sketch3DFeatures](Sketch3DFeatures.md) (6 members) — 
+- [Sketch3DRelation](Sketch3DRelation.md) (7 members) — 
+- [Sketch3DRelations](Sketch3DRelations.md) (23 members) — 
+- [SketchBlock](SketchBlock.md) (10 members) — Represents a block.
+- [SketchBlockLabel](SketchBlockLabel.md) (34 members) — Represents a block label.
+- [SketchBlockLabelOccurrence](SketchBlockLabelOccurrence.md) (17 members) — Represents an occurrence of a block label in a block occurrence
+- [SketchBlockLabelOccurrences](SketchBlockLabelOccurrences.md) (5 members) — Returns the BlockLabels collection.
+- [SketchBlockLabels](SketchBlockLabels.md) (6 members) — Returns the BlockLabels collection.
+- [SketchBlockOccurrence](SketchBlockOccurrence.md) (36 members) — Represents an occurrence of a block view.
+- [SketchBlockOccurrences](SketchBlockOccurrences.md) (6 members) — Returns the BlockOccurrences collection.
+- [SketchBlockView](SketchBlockView.md) (43 members) — Represents a block view.
+- [SketchBlockViews](SketchBlockViews.md) (7 members) — Blocks collection.
+- [SketchBlocks](SketchBlocks.md) (9 members) — Blocks collection.
+- [SketchDrawingViews](SketchDrawingViews.md) — Represents a collecion of DrawingView objects.
+- [Sketches3D](Sketches3D.md) (6 members) — 
+- [Sketchs](Sketchs.md) (13 members) — Represents a collection of Sketch objects.
+- [Slot](Slot.md) (46 members) — 
+- [SlotGroup](SlotGroup.md) (16 members) — 
+- [SlotGroups](SlotGroups.md) (5 members) — 
+- [Slots](Slots.md) (10 members) — 
+- [SolidSweptCutout](SolidSweptCutout.md) (24 members) — An occurrence of a Solid Swept Cutout feature in a Part document.
+- [SolidSweptCutouts](SolidSweptCutouts.md) (6 members) — A collection of Solid Swept Cutout objects.
+- [SolidSweptProtrusion](SolidSweptProtrusion.md) (24 members) — An occurrence of a Solid Swept Protrusion feature in a Part document.
+- [SolidSweptProtrusions](SolidSweptProtrusions.md) (6 members) — A collection of Solid Swept Protrusion objects.
+- [SphereFeature](SphereFeature.md) (9 members) — 
+- [SphereFeatures](SphereFeatures.md) (7 members) — 
+- [Split](Split.md) (32 members) — 
+- [SplitCurve](SplitCurve.md) (27 members) — Represents an instance of a split curve in a construction model.
+- [SplitCurves](SplitCurves.md) (7 members) — Represents a collection of SplitCurve objects.
+- [SplitFace](SplitFace.md) (29 members) — An occurrence of a split face feature.
+- [SplitFaces](SplitFaces.md) (8 members) — A collection of SplitFace objects.
+- [Splits](Splits.md) (6 members) — 
+- [StitchSurface](StitchSurface.md) (31 members) — Represents an occurrence of a StitchSurface construction element.
+- [StitchSurfaces](StitchSurfaces.md) (7 members) — Represents a collection of StitchSurface objects.
+- [StitchWeld](StitchWeld.md) (27 members) — Represents an occurrence of a stitch weld in a Weldment document.
+- [StitchWelds](StitchWelds.md) (6 members) — Represents a collection of StitchWeld objects.
+- [Study](Study.md) (62 members) — FEA Study
+- [StudyOwner](StudyOwner.md) (17 members) — Study Owner Interface
+- [SubdivisionFeature](SubdivisionFeature.md) (41 members) — 
+- [SubdivisionFeatures](SubdivisionFeatures.md) (9 members) — 
+- [Subtract](Subtract.md) (34 members) — 
+- [Subtracts](Subtracts.md) (8 members) — 
+- [SuppressVariable](SuppressVariable.md) (23 members) — Returns the suppress variable object.
+- [SurfaceByBoundaries](SurfaceByBoundaries.md) (8 members) — Returns the SurfaceByBoundaries collection object.
+- [SurfaceByBoundary](SurfaceByBoundary.md) (40 members) — Represents an occurrence of a surface defined by input edges.
+- [SweptCutout](SweptCutout.md) (38 members) — An occurrence of a Swept Cutout feature in a Part document.
+- [SweptCutouts](SweptCutouts.md) (7 members) — A collection of SweptCutout objects.
+- [SweptProtrusion](SweptProtrusion.md) (38 members) — An occurrence of a Swept Protrusion feature in a Part document.
+- [SweptProtrusions](SweptProtrusions.md) (7 members) — A collection of SweptProtrusion objects.
+- [SweptSurface](SweptSurface.md) (39 members) — Represents an occurrence of a Swept Surface construction element.
+- [SweptSurfaces](SweptSurfaces.md) (7 members) — Represents a collection of SweptSurface objects.
+- [Tab](Tab.md) (30 members) — An occurrence of a Tab feature on a Sheet Metal part.
+- [TabAndSlotFeature](TabAndSlotFeature.md) (44 members) — An occurrence of a TabAndSlot feature in a Sheet Metal part.
+- [TabAndSlotFeatures](TabAndSlotFeatures.md) (6 members) — A collection of TabAndSlot objects.
+- [Tabs](Tabs.md) (6 members) — A collection of Tab objects.
+- [Terminal](Terminal.md) (8 members) — 
+- [Terminals](Terminals.md) (6 members) — 
+- [Thicken](Thicken.md) (27 members) — Represents an occurrence of a Thicken feature in a Part document.
+- [Thickens](Thickens.md) (7 members) — A collection of Thicken objects.
+- [Thin](Thin.md) (27 members) — Represents an occurrence of a Thin Region feature in a Part document.
+- [ThinWall](ThinWall.md) (31 members) — Represents an occurrence of a Thinwall feature in a Part document.
+- [Thins](Thins.md) (5 members) — A collection of Thin objects.
+- [Thinwalls](Thinwalls.md) (6 members) — A collection of Thinwall objects.
+- [Thread](Thread.md) (30 members) — An occurrence of a Thread feature in a Part document.
+- [Threads](Threads.md) (7 members) — A collection of Thread objects.
+- [ToggleToConstruction](ToggleToConstruction.md) (14 members) — 
+- [ToggleToConstructions](ToggleToConstructions.md) (6 members) — 
+- [ToggleToDesign](ToggleToDesign.md) (14 members) — 
+- [ToggleToDesigns](ToggleToDesigns.md) (6 members) — 
+- [TrimSurface](TrimSurface.md) (28 members) — Represents an occurrence of a trim surface feature.
+- [TrimSurfaces](TrimSurfaces.md) (7 members) — Represents a collection of TrimSurface objects.
+- [TubeFeature](TubeFeature.md) (22 members) — Represents the base feature in the Part environment that corresponds to the Tube object in the Assembly environment.
+- [TubeFeatures](TubeFeatures.md) (5 members) — Represents a collection of TubeFeature objects.
+- [Unbend](Unbend.md) (26 members) — An occurrence of an Unbend feature in a Sheet Metal part.
+- [Unbends](Unbends.md) (6 members) — A collection of Unbend objects.
+- [Union](Union.md) (32 members) — 
+- [Unions](Unions.md) (6 members) — 
+- [UnitedBodies](UnitedBodies.md) (6 members) — 
+- [UnitedBody](UnitedBody.md) (28 members) — 
+- [UsedSketch](UsedSketch.md) (8 members) — 
+- [UsedSketches](UsedSketches.md) (5 members) — 
+- [UserDefinedPattern](UserDefinedPattern.md) (32 members) — A mechanism for grouping features that is independent of the positioning of the features.
+- [UserDefinedPatterns](UserDefinedPatterns.md) (6 members) — A collection of User-DefinedPattern objects.
+- [UserDefinedSet](UserDefinedSet.md) (11 members) — 
+- [UserDefinedSets](UserDefinedSets.md) (6 members) — 
+- [Vent](Vent.md) (49 members) — An occurrence of a Vent feature.
+- [Vents](Vents.md) (9 members) — A collection of Vent objects.
+- [WebNetwork](WebNetwork.md) (36 members) — Represents an occurrence of a Web Network feature in a Part document.
+- [WebNetworks](WebNetworks.md) (7 members) — Represents a collection of WebNetwork objects.
+- [WeldBeadByExtrudedProtrusion](WeldBeadByExtrudedProtrusion.md) (31 members) — Represents an instance of a WeldExtrudedProtrusion feature in a Weldment model.
+- [WeldBeadByExtrudedProtrusions](WeldBeadByExtrudedProtrusions.md) (8 members) — Represents a collection of WeldBeadProtrusion objects.
+- [WeldBeadByRevolvedProtrusion](WeldBeadByRevolvedProtrusion.md) (30 members) — Represents an instance of a WeldBeadByRevolvedProtrusion feature in a Weldment model.
+- [WeldBeadByRevolvedProtrusions](WeldBeadByRevolvedProtrusions.md) (7 members) — Represents a collection of WeldBeadByRevolvedProtrusion objects.
+- [WeldBeadBySweptProtrusion](WeldBeadBySweptProtrusion.md) (21 members) — Represents an instance of a WeldBeadBySweptProtrusion feature in a Weldment model.
+- [WeldBeadBySweptProtrusions](WeldBeadBySweptProtrusions.md) (6 members) — Represents a collection of WeldBeadSweptProtrusion objects.
+- [WeldBeadModel](WeldBeadModel.md) (12 members) — Represents a collection of the WeldBead geometry within the associated Weldment document. The remaining geometry for the Weldment document can be acce
+- [WeldBeadModels](WeldBeadModels.md) (5 members) — Represents a collection of WeldBeadModel objects.
+- [WeldChamfer](WeldChamfer.md) (27 members) — Represents an instance of a WeldChamfer feature in a Weldment model.
+- [WeldChamfers](WeldChamfers.md) (8 members) — Represents a collection of WeldChamfer objects.
+- [WeldExtrudedCutout](WeldExtrudedCutout.md) (32 members) — Represents an instance of a WeldExtrudedCutout feature in a Weldment model.
+- [WeldExtrudedCutouts](WeldExtrudedCutouts.md) (13 members) — Represents a collection of WeldExtrudedCutout objects.
+- [WeldHole](WeldHole.md) (29 members) — Represents an instance of a WeldHole feature in a Weldment model.
+- [WeldHoles](WeldHoles.md) (9 members) — Represents a collection of WeldHole objects.
+- [WeldMirror](WeldMirror.md) (25 members) — Represents a collection of weldment features to be mirrored.
+- [WeldMirrors](WeldMirrors.md) (6 members) — Represents a collection of WeldMirror objects.
+- [WeldPartModel](WeldPartModel.md) (14 members) — Represents a collection of the geometry (excluding weld beads) in a weldment document.
+- [WeldPartModels](WeldPartModels.md) (5 members) — Represents a collection of WeldPartModel objects.
+- [WeldPattern](WeldPattern.md) (41 members) — Represents a collection of weldment features to be patterned.
+- [WeldPatterns](WeldPatterns.md) (8 members) — Represents a collection of WeldPattern objects.
+- [WeldRevolvedCutout](WeldRevolvedCutout.md) (31 members) — Represents an instance of a WeldRevolvedCutout feature in a Weldment model.
+- [WeldRevolvedCutouts](WeldRevolvedCutouts.md) (9 members) — Represents a collection fo WeldRevolvedCutout objects.
+- [WeldRound](WeldRound.md) (27 members) — Represents an instance of a WeldRound feature in a Weldment model.
+- [WeldRounds](WeldRounds.md) (8 members) — Represents a collection of WeldRound objects.
+- [WeldmentDocument](WeldmentDocument.md) (110 members) — The data file that contains the geometry and properties for a single Sheet Metal part.
+- [WeldmentModel](WeldmentModel.md) (37 members) — Represents a collection of features that define a single weldment.
+- [WeldmentModels](WeldmentModels.md) (7 members) — A collection of WeldmentModel objects.
+- [WireFeature](WireFeature.md) (23 members) — Represents the base feature in the Part environment that corresponds to the Wire object in the Assembly environment.
+- [WireFeatures](WireFeatures.md) (5 members) — Represents a collection of WireFeature objects.
+- [WrapSketch](WrapSketch.md) (29 members) — 
+- [WrapSketchs](WrapSketchs.md) (6 members) — 
+
+## interface (7)
+
+- [_IThinwallAuto](_IThinwallAuto.md) (31 members) — Represents an occurrence of a Thinwall feature in a Part document.
+- [_IWeldExtrudedCutoutFeatureAuto](_IWeldExtrudedCutoutFeatureAuto.md) (32 members) — Represents an instance of a WeldExtrudedCutout feature in a Weldment model.
+- [_IWeldExtrudedCutoutFeaturesAuto](_IWeldExtrudedCutoutFeaturesAuto.md) (13 members) — Represents a collection of WeldExtrudedCutout objects.
+- [_IWeldHoleFeatureAuto](_IWeldHoleFeatureAuto.md) (29 members) — Represents an instance of a WeldHole feature in a Weldment model.
+- [_IWeldHoleFeaturesAuto](_IWeldHoleFeaturesAuto.md) (9 members) — Represents a collection of WeldHole objects.
+- [_IWeldRevolvedCutoutFeatureAuto](_IWeldRevolvedCutoutFeatureAuto.md) (31 members) — Represents an instance of a WeldRevolvedCutout feature in a Weldment model.
+- [_IWeldRevolvedCutoutFeaturesAuto](_IWeldRevolvedCutoutFeaturesAuto.md) (9 members) — Represents a collection fo WeldRevolvedCutout objects.
+
+## enum (176)
+
+All enums are in [enums.md](enums.md).
+
+- [AddBodyTypeConstants](enums.md#addbodytypeconstants) — 
+- [AlignBodyFaceType](enums.md#alignbodyfacetype) — Body Face Type of Bounding Box
+- [AlignBodyPointTypeOnFace](enums.md#alignbodypointtypeonface) — Point Type on Bounding Box Face
+- [AssemblyWeldmentOccurrencesOptionsConstants](enums.md#assemblyweldmentoccurrencesoptionsconstants) — 
+- [AttachedStatusConstants](enums.md#attachedstatusconstants) — 
+- [BendCalculationMethodConstants](enums.md#bendcalculationmethodconstants) — Bend Calculation Method Constants
+- [BendDirectionConstants](enums.md#benddirectionconstants) — 
+- [BendFeatureConstants](enums.md#bendfeatureconstants) — Bend Feature Constants
+- [BlendShapeConstants](enums.md#blendshapeconstants) — 
+- [BlockLabelOriginLocationConstants](enums.md#blocklabeloriginlocationconstants) — 
+- [BooleanFeatureConstants](enums.md#booleanfeatureconstants) — Boolean Feature Constants
+- [CageOffsetTypes](enums.md#cageoffsettypes) — 
+- [CleanProfileOptions](enums.md#cleanprofileoptions) — The options available for cleaning profiles.
+- [CloseCornerFeatureConstants](enums.md#closecornerfeatureconstants) — Close Corner Feature Constants
+- [ConstraintTypeConstants](enums.md#constrainttypeconstants) — 
+- [CoordinateSystemFeatureConstants](enums.md#coordinatesystemfeatureconstants) — Coordinate System Feature Constants
+- [CoordinateSystemOffsetTypeConstants](enums.md#coordinatesystemoffsettypeconstants) — Coordinate System Offset type Constants
+- [CoordinateSystemRotationTypeConstants](enums.md#coordinatesystemrotationtypeconstants) — Coordinate System Rotation Type Constants
+- [CoordinateSystemTypeConstants](enums.md#coordinatesystemtypeconstants) — Coordinate System Type Constants
+- [CopySurfaceExternalBoundaryConstants](enums.md#copysurfaceexternalboundaryconstants) — Copy surface external boundary options.
+- [CopySurfaceInternalBoundaryConstants](enums.md#copysurfaceinternalboundaryconstants) — Copy surface internal boundary options.
+- [DecalMappingType](enums.md#decalmappingtype) — Allowed values for the decal mapping property.
+- [DeleteFaceConstants](enums.md#deletefaceconstants) — Delete face options.
+- [DerivedCurveTypeConstants](enums.md#derivedcurvetypeconstants) — 
+- [DimpleFeatureConstants](enums.md#dimplefeatureconstants) — Dimple Feature Constants
+- [DividedPartCutDirectionConstants](enums.md#dividedpartcutdirectionconstants) — Divided Part Cut Direction constants
+- [DividedPartStatusConstants](enums.md#dividedpartstatusconstants) — Divided Part Status constants
+- [DraftSideConstants](enums.md#draftsideconstants) — Draft side constants.
+- [DrawnCutoutFeatureConstants](enums.md#drawncutoutfeatureconstants) — Drawn Cutout Feature Constants
+- [EnclosureTypeConstant](enums.md#enclosuretypeconstant) — 
+- [EquationDrivenCurveErrorCode](enums.md#equationdrivencurveerrorcode) — AddEquationDrivenCurve API Error codes
+- [ExtendSurfaceExtentTypeConstants](enums.md#extendsurfaceextenttypeconstants) — 
+- [FEABoltConnHoleTypeEnum_Auto](enums.md#feaboltconnholetypeenum_auto) — 
+- [FEAConnectorTypeEnum_Auto](enums.md#feaconnectortypeenum_auto) — 
+- [FEAConstraintTypeEnum_Auto](enums.md#feaconstrainttypeenum_auto) — 
+- [FEADesBoundType_Auto](enums.md#feadesboundtype_auto) — 
+- [FEADesObjAction_Auto](enums.md#feadesobjaction_auto) — 
+- [FEADesObjType_Auto](enums.md#feadesobjtype_auto) — 
+- [FEADesObjValueType_Auto](enums.md#feadesobjvaluetype_auto) — 
+- [FEADesignVarType_Auto](enums.md#feadesignvartype_auto) — 
+- [FEAFileType_Auto](enums.md#feafiletype_auto) — 
+- [FEAFunctionType_Auto](enums.md#feafunctiontype_auto) — 
+- [FEAInitialPenetrationTypeEnum_Auto](enums.md#feainitialpenetrationtypeenum_auto) — 
+- [FEALoadTypeEnum_Auto](enums.md#fealoadtypeenum_auto) — 
+- [FEAMeshTypeEnum_Auto](enums.md#feameshtypeenum_auto) — 
+- [FEAMesherType_Auto](enums.md#feameshertype_auto) — 
+- [FEAPlotsOwnerTypeEnum_Auto](enums.md#feaplotsownertypeenum_auto) — 
+- [FEAStudyGeomTypeEnum_Auto](enums.md#feastudygeomtypeenum_auto) — 
+- [FEAStudyTypeEnum_Auto](enums.md#feastudytypeenum_auto) — 
+- [FaceMoveConstants](enums.md#facemoveconstants) — 
+- [FaceOffsetConstants](enums.md#faceoffsetconstants) — 
+- [FaceRotateConstants](enums.md#facerotateconstants) — 
+- [FamilyMemberStatusConstants](enums.md#familymemberstatusconstants) — Family Member Status constants
+- [FeatureLoopType](enums.md#featurelooptype) — 
+- [FeaturePropertyConstants](enums.md#featurepropertyconstants) — Part Feature and Reference Element Properties
+- [FeatureStatusConstants](enums.md#featurestatusconstants) — Part Feature Status Constants
+- [FeatureTypeConstants](enums.md#featuretypeconstants) — Part Feature Object Type Constants
+- [FillHoleType](enums.md#fillholetype) — Fill Hole Types.
+- [FillPatternMethodConstants](enums.md#fillpatternmethodconstants) — 
+- [FilletWeldSetbackConstants](enums.md#filletweldsetbackconstants) — 
+- [FlangeFeatureConstants](enums.md#flangefeatureconstants) — Flange Feature properties
+- [FlattenPatternModelTypeConstants](enums.md#flattenpatternmodeltypeconstants) — 
+- [GenerativeConstraintTypeConstants](enums.md#generativeconstrainttypeconstants) — The type of Generative Design constraint.
+- [GenerativeDirectionTypeConstants](enums.md#generativedirectiontypeconstants) — The type defining how a direction is defined for Generative Design loads and constraints.
+- [GenerativeLoadTypeConstants](enums.md#generativeloadtypeconstants) — The type of Generative Design load.
+- [GenerativeMaterialExtrusionAxisConstants](enums.md#generativematerialextrusionaxisconstants) — The type defining the material extrusion axis.
+- [GenerativeMaterialExtrusionDirectionConstants](enums.md#generativematerialextrusiondirectionconstants) — The type defining the material extrusion direction.
+- [GenerativeOverhangDraftAngleDirectionConstants](enums.md#generativeoverhangdraftangledirectionconstants) — The type defining the draft angle direction.
+- [GenerativePlanarSymmetryTypeConstants](enums.md#generativeplanarsymmetrytypeconstants) — The type of Generative Design Planar Symmetry.
+- [GenerativeStudyNotReadyForSolveReasons](enums.md#generativestudynotreadyforsolvereasons) — The type defining reasons that a study is not ready to be solved.
+- [GenerativeStudyOptimizationType](enums.md#generativestudyoptimizationtype) — 
+- [GussetConstants](enums.md#gussetconstants) — 
+- [GussetPlateAlignmentConstants](enums.md#gussetplatealignmentconstants) — Gusset Plate Alignment Type
+- [GussetPlateErrorCode](enums.md#gussetplateerrorcode) — Gusset Plate API Error Code.
+- [GussetPlateThicknessDirConstants](enums.md#gussetplatethicknessdirconstants) — Gusset Plate Thickness Direction
+- [HelicalCurveMethodType](enums.md#helicalcurvemethodtype) — 
+- [HelicalCurveTaperByType](enums.md#helicalcurvetaperbytype) — 
+- [HemFeatureConstants](enums.md#hemfeatureconstants) — Hem Feature Constants
+- [HoleDataUnitsConstants](enums.md#holedataunitsconstants) — 
+- [HoleToleranceTypeConstants](enums.md#holetolerancetypeconstants) — Hole Tolerance Type Constants
+- [HoleTypeToDeleteConstants](enums.md#holetypetodeleteconstants) — 
+- [IsoclineDirectionConstants](enums.md#isoclinedirectionconstants) — Isocline Curve Constants
+- [JogFeatureConstants](enums.md#jogfeatureconstants) — Jog Feature Constants
+- [KeyPointExtentConstants](enums.md#keypointextentconstants) — Key-point extent constants
+- [KeypointEndConditionConstants](enums.md#keypointendconditionconstants) — Keypoint End Condition Constants
+- [LiveRulesConstants](enums.md#liverulesconstants) — Live Rules relations
+- [LoadSymbDirOptsEnum_Auto](enums.md#loadsymbdiroptsenum_auto) — 
+- [LoftedFlangeFeatureAutoReliefConstants](enums.md#loftedflangefeatureautoreliefconstants) — 
+- [LoftedFlangeFeatureAutoReliefTrimConstants](enums.md#loftedflangefeatureautorelieftrimconstants) — 
+- [LoftedFlangeFeatureBendingMethodConstants](enums.md#loftedflangefeaturebendingmethodconstants) — 
+- [LoftedFlangeFeatureDivideBendConstants](enums.md#loftedflangefeaturedividebendconstants) — 
+- [LouverFeatureConstants](enums.md#louverfeatureconstants) — Louver Feature Constants
+- [MeasureDistanceTypeConstants](enums.md#measuredistancetypeconstants) — 
+- [MeasureVariableTypeConstants](enums.md#measurevariabletypeconstants) — Measure variable type constants
+- [MeasureVariableValueConstants](enums.md#measurevariablevalueconstants) — Measure variable value type constants
+- [MeshControlType_Auto](enums.md#meshcontroltype_auto) — 
+- [MirrorOptionConstants](enums.md#mirroroptionconstants) — 
+- [ModelingModeConstants](enums.md#modelingmodeconstants) — 
+- [MoveConnectedFaceTypes](enums.md#moveconnectedfacetypes) — Specifies how the faces connected to the selection adapt during the modification.
+- [MovePrecedenceConstants](enums.md#moveprecedenceconstants) — Determines behavior of the selected faces versus the other model faces.
+- [MultiBodyPublishStatusConstants](enums.md#multibodypublishstatusconstants) — 
+- [OffsetSideConstants](enums.md#offsetsideconstants) — Offset side constants.
+- [PMIModelStateConstants](enums.md#pmimodelstateconstants) — Enumerates the model states – will be used to get PMI dimensions and annotations based on model state through the function PMI_ByModelState()
+- [PartBaseStylesConstants](enums.md#partbasestylesconstants) — 
+- [PartGlobalConstants](enums.md#partglobalconstants) — 
+- [PatternCurveAnchorSideConstants](enums.md#patterncurveanchorsideconstants) — Pattern curve anchor side constants.
+- [PatternTransformRotateTypeConstants](enums.md#patterntransformrotatetypeconstants) — Pattern transformation rotate type constants.
+- [PatternTransformTypeConstants](enums.md#patterntransformtypeconstants) — Pattern transformation type constants.
+- [PatternTypeConstants](enums.md#patterntypeconstants) — Pattern Type Constants
+- [PhysicalPropertiesStatusConstants](enums.md#physicalpropertiesstatusconstants) — 
+- [PhysicalThreadClearanceTypeConstants](enums.md#physicalthreadclearancetypeconstants) — Physical Thread Clearance Type
+- [PhysicalThreadErrorCode](enums.md#physicalthreaderrorcode) — Physical Thread Error codes
+- [PointTypeConstants](enums.md#pointtypeconstants) — 
+- [Print3DFileType](enums.md#print3dfiletype) — 
+- [ProfileValidationType](enums.md#profilevalidationtype) — Profile Validation Types
+- [PropertyFilterTypeConstants](enums.md#propertyfiltertypeconstants) — Property Filter Type Constants
+- [PropertyTableConstants](enums.md#propertytableconstants) — Property Table Constants
+- [PropertyTypeConstants](enums.md#propertytypeconstants) — Property Type Constants
+- [RayIntersectionEntityConstants](enums.md#rayintersectionentityconstants) — Ray Intersection Entity Type Constants
+- [RedefineFaceTangencyType](enums.md#redefinefacetangencytype) — 
+- [ReferenceElementConstants](enums.md#referenceelementconstants) — Reference Element constants
+- [ReferencePointCloudDensity](enums.md#referencepointclouddensity) — Allowed values for the reference point cloud density property.
+- [ReferencePointTypeEnumForFromPointOption](enums.md#referencepointtypeenumforfrompointoption) — 
+- [ReferencePointTypeEnumForToPointOption](enums.md#referencepointtypeenumfortopointoption) — 
+- [ReflectivePlaneConstants](enums.md#reflectiveplaneconstants) — 
+- [RoundTypeConstants](enums.md#roundtypeconstants) — Round type constants
+- [RuledSurfaceDirectionConstants](enums.md#ruledsurfacedirectionconstants) — Ruled Surface direction constants
+- [RuledSurfaceSideConstants](enums.md#ruledsurfacesideconstants) — Ruled Surface side constants
+- [RuledSurfaceTypeConstants](enums.md#ruledsurfacetypeconstants) — Ruled Surface type constants
+- [SEFamilyOfPartsOptionConstants](enums.md#sefamilyofpartsoptionconstants) — Family of parts options
+- [SEFixedLengthConstraintDirection](enums.md#sefixedlengthconstraintdirection) — 
+- [SEPatternRecognitionLevel](enums.md#sepatternrecognitionlevel) — Pattern Recognition Level
+- [SESubtractDirection](enums.md#sesubtractdirection) — 
+- [SETargetConstructionBodyOption](enums.md#setargetconstructionbodyoption) — 
+- [SETargetDesignBodyOption](enums.md#setargetdesignbodyoption) — 
+- [SaveAsFlatFileTypes](enums.md#saveasflatfiletypes) — 
+- [SectionSketchesErrorCode](enums.md#sectionsketcheserrorcode) — Section Sketches Error codes
+- [SectionSketchesPlanesDirection](enums.md#sectionsketchesplanesdirection) — Offset Planes Direction
+- [SeedOptionConstants](enums.md#seedoptionconstants) — 
+- [SheetMetalGlobalConstants](enums.md#sheetmetalglobalconstants) — 
+- [Sketch3DCurveEndConditionConstants](enums.md#sketch3dcurveendconditionconstants) — Sketch 3D Curve End Condition Constants
+- [Sketch3DKeypointType](enums.md#sketch3dkeypointtype) — 
+- [Sketch3DRelationTypeConstants](enums.md#sketch3drelationtypeconstants) — 
+- [SolveTypeConstants](enums.md#solvetypeconstants) — 
+- [SpiralCurveMethodType](enums.md#spiralcurvemethodtype) — 
+- [StitchWeldAnnotationFormat](enums.md#stitchweldannotationformat) — 
+- [StitchWeldType](enums.md#stitchweldtype) — 
+- [StudyStatusType_Auto](enums.md#studystatustype_auto) — 
+- [SubdivisionDragTypeConstants](enums.md#subdivisiondragtypeconstants) — Subdivision Drag Type
+- [SuppressRegionsConstants](enums.md#suppressregionsconstants) — 
+- [SurfaceByBoundaryConstants](enums.md#surfacebyboundaryconstants) — Surface By Boundary options.
+- [SurfaceByBoundaryFillPreference](enums.md#surfacebyboundaryfillpreference) — 
+- [SurfaceByBoundaryInternalSmoothness](enums.md#surfacebyboundaryinternalsmoothness) — 
+- [SurfaceByBoundaryPatchTopology](enums.md#surfacebyboundarypatchtopology) — 
+- [SurfaceByBoundaryTangencyType](enums.md#surfacebyboundarytangencytype) — 
+- [TabAndSlotExtentTypeConstants](enums.md#tabandslotextenttypeconstants) — TabAndSlot Extent Type Constants
+- [TabAndSlotGapTypeConstants](enums.md#tabandslotgaptypeconstants) — TabAndSlot Slot Gap Type Constants
+- [TabAndSlotPatternOffsetTypeConstants](enums.md#tabandslotpatternoffsettypeconstants) — TabAndSlot Pattern Offset Type Constants
+- [TabAndSlotTreatmentTypeConstants](enums.md#tabandslottreatmenttypeconstants) — TabAndSlot Treatment Type Constants
+- [ThreadDiameterOptionConstants](enums.md#threaddiameteroptionconstants) — Thread Diameter Option
+- [TreatmentCrownCurvatureSideConstants](enums.md#treatmentcrowncurvaturesideconstants) — Crown curvature side constants.
+- [TreatmentCrownSideConstants](enums.md#treatmentcrownsideconstants) — Crown side constants.
+- [TreatmentCrownTypeConstants](enums.md#treatmentcrowntypeconstants) — Crown type constants.
+- [TreatmentTypeConstants](enums.md#treatmenttypeconstants) — Treatment type constants.
+- [TrimExtendErrorCode](enums.md#trimextenderrorcode) — TrimExtend API Error Code.
+- [TrimSurfaceAreaSideConstants](enums.md#trimsurfaceareasideconstants) — 
+- [UnitOfMeasureAngleReadoutConstants](enums.md#unitofmeasureanglereadoutconstants) — 
+- [UnitOfMeasureLengthReadoutConstants](enums.md#unitofmeasurelengthreadoutconstants) — 
+- [VentDraftSideConstants](enums.md#ventdraftsideconstants) — Constants that specify vent draft side.
+- [VentExtentSideConstants](enums.md#ventextentsideconstants) — Constants that specify vent extent side.
+- [VentExtentTypeConstants](enums.md#ventextenttypeconstants) — Constants that specify vent extent type.
+- [WebNetworkFeatureConstants](enums.md#webnetworkfeatureconstants) — WebNetwork Feature Constants
+- [WeldmentGlobalConstants](enums.md#weldmentglobalconstants) — 
+- [WeldmentLinkStatusConstants](enums.md#weldmentlinkstatusconstants) — 
+- [WeldmentSectionTypeConstants](enums.md#weldmentsectiontypeconstants) — 
+- [seCopytoPMIConstants](enums.md#secopytopmiconstants) — CopytoPMI Constants
+
+## Omitted vtable interfaces (449)
+
+These `_I<Name>Auto` interfaces are the early-bound vtable twins of the dispinterfaces above (same members); see the JSON dump for them.

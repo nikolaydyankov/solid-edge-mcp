@@ -1,0 +1,89 @@
+{
+ "name": "SeThumbnailLib",
+ "doc": "SeThumbnail 1.0 Type Library",
+ "file": "SeThumbnail.tlb",
+ "guid": "{4F322DC8-10E3-40F4-AA89-4367BA4FA755}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "SeThumbnailExtractor",
+   "kind": "coclass",
+   "guid": "{D5E1D8F7-7570-490B-93A4-3B106BAB13AD}",
+   "doc": "Sold Edge Thumbnail Server",
+   "implements": [
+    {
+     "name": "ISeThumbnailExtractor",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ISeThumbnailExtractor",
+   "kind": "dispinterface",
+   "guid": "{AC064B8B-E1E3-4287-B103-1441B8D8BAB4}",
+   "doc": "ISeThumbnailExtractor Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "GetThumbnail",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "File",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "hBitmap",
+       "type": "Int*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "bSquetch",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetThumbnail",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "CSEPreviewHandler",
+   "kind": "coclass",
+   "guid": "{52E07B83-5E67-4CBB-832D-67F599D4D086}",
+   "doc": "CSEPreviewHandler Class",
+   "implements": [
+    {
+     "name": "ICSEPreviewHandler",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ICSEPreviewHandler",
+   "kind": "interface",
+   "guid": "{8920C532-0246-4EAB-82AA-981A5548DC99}",
+   "doc": "ICSEPreviewHandler Interface",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IUnknown",
+   "members": []
+  }
+ ]
+}

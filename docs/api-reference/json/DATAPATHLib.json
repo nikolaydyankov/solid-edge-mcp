@@ -1,0 +1,60 @@
+{
+ "name": "DATAPATHLib",
+ "doc": "DataPath 1.0 Type Library",
+ "file": "DataPath.tlb",
+ "guid": "{FFE478E7-3FA9-11D3-BEF5-080036D7B302}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "_IJBindStatusEvents",
+   "kind": "interface",
+   "guid": "{FFE478F5-3FA9-11D3-BEF5-080036D7B302}",
+   "doc": "_IJBindStatusEvents Interface",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IUnknown",
+   "members": [
+    {
+     "name": "OnBindingCompleted",
+     "kind": "method",
+     "dispid": 1,
+     "params": [],
+     "returns": "void",
+     "doc": "method OnBindingCompleted",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "OnBindingFailed",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "hrBindCode",
+       "type": "HRESULT"
+      }
+     ],
+     "returns": "void",
+     "doc": "method OnBindingFailed",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetServerUnknown",
+     "kind": "method",
+     "dispid": 3,
+     "params": [
+      {
+       "name": "ppSrvrUnk",
+       "type": "IUnknown*"
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetServerUnknown",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  }
+ ]
+}

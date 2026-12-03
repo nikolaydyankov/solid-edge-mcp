@@ -1,0 +1,4661 @@
+{
+ "name": "DesignManager",
+ "doc": "Solid Edge Design Manager Object Library",
+ "file": "DesMgr.tlb",
+ "guid": "{427C71BD-B200-4421-AB49-12DA610B369E}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "ApplicationGlobalConstants",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "Global Constants",
+   "values": [
+    {
+     "name": "seApplicationGlobalCheckInOnClose",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalLogFilesLocation",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalInsightCacheLocation",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalInsightFolderMappingFileLocation",
+     "value": 3,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalSearchScope",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalOfflineMode",
+     "value": 5,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalLookAheadVersion",
+     "value": 6,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalUploadOnClose",
+     "value": 7,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalRevisionDelimiter",
+     "value": 8,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalApplyStatusToLinks",
+     "value": 9,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalUpdateDraft",
+     "value": 10,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalMakeRevisionsObsolete",
+     "value": 11,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalAvailableRootFolder",
+     "value": 12,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalObsoleteRootFolder",
+     "value": 13,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalInWorkRootFolder",
+     "value": 14,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalReleasedRootFolder",
+     "value": 15,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalInReviewRootFolder",
+     "value": 16,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalBaselinedRootFolder",
+     "value": 17,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalAdminFileLocation",
+     "value": 18,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalTeamcenterFormula",
+     "value": 19,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalStartingRevisionValue",
+     "value": 20,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalMaximumCharactersInRevision",
+     "value": 21,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalExcludedCharactersFromRevision",
+     "value": 22,
+     "doc": ""
+    },
+    {
+     "name": "seApplicationGlobalShowProcessedActions",
+     "value": 23,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "RevisionRuleType",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "RevisionRule Type",
+   "values": [
+    {
+     "name": "LastSavedType",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "LatestReleasedRevision",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "LatestRevision",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "ExternalBOM",
+     "value": 3,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CookieDataToGet",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "Get Data from Cookie File",
+   "values": [
+    {
+     "name": "GET_REVISION_RULE",
+     "value": 0,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DocumentStatus",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "Document Status",
+   "values": [
+    {
+     "name": "igStatusAvailable",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "igStatusInWork",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "igStatusInReview",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "igStatusReleased",
+     "value": 3,
+     "doc": ""
+    },
+    {
+     "name": "igStatusBaselined",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "igStatusObsolete",
+     "value": 5,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SearchType",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "Search Type",
+   "values": [
+    {
+     "name": "ShallowSearch",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "DeepSearch",
+     "value": 1,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "LinkTypeConstants",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "Link Type Option",
+   "values": [
+    {
+     "name": "seLinkTypeAll",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "seLinkTypeNormal",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "seLinkTypeInterpart",
+     "value": 2,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "OverWriteFilesOption",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "OverWriteFilesOption",
+   "values": [
+    {
+     "name": "NoToAll",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "YesToAll",
+     "value": 1,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CheckInOptions",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "CheckInOptions",
+   "values": [
+    {
+     "name": "DoNotCheckInOption",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "UploadAndCheckInOption",
+     "value": 1,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "UploadType",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "UploadType",
+   "values": [
+    {
+     "name": "DeepUploadType",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "ShallowUploadType",
+     "value": 1,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DocumentAccess",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "DocumentAccess",
+   "values": [
+    {
+     "name": "igReadWrite",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "igReadOnly",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "igReadExclusive",
+     "value": 2,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DocFOPStatus",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "DocFOPStatus",
+   "values": [
+    {
+     "name": "FopStatusUnknown",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "NotInvolvedInFOP",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "FOPMasterDocument",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "FOPMemberDocument",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "FOPMasterAndChild",
+     "value": 6,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DocFOPStatusEx",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "DocFOPStatusEx",
+   "values": [
+    {
+     "name": "FopStatusUnknownEx",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "NotInvolvedInFOPEx",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "FOPSourceDocumentEx",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "FOPMemberDocumentEx",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "FOPSourceAndChildEx",
+     "value": 6,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SPServerType",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "SPServerType",
+   "values": [
+    {
+     "name": "SERVER_TYPE_NOT_SHAREPOINT",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "SHAREPOINT_V1_SERVER",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "SHAREPOINT_V2_SERVER",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "SHAREPOINT_V3_SERVER",
+     "value": 3,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "InsightSPUserRights",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "InsightSPUserRights",
+   "values": [
+    {
+     "name": "seAddAndCustomizePages",
+     "value": 262144,
+     "doc": ""
+    },
+    {
+     "name": "seAddDelPrivateWebParts",
+     "value": 268435456,
+     "doc": ""
+    },
+    {
+     "name": "seAddListItems",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "seApplyStyleSheets",
+     "value": 1048576,
+     "doc": ""
+    },
+    {
+     "name": "seApplyThemeAndBorder",
+     "value": 524288,
+     "doc": ""
+    },
+    {
+     "name": "seBrowseDirectories",
+     "value": 67108864,
+     "doc": ""
+    },
+    {
+     "name": "seBrowseUserInfo",
+     "value": 134217728,
+     "doc": ""
+    },
+    {
+     "name": "seCancelCheckout",
+     "value": 256,
+     "doc": ""
+    },
+    {
+     "name": "seCreatePersonalGroups",
+     "value": 16777216,
+     "doc": ""
+    },
+    {
+     "name": "seCreateSSCSite",
+     "value": 4194304,
+     "doc": ""
+    },
+    {
+     "name": "seDeleteListItems",
+     "value": 8,
+     "doc": ""
+    },
+    {
+     "name": "seEditListItems",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "seManageListPermissions",
+     "value": 1024,
+     "doc": ""
+    },
+    {
+     "name": "seManageLists",
+     "value": 2048,
+     "doc": ""
+    },
+    {
+     "name": "seManagePersonalViews",
+     "value": 512,
+     "doc": ""
+    },
+    {
+     "name": "seManageRoles",
+     "value": 33554432,
+     "doc": ""
+    },
+    {
+     "name": "seManageSubwebs",
+     "value": 8388608,
+     "doc": ""
+    },
+    {
+     "name": "seManageWeb",
+     "value": 1073741824,
+     "doc": ""
+    },
+    {
+     "name": "seOpenWeb",
+     "value": 65536,
+     "doc": ""
+    },
+    {
+     "name": "seUpdatePersonalWebParts",
+     "value": 536870912,
+     "doc": ""
+    },
+    {
+     "name": "seViewListItems",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "seViewPages",
+     "value": 131072,
+     "doc": ""
+    },
+    {
+     "name": "seViewUsageData",
+     "value": 2097152,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DesignManagerAction",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "Design Manager Actions",
+   "values": [
+    {
+     "name": "UnknownAction",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "SaveAsAction",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "SaveAsAllAction",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "ReviseAction",
+     "value": 3,
+     "doc": ""
+    },
+    {
+     "name": "ReviseAllAction",
+     "value": 4,
+     "doc": ""
+    },
+    {
+     "name": "RenameAction",
+     "value": 5,
+     "doc": ""
+    },
+    {
+     "name": "RenameAllAction",
+     "value": 6,
+     "doc": ""
+    },
+    {
+     "name": "ReplaceAction",
+     "value": 7,
+     "doc": ""
+    },
+    {
+     "name": "ReplaceAllAction",
+     "value": 8,
+     "doc": ""
+    },
+    {
+     "name": "MoveAction",
+     "value": 9,
+     "doc": ""
+    },
+    {
+     "name": "MoveAllAction",
+     "value": 10,
+     "doc": ""
+    },
+    {
+     "name": "ReleaseAction",
+     "value": 11,
+     "doc": ""
+    },
+    {
+     "name": "UpdateAction",
+     "value": 12,
+     "doc": ""
+    },
+    {
+     "name": "ObsoleteAction",
+     "value": 13,
+     "doc": ""
+    },
+    {
+     "name": "SelectRows",
+     "value": 14,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "InterPartLinkOption",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "Inter Part Link Options",
+   "values": [
+    {
+     "name": "eInterPartLinkUnknown",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "eCopyAllLinkedDocs",
+     "value": 1,
+     "doc": ""
+    },
+    {
+     "name": "eUpdateLinksToNewDoc",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "eOutOfContextWithNewDoc",
+     "value": 3,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "IDMgrApp",
+   "kind": "dispinterface",
+   "guid": "{B885CA13-186B-41BA-8432-510A107D569D}",
+   "doc": "Design Manager Application",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Open",
+     "kind": "method",
+     "dispid": 3,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String"
+      },
+      {
+       "name": "RevisionRuleOption",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "StopFileOpenIfRevisionRuleNotApplicable",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "WhereUsedCriteria",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read/write",
+     "params": [
+      {
+       "name": "Filter",
+       "type": "Variant"
+      },
+      {
+       "name": "SearchSubDirectories",
+       "type": "Variant"
+      }
+     ],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindWhereUsed",
+     "kind": "method",
+     "dispid": 4,
+     "params": [
+      {
+       "name": "DocumentPathName",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindDuplicateDocuments",
+     "kind": "method",
+     "dispid": 14,
+     "params": [
+      {
+       "name": "ListOfFoldersOrFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bProcessSubFolders",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessAssemblyDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessDraftDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessPartDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessWeldmentDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessSheetMetalDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "DetailLogFile",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      },
+      {
+       "name": "SummaryLogFile",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindBrokenLinks",
+     "kind": "method",
+     "dispid": 15,
+     "params": [
+      {
+       "name": "ListOfFoldersOrFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "InputTextFileName",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessSubFolders",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessAssemblyDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessDraftDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessPartDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessWeldmentDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessSheetMetalDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "DetailLogFile",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      },
+      {
+       "name": "SummaryLogFile",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RedefineLinks",
+     "kind": "method",
+     "dispid": 16,
+     "params": [
+      {
+       "name": "CurrentLinkStr",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "RedefineLinkStr",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfFoldersOrFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "InputTextFileName",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessSubFolders",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bReplaceIfFileExists",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessAssemblyDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessDraftDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessPartDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessWeldmentDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "bProcessSheetMetalDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "DetailLogFile",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      },
+      {
+       "name": "ErrorLogFile",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Insight",
+     "kind": "property",
+     "dispid": 7,
+     "access": "read-only",
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PropertySets",
+     "kind": "property",
+     "dispid": 8,
+     "access": "read-only",
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetGlobalParameter",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "Parameter",
+       "type": "ApplicationGlobalConstants",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "Value",
+       "type": "Variant*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetGlobalParameter",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "Parameter",
+       "type": "ApplicationGlobalConstants",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "Value",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindWhereUsedOnServer",
+     "kind": "method",
+     "dispid": 11,
+     "params": [
+      {
+       "name": "NumberOfProperties",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfProperties",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfSharePointDirectories",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfSharePointDirectories",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfDocuments",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsForWhereUsed",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfUserFiles",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "DocumentsUsedByList",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "TypeOfSearch",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SearchDocuments",
+     "kind": "method",
+     "dispid": 18,
+     "params": [
+      {
+       "name": "bUseSearchScope",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrFolders",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bIncludeSubFolders",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfFoundDocuments",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "iNumDocsFound",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "varFileFilterOrText",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "PropertyList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "ConditionList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "PropertyValueList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "varNumProps",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "varCheckModified",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "varNumberOfDays",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "ListOfTitles",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      },
+      {
+       "name": "ListOfSubjects",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      },
+      {
+       "name": "ListOfModifiedDates",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Quit",
+     "kind": "method",
+     "dispid": 21,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SEAdminUpdate",
+     "kind": "method",
+     "dispid": 22,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetCreatedSEFileVersion",
+     "kind": "method",
+     "dispid": 24,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pCreatedSEFileVersion",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetSavedSEFileVersion",
+     "kind": "method",
+     "dispid": 25,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pSavedSEFileVersion",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetInterPartLinkOption",
+     "kind": "method",
+     "dispid": 34,
+     "params": [
+      {
+       "name": "enumInterPartLinkOption",
+       "type": "InterPartLinkOption",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindWhereUsedDocuments",
+     "kind": "method",
+     "dispid": 36,
+     "params": [
+      {
+       "name": "DocumentPathName",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DocumentsUsedByList",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "MakeColumnsVisible",
+     "kind": "method",
+     "dispid": 37,
+     "params": [
+      {
+       "name": "ListOfColumnNames",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetValueInGrid",
+     "kind": "method",
+     "dispid": 38,
+     "params": [
+      {
+       "name": "bstrInputFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrInputColumnName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrInputColumnValue",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindDuplicates",
+     "kind": "method",
+     "dispid": 39,
+     "params": [
+      {
+       "name": "ListOfInputFileNames",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfFilesToReplace",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetRevisionLinkInfo",
+     "kind": "method",
+     "dispid": 40,
+     "params": [
+      {
+       "name": "bstrFilePath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "varRevisionRoot",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "varRevisedFrom",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreateOrUpdateRevisionLinks",
+     "kind": "method",
+     "dispid": 41,
+     "params": [
+      {
+       "name": "bstrInputFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrRevisedFromFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrRevisionRootFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DeleteRevisionLinkInfo",
+     "kind": "method",
+     "dispid": 42,
+     "params": [
+      {
+       "name": "bstrInputFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PerformWhereUsedinGrid",
+     "kind": "method",
+     "dispid": 43,
+     "params": [
+      {
+       "name": "ListOfInputFileNames",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetNextDocumentNumbers",
+     "kind": "method",
+     "dispid": 44,
+     "params": [
+      {
+       "name": "countOfFiles",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pVarPrefix",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "pVarDocNumbs",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "OpenFileInDesignManager",
+     "kind": "method",
+     "dispid": 45,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetAction",
+     "kind": "method",
+     "dispid": 46,
+     "params": [
+      {
+       "name": "nFileCount",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfInputFileNames",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfInputActions",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfNewFileNames",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "NewFilePathForAllFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetActionForAllFiles",
+     "kind": "method",
+     "dispid": 47,
+     "params": [
+      {
+       "name": "ActionToSet",
+       "type": "DesignManagerAction",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NewFilePathForAllFiles",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PerformAction",
+     "kind": "method",
+     "dispid": 48,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IncrementName",
+     "kind": "method",
+     "dispid": 49,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFileAndPropertyDataFromGrid",
+     "kind": "method",
+     "dispid": 50,
+     "params": [
+      {
+       "name": "pVarListFileInfoAndProperties",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetFilePropertyDataToGrid",
+     "kind": "method",
+     "dispid": 51,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "vtFilePropInfo",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "JDsnMgrCheckRegDebugEntryDWORDEx",
+     "kind": "method",
+     "dispid": 52,
+     "params": [
+      {
+       "name": "bstrRegKeyName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "lDefaultValue",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bCreate",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bUpdate",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "RegKeyValue",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DisplayAlerts",
+     "kind": "property",
+     "dispid": 6,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LinkMgmtFileName",
+     "kind": "property",
+     "dispid": 12,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "LogFilesDirectory",
+     "kind": "property",
+     "dispid": 13,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Visible",
+     "kind": "property",
+     "dispid": 17,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ResolveLink",
+     "kind": "property",
+     "dispid": 23,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Application",
+   "kind": "coclass",
+   "guid": "{F3C2777E-C913-4859-96BA-722B5F0276E7}",
+   "doc": "Design Manager Application",
+   "implements": [
+    {
+     "name": "IDMgrApp",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IDocAuto",
+   "kind": "dispinterface",
+   "guid": "{5CAC1972-0CD0-11D1-BC6F-0800360E1E02}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "LinkedDocuments",
+     "kind": "property",
+     "dispid": 9,
+     "access": "read-only",
+     "params": [
+      {
+       "name": "LinkTypeOption",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Replace",
+     "kind": "method",
+     "dispid": 6,
+     "params": [
+      {
+       "name": "NewFileName",
+       "type": "String"
+      },
+      {
+       "name": "Options",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Copy",
+     "kind": "method",
+     "dispid": 7,
+     "params": [
+      {
+       "name": "NewFileName",
+       "type": "String"
+      },
+      {
+       "name": "NewRevision",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "NewDocNum",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "Option",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Rename",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "NewFileName",
+       "type": "String"
+      },
+      {
+       "name": "NewRevision",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "NewDocNum",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "Option",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Revise",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "NewFileName",
+       "type": "String"
+      },
+      {
+       "name": "NewRevision",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "NewDocNum",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsDocumentFOP",
+     "kind": "method",
+     "dispid": 12,
+     "params": [
+      {
+       "name": "FOPStatus",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetPath",
+     "kind": "method",
+     "dispid": 53,
+     "params": [
+      {
+       "name": "NewFileName",
+       "type": "String"
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SaveAllLinks",
+     "kind": "method",
+     "dispid": 33,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "OpenInSEEditor",
+     "kind": "method",
+     "dispid": 13,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetMembersForFOA",
+     "kind": "method",
+     "dispid": 14,
+     "params": [
+      {
+       "name": "Members",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetOccurencesForMember",
+     "kind": "method",
+     "dispid": 15,
+     "params": [
+      {
+       "name": "MemberName",
+       "type": "String"
+      }
+     ],
+     "returns": "Int",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsAsmCopyChild",
+     "kind": "method",
+     "dispid": 16,
+     "params": [
+      {
+       "name": "pACChild",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Close",
+     "kind": "method",
+     "dispid": 17,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SelectAll",
+     "kind": "method",
+     "dispid": 18,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ExpandAll",
+     "kind": "method",
+     "dispid": 19,
+     "params": [
+      {
+       "name": "bShowDuplicates",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Revision",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DocNum",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FullName",
+     "kind": "property",
+     "dispid": 5,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_FullName",
+     "kind": "property",
+     "dispid": 0,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Status",
+     "kind": "property",
+     "dispid": 50,
+     "params": [],
+     "returns": "DocumentStatus",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Occurrences",
+     "kind": "property",
+     "dispid": 51,
+     "params": [],
+     "returns": "Int",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AbsolutePath",
+     "kind": "property",
+     "dispid": 52,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Document",
+   "kind": "coclass",
+   "guid": "{5CAC1974-0CD0-11D1-BC6F-0800360E1E02}",
+   "doc": "Design Manager Document",
+   "implements": [
+    {
+     "name": "IDocAuto",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ILinkedDocsAuto",
+   "kind": "dispinterface",
+   "guid": "{5CAC1975-0CD0-11D1-BC6F-0800360E1E02}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Item",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read-only",
+     "params": [
+      {
+       "name": "Index",
+       "type": "Variant"
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_Item",
+     "kind": "property",
+     "dispid": 0,
+     "access": "read-only",
+     "params": [
+      {
+       "name": "Index",
+       "type": "Variant"
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_NewEnum",
+     "kind": "property",
+     "dispid": -4,
+     "access": "read-only",
+     "params": [],
+     "returns": "IUnknown",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Count",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "LinkedDocuments",
+   "kind": "coclass",
+   "guid": "{5CAC1977-0CD0-11D1-BC6F-0800360E1E02}",
+   "doc": "Collection of linked documents",
+   "implements": [
+    {
+     "name": "ILinkedDocsAuto",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IPropertySetsAuto",
+   "kind": "dispinterface",
+   "guid": "{8547D4AB-BC5C-4BD2-B9E6-9D9C017A90F3}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Item",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read-only",
+     "params": [
+      {
+       "name": "Index",
+       "type": "Variant"
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Open",
+     "kind": "method",
+     "dispid": 5,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String"
+      },
+      {
+       "name": "OpenReadOnly",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Save",
+     "kind": "method",
+     "dispid": 6,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Upload",
+     "kind": "method",
+     "dispid": 7,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Close",
+     "kind": "method",
+     "dispid": 8,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_NewEnum",
+     "kind": "property",
+     "dispid": -4,
+     "access": "read-only",
+     "params": [],
+     "returns": "IUnknown",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Count",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "PropertySets",
+   "kind": "coclass",
+   "guid": "{0323A7D6-9F38-4000-BF00-7AFAF7A40F99}",
+   "doc": "PropertySets collection",
+   "implements": [
+    {
+     "name": "IPropertySetsAuto",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IPropertiesAuto",
+   "kind": "dispinterface",
+   "guid": "{A24DBDF4-6290-40E6-943C-39CA4C52B1A4}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Item",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read-only",
+     "params": [
+      {
+       "name": "Index",
+       "type": "Variant"
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Add",
+     "kind": "method",
+     "dispid": 6,
+     "params": [
+      {
+       "name": "Name",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "Value",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Save",
+     "kind": "method",
+     "dispid": 7,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PropertyByID",
+     "kind": "property",
+     "dispid": 8,
+     "access": "read-only",
+     "params": [
+      {
+       "name": "PropID",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "_NewEnum",
+     "kind": "property",
+     "dispid": -4,
+     "access": "read-only",
+     "params": [],
+     "returns": "IUnknown",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Count",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Name",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Properties",
+   "kind": "coclass",
+   "guid": "{1EA5BA57-78F6-44BD-B68B-C3DD52632080}",
+   "doc": "Properties collection",
+   "implements": [
+    {
+     "name": "IPropertiesAuto",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IPropertyAuto",
+   "kind": "dispinterface",
+   "guid": "{8EA76506-8866-4741-8ED2-A51E9DD39DA7}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Delete",
+     "kind": "method",
+     "dispid": 6,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ID",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Name",
+     "kind": "property",
+     "dispid": 5,
+     "params": [],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Value",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "Variant",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Property",
+   "kind": "coclass",
+   "guid": "{DE2F5653-8899-4355-A14B-27B5DC32A0FE}",
+   "doc": "Property object",
+   "implements": [
+    {
+     "name": "IPropertyAuto",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IInsight",
+   "kind": "dispinterface",
+   "guid": "{B7FEABBF-8E2A-4FFB-B53B-20FBB7E0F6E2}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "DownloadDocumentFromServer",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "FileToDownLoadFromServer",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FileAccessMode",
+       "type": "DocumentAccess",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "LocalPath",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "GetLatestDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "ProcessIndirectDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "RevisionRuleOption",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "StopFileOpenIfRevisionRuleNotApplicable",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ImportDocumentsToServer",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "NumberOfDocumentsFoldersToImport",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsFoldersToImport",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ImportLocation",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "TypeOfUpload",
+       "type": "UploadType",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "CheckInOption",
+       "type": "CheckInOptions",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UploadDocumentsToServer",
+     "kind": "method",
+     "dispid": 3,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToUpload",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DocumentsToUpload",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ExportDocumentsFromServer",
+     "kind": "method",
+     "dispid": 4,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToExport",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsToExport",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ExportToLocation",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "SetDocToReadOnly",
+       "type": "Boolean"
+      },
+      {
+       "name": "OverWriteOption",
+       "type": "OverWriteFilesOption"
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DeleteDocumentsFromServer",
+     "kind": "method",
+     "dispid": 5,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToBeDeleted",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsToBeDeleted",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfSuccessfullyDeletedDocuments",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "SuccessfullyDeletedDocuments",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FindWhereUsedOnServer",
+     "kind": "method",
+     "dispid": 6,
+     "params": [
+      {
+       "name": "NumberOfProperties",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfProperties",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfSharePointDirectories",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfSharePointDirectories",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfDocuments",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsForWhereUsed",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfUserFiles",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "DocumentsUsedByList",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "TypeOfSearch",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CheckOutDocumentsFromServer",
+     "kind": "method",
+     "dispid": 7,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToCheckOutFromServer",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsToCheckOutFromServer",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CheckInDocumentsToServer",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToCheckInToServer",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsToCheckInFromServer",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FailIfDocumentsOpenInSolidEdge",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UndoCheckOutDocumentsFromServer",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToUndoCheckOutFromServer",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsToUndoCheckOutFromServer",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ShowRevisionsForServerDocuments",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "DocumentNameToShowRevisions",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfRevisions",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "DocumentNamesOfRevisions",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetRevisedFrom",
+     "kind": "method",
+     "dispid": 11,
+     "params": [
+      {
+       "name": "RevisedDocumentName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "RevisedFromDocument",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetInsightUserNamePassword",
+     "kind": "method",
+     "dispid": 12,
+     "params": [
+      {
+       "name": "WorkspaceUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "UserName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "Password",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DomainName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetLastInsightTransactionMessages",
+     "kind": "method",
+     "dispid": 13,
+     "params": [
+      {
+       "name": "TransactionString",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "NumberOfDocuments",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListofDocumentNamesWithPath",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListofMessages",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListofSeverityCodes",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetOutOfDateDocuments",
+     "kind": "method",
+     "dispid": 14,
+     "params": [
+      {
+       "name": "NumberOfOutOfDateDocuments",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListOfOutOfDateDocuments",
+       "type": "Variant*"
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ClearCache",
+     "kind": "method",
+     "dispid": 15,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DeleteDocumentsFromCache",
+     "kind": "method",
+     "dispid": 16,
+     "params": [
+      {
+       "name": "NumberOFDocumentsToBeDeletedFromCache",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsToBeDeletedFromCache",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfNotDeletedDocuments",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListOfNotDeletedDocuments",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PutUserNameAndPasswordIntoCache",
+     "kind": "method",
+     "dispid": 17,
+     "params": [
+      {
+       "name": "WorkspaceUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "EnableDeveloperLog",
+     "kind": "method",
+     "dispid": 18,
+     "params": [
+      {
+       "name": "bCreateFlag",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SynchronizeDocumentsInCache",
+     "kind": "method",
+     "dispid": 19,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToBeSynchronizedWithServer",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfDocumentsInCacheToBeSynchronized",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SynchronizeAllDocumentsInCache",
+     "kind": "method",
+     "dispid": 20,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CheckInAllCheckedOutDocumentsInCache",
+     "kind": "method",
+     "dispid": 21,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFilePropertiesFromServer",
+     "kind": "method",
+     "dispid": 22,
+     "params": [
+      {
+       "name": "NumberOfFilesToBeQueriedForProperties",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FileUrlsList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfPropertiesTobeQueried",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "PropertyUrisList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "numberOfPropertiesValues",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "PropertyValueList",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "MoveDocumentsThroughWorkFlow",
+     "kind": "method",
+     "dispid": 23,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "newstatus",
+       "type": "DocumentStatus",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfDraftFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "draftFileList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "draftFileStatusList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "NumberOfRevisionFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "revisionFileList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "RevisionFileStatusList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "MoveAllDocumentsThroughWorkFlow",
+     "kind": "method",
+     "dispid": 24,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "newstatus",
+       "type": "DocumentStatus",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetSharePointServerType",
+     "kind": "method",
+     "dispid": 25,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "SPServerType",
+       "type": "SPServerType*",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bProcessChecks",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FileExists",
+     "kind": "method",
+     "dispid": 26,
+     "params": [
+      {
+       "name": "FileUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bFileExists",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CopyFiles",
+     "kind": "method",
+     "dispid": 27,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FilesToBeCopy",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DestinationPathsOfCopiedFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RenameFiles",
+     "kind": "method",
+     "dispid": 28,
+     "params": [
+      {
+       "name": "FilesToBeRenamed",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DestinationPathsOfRenamedFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ReviseFiles",
+     "kind": "method",
+     "dispid": 29,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FilesToBeRevised",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DestinationPathsOfRevisedFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetIndirectFiles",
+     "kind": "method",
+     "dispid": 30,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pIndirectFilesList",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreateFolder",
+     "kind": "method",
+     "dispid": 31,
+     "params": [
+      {
+       "name": "numberOfFoldersToCreate",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfFoldersToCreate",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DeleteFolder",
+     "kind": "method",
+     "dispid": 32,
+     "params": [
+      {
+       "name": "NumberOfDocumentsToBeDeleted",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "listOfFilesToDelete",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfSuccessfullyDeletedDocuments",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "listOfFileSuccessfullyDeleted",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "FolderExists",
+     "kind": "method",
+     "dispid": 33,
+     "params": [
+      {
+       "name": "bstrFolderName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bFolderExists",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDirs",
+     "kind": "method",
+     "dispid": 34,
+     "params": [
+      {
+       "name": "ParentUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "numberOfSubFoldersFound",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListOfSubFoldersFound",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFiles",
+     "kind": "method",
+     "dispid": 35,
+     "params": [
+      {
+       "name": "ParentUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "numberOfFilesFound",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListOfFilesFound",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "FileFilter",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DoesUserHaveAdminRights",
+     "kind": "method",
+     "dispid": 36,
+     "params": [
+      {
+       "name": "FileOrFolderUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "UserName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bUserHasAdminRights",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsInsightSupported",
+     "kind": "method",
+     "dispid": 37,
+     "params": [
+      {
+       "name": "bInsightIsSupported",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsFileCheckedOut",
+     "kind": "method",
+     "dispid": 38,
+     "params": [
+      {
+       "name": "FileUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bFileIsCheckedOut",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "UserName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetCachePath",
+     "kind": "method",
+     "dispid": 39,
+     "params": [
+      {
+       "name": "numberOfFilesToGetPathFor",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "ListOfFilePaths",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "numberOfFilesReturned",
+       "type": "Long*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "ListOfFilesContainingCachePaths",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetUserRole",
+     "kind": "method",
+     "dispid": 40,
+     "params": [
+      {
+       "name": "FileOrFolderUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "UserName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "UserRole",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDocState",
+     "kind": "method",
+     "dispid": 41,
+     "params": [
+      {
+       "name": "UrlToGetStateFor",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "docState",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CheckSupport",
+     "kind": "method",
+     "dispid": 42,
+     "params": [
+      {
+       "name": "ServerUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bSPSIsSupported",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetUserRights",
+     "kind": "method",
+     "dispid": 43,
+     "params": [
+      {
+       "name": "FileOrFolderUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "UserRights",
+       "type": "InsightSPUserRights*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetIndirectFilesTree",
+     "kind": "method",
+     "dispid": 44,
+     "params": [
+      {
+       "name": "containerFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pIndirectFilesTree",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "UsePathAsDefaultFolderMapPath",
+     "kind": "method",
+     "dispid": 45,
+     "params": [
+      {
+       "name": "TargetWorkspaceUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RemoveAllFilesFromRecycleBin",
+     "kind": "method",
+     "dispid": 46,
+     "params": [
+      {
+       "name": "bstrDocLibUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RestoreAllFilesFromRecycleBin",
+     "kind": "method",
+     "dispid": 47,
+     "params": [
+      {
+       "name": "bstrDocLibUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DownloadDocumentFromServerWithAllLinks",
+     "kind": "method",
+     "dispid": 48,
+     "params": [
+      {
+       "name": "FileToDownLoadFromServer",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FileAccessMode",
+       "type": "DocumentAccess",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "LocalPath",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "GetLatestDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "ProcessIndirectDocuments",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "RevisionRuleOption",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "StopFileOpenIfRevisionRuleNotApplicable",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetInsightATPRunning",
+     "kind": "method",
+     "dispid": 49,
+     "params": [
+      {
+       "name": "bRunningInsightATP",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetInsightATPInfo",
+     "kind": "method",
+     "dispid": 50,
+     "params": [
+      {
+       "name": "bstrLevel1",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrATPClassName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrATPName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bRunningInsightATP",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ValidateDocsOnLCA",
+     "kind": "method",
+     "dispid": 51,
+     "params": [
+      {
+       "name": "bstrInputURL",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "numberOfDocumentstoValidate",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "varlistOfDocsToValidate",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrInputData",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsVersioningEnabledForTheInputDocLib",
+     "kind": "method",
+     "dispid": 52,
+     "params": [
+      {
+       "name": "docLibName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pbIsVersioningOnForTheInputDocLib",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "IsDocumentLibraryContainsRequiredProperty",
+     "kind": "method",
+     "dispid": 54,
+     "params": [
+      {
+       "name": "docLibName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pbIsRequiredPropertyExist",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetInsightOfflineMode",
+     "kind": "method",
+     "dispid": 55,
+     "params": [
+      {
+       "name": "bOfflineModeVal",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DisplayPropertyManagerDlg",
+     "kind": "method",
+     "dispid": 56,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetCookieData",
+     "kind": "method",
+     "dispid": 57,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "valCookieDataToGet",
+       "type": "CookieDataToGet",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "varRevisionRule",
+       "type": "RevisionRuleType*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetFilePropertiesOnServer",
+     "kind": "method",
+     "dispid": 58,
+     "params": [
+      {
+       "name": "bstrInputURL",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "NumberOfPropertiesToSet",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "PropertyUrIList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "PropertyValueList",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ISDocumentParserEnabled",
+     "kind": "method",
+     "dispid": 59,
+     "params": [
+      {
+       "name": "bstrInputURL",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bDocParserEnabled",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CopyFilesWithDocAndRevisionNo",
+     "kind": "method",
+     "dispid": 60,
+     "params": [
+      {
+       "name": "FileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "FilesToBeCopy",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DestinationPathsOfCopiedFiles",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "DocumentNumbers",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "RevisionNumbers",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DisplaySEPackNGoDlg",
+     "kind": "method",
+     "dispid": 61,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Insight",
+   "kind": "coclass",
+   "guid": "{06AEF304-AD7E-4C10-9904-29463E231246}",
+   "doc": "Insight object",
+   "implements": [
+    {
+     "name": "IInsight",
+     "default": true,
+     "source": false
+    }
+   ]
+  }
+ ]
+}

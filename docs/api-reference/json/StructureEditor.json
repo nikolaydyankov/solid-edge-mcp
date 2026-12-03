@@ -1,0 +1,1423 @@
+{
+ "name": "StructureEditor",
+ "doc": "Solid Edge Structure Editor Object Library",
+ "file": "StructureEditor.tlb",
+ "guid": "{A91AA076-8091-48A7-9F9B-B59BDAF78127}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "ISEECStructureEditor",
+   "kind": "dispinterface",
+   "guid": "{63CDA93E-2B12-423F-9071-D8202335244F}",
+   "doc": "SEEC Structure Editor Object",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "ValidateLogin",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "bstrUserName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrUserPassword",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrUserGroup",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrUserRole",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDBUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Open",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrRevisionRule",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrFolderName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetSaveAsAll",
+     "kind": "method",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetSaveAsSelected",
+     "kind": "method",
+     "dispid": 4,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetReviseAll",
+     "kind": "method",
+     "dispid": 5,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetReviseSelected",
+     "kind": "method",
+     "dispid": 6,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szPrntItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "szPrntItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      },
+      {
+       "name": "szPrntDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ],
+       "optional": true
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AssignAll",
+     "kind": "method",
+     "dispid": 7,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PerformActions",
+     "kind": "method",
+     "dispid": 8,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ClearAllActions",
+     "kind": "method",
+     "dispid": 9,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Close",
+     "kind": "method",
+     "dispid": 10,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetReplaceSelected",
+     "kind": "method",
+     "dispid": 16,
+     "params": [
+      {
+       "name": "bstrSourceItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrSourceItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrSourceDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrTargetItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrTargetItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrTargetDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrRevisionRule",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrParentItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrParentItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrParentDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrSrcFOAMemberName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrTgtFOAMemberName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetProjectsForLoggedInUser",
+     "kind": "method",
+     "dispid": 17,
+     "params": [
+      {
+       "name": "pvarListOfProjects",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetProjectsForGivenItemID",
+     "kind": "method",
+     "dispid": 18,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pvarListOfProjects",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddItemToGivenProjects",
+     "kind": "method",
+     "dispid": 19,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrUserProjects",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddExistingItem",
+     "kind": "method",
+     "dispid": 20,
+     "params": [
+      {
+       "name": "szItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szItemIdToBeAdded",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szItemRevToBeAdded",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szDataSetFileNameToBeAdded",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szRevisionRule",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddNewItem",
+     "kind": "method",
+     "dispid": 21,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RemoveItem",
+     "kind": "method",
+     "dispid": 22,
+     "params": [
+      {
+       "name": "szPrntItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szPrntItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szPrntDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szItemIdToBeRemoved",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szTgtItemRevToBeRemoved",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szTgtDataSetFileNameToBeRemoved",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreateRootNewItem",
+     "kind": "method",
+     "dispid": 23,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddItemInMultipleFiles",
+     "kind": "method",
+     "dispid": 24,
+     "params": [
+      {
+       "name": "pVarListOfParentItemsInfo",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szItemIdToBeAdded",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szItemRevToBeAdded",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szDataSetFileNameToBeAdded",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szRevisionRule",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetSaveAsSpecificOccurrence",
+     "kind": "method",
+     "dispid": 25,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szPrntItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szPrntItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szPrntDataSetFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ClearCache",
+     "kind": "method",
+     "dispid": 26,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DeleteFilesFromCache",
+     "kind": "method",
+     "dispid": 27,
+     "params": [
+      {
+       "name": "pVarListOfFilesToBeDeleted",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "RunTeamcenterValidation",
+     "kind": "method",
+     "dispid": 28,
+     "params": [
+      {
+       "name": "pvarListOfErrors",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      },
+      {
+       "name": "pvarListOfWarnings",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetDataIntoAllCells",
+     "kind": "method",
+     "dispid": 29,
+     "params": [
+      {
+       "name": "bstrPropName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPropVal",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetFolderIntoAllCells",
+     "kind": "method",
+     "dispid": 30,
+     "params": [
+      {
+       "name": "bstrFolderPath",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetDataIntoSingleCell",
+     "kind": "method",
+     "dispid": 31,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPropName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPropVal",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetFileDataFromAllRow",
+     "kind": "method",
+     "dispid": 32,
+     "params": [
+      {
+       "name": "pVarListOfParentItemsInfo",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetPropertyDataFromSourceGridWithRelatedDraft",
+     "kind": "method",
+     "dispid": 33,
+     "params": [
+      {
+       "name": "pVarColumnList",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pVarListFileInfoAndProperties",
+       "type": "Variant*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetFilePropertiesIntoTargetGrid",
+     "kind": "method",
+     "dispid": 34,
+     "params": [
+      {
+       "name": "szItemId",
+       "type": "LPWSTR",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szItemRev",
+       "type": "LPWSTR",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "szFileName",
+       "type": "LPWSTR",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pVarFileProps",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetXMLDocumentForSourceGrid",
+     "kind": "method",
+     "dispid": 35,
+     "params": [
+      {
+       "name": "ppXMLDataDispatch",
+       "type": "Object*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ValidateLogin_TCCS",
+     "kind": "method",
+     "dispid": 36,
+     "params": [
+      {
+       "name": "bstrUserName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrUserPassword",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrUserGroup",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrUserRole",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDBUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrDBDesc",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "SEECStructureEditor",
+   "kind": "coclass",
+   "guid": "{070F7A6C-8621-466C-9318-92461EC1B716}",
+   "doc": "SEEC Structure Editor Object",
+   "implements": [
+    {
+     "name": "ISEECStructureEditor",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ISEECStructureEditorATP",
+   "kind": "dispinterface",
+   "guid": "{4118A328-2720-4107-9757-374178390133}",
+   "doc": "SEEC Structure Editor ATP Object",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "WriteStructureEditorDevLog",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "bstrLogMessage",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetStructureEditorTALLogFileName",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "bstrTALLogFileName",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetStructureEditorATPRunning",
+     "kind": "method",
+     "dispid": 3,
+     "params": [
+      {
+       "name": "bMode",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetStructureEditorATPInfo",
+     "kind": "method",
+     "dispid": 4,
+     "params": [
+      {
+       "name": "bstrATPClassName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrATPName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "lATPId",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetFolderCellToNewStuff",
+     "kind": "method",
+     "dispid": 5,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetDataIntoCell",
+     "kind": "method",
+     "dispid": 6,
+     "params": [
+      {
+       "name": "bstrItemId",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrItemRev",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPropName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPropVal",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetCrashStructureEditorMacroFileName",
+     "kind": "method",
+     "dispid": 7,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetCrashStructureEditorMicroFileName",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "VerifyBOMForReplace",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "bstrErrorMessage",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetMessageForSmartCode",
+     "kind": "method",
+     "dispid": 19,
+     "params": [
+      {
+       "name": "pvarListOfMessages",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetValuesForSmartCode",
+     "kind": "method",
+     "dispid": 20,
+     "params": [
+      {
+       "name": "pvarListOfValues",
+       "type": "Variant*",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ShowFileOpenDialog",
+     "kind": "method",
+     "dispid": 21,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "SEECStructureEditorATP",
+   "kind": "coclass",
+   "guid": "{C8EDF44D-2C0E-4956-9709-A438528FD52A}",
+   "doc": "SEEC Structure Editor ATP Object",
+   "implements": [
+    {
+     "name": "ISEECStructureEditorATP",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IStructureEditor",
+   "kind": "dispinterface",
+   "guid": "{E49F21BD-C7B8-4DEA-83E6-F9642F20D088}",
+   "doc": "Structure Editor Application",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "SEECStructureEditor",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read-only",
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SEECStructureEditorATP",
+     "kind": "property",
+     "dispid": 5,
+     "access": "read-only",
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Quit",
+     "kind": "method",
+     "dispid": 6,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetDisplayAlerts",
+     "kind": "method",
+     "dispid": 7,
+     "params": [
+      {
+       "name": "bDisplayAlerts",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetDisplayAlerts",
+     "kind": "method",
+     "dispid": 8,
+     "params": [
+      {
+       "name": "bDisplayAlerts",
+       "type": "Boolean*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetBOMViewInCombo",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "bstrBOMView",
+       "type": "LPWSTR",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetBOMViewSetInCombo",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "pbstBOMView",
+       "type": "String*",
+       "dir": [
+        "out"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Visible",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Application",
+   "kind": "coclass",
+   "guid": "{064642EA-9913-4303-9C3E-B1E5AE467231}",
+   "doc": "Structure Editor Application",
+   "implements": [
+    {
+     "name": "IStructureEditor",
+     "default": true,
+     "source": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Siemens SDK help mirrors (copyrighted; regenerate with tools/crawl_sdk.py)
+docs/sdk-2022/
+docs/sdk-107/

@@ -1,0 +1,239 @@
+# SolidEdgeAssembly
+
+Solid Edge Assembly Type Library
+
+- Type library: `assembly.tlb`
+- LIBID: `{3E2B3BD4-F0B9-11D1-BDFD-080036B4D502}` (version 1.0)
+
+> Auto-generated from the installed Solid Edge 2026 type library by `tools/dump_typelibs.py`. Descriptions are the library's own help strings. Signatures use VB-style notation; `[x]` marks optional parameters, `[out]` marks by-reference outputs.
+
+## dispinterface (144)
+
+- [AFGrooveWeld](AFGrooveWeld.md) (18 members) — 
+- [AFGrooveWelds](AFGrooveWelds.md) (5 members) — 
+- [AdjustablePart](AdjustablePart.md) (10 members) — Adjustable part object.
+- [AngularRelation3d](AngularRelation3d.md) (28 members) — A 3-D relation object.
+- [ArcSegment](ArcSegment.md) (11 members) — Represents an occurrence of an ArcSegment element in an Assembly document.
+- [ArcSegments](ArcSegments.md) (6 members) — Represents a collection of ArcSegment objects.
+- [AsmCADDirect](AsmCADDirect.md) (8 members) — 
+- [AsmCADDirects](AsmCADDirects.md) (6 members) — 
+- [AsmRefPlane](AsmRefPlane.md) (17 members) — A planar object that provides a flat surface on which to create a profile within profile-based features.
+- [AsmRefPlanes](AsmRefPlanes.md) (21 members) — A collection of Assembly RefPlane objects.
+- [AssemblyBodies](AssemblyBodies.md) (8 members) — 
+- [AssemblyBody](AssemblyBody.md) (16 members) — 
+- [AssemblyCopies](AssemblyCopies.md) (8 members) — 
+- [AssemblyCopy](AssemblyCopy.md) (18 members) — 
+- [AssemblyDocument](AssemblyDocument.md) (220 members) — A document type used exclusively for assemblies.
+- [AssemblyDrivenPartFeatures](AssemblyDrivenPartFeatures.md) (7 members) — 
+- [AssemblyDrivenPartFeaturesExtrudedCutout](AssemblyDrivenPartFeaturesExtrudedCutout.md) (28 members) — 
+- [AssemblyDrivenPartFeaturesExtrudedCutouts](AssemblyDrivenPartFeaturesExtrudedCutouts.md) (6 members) — 
+- [AssemblyDrivenPartFeaturesHole](AssemblyDrivenPartFeaturesHole.md) (28 members) — 
+- [AssemblyDrivenPartFeaturesHoles](AssemblyDrivenPartFeaturesHoles.md) (6 members) — 
+- [AssemblyDrivenPartFeaturesRevolvedCutout](AssemblyDrivenPartFeaturesRevolvedCutout.md) (26 members) — 
+- [AssemblyDrivenPartFeaturesRevolvedCutouts](AssemblyDrivenPartFeaturesRevolvedCutouts.md) (6 members) — 
+- [AssemblyDrivenPartFeaturesTabAndSlot](AssemblyDrivenPartFeaturesTabAndSlot.md) (24 members) — 
+- [AssemblyDrivenPartFeaturesTabAndSlots](AssemblyDrivenPartFeaturesTabAndSlots.md) (6 members) — 
+- [AssemblyDrivenPartFeaturesTrimTube](AssemblyDrivenPartFeaturesTrimTube.md) (10 members) — 
+- [AssemblyDrivenPartFeaturesTrimTubes](AssemblyDrivenPartFeaturesTrimTubes.md) (6 members) — 
+- [AssemblyFamilyMember](AssemblyFamilyMember.md) (16 members) — Represents an occurrence of a member assembly in a family of assemblies.
+- [AssemblyFamilyMembers](AssemblyFamilyMembers.md) (21 members) — Represents a collection of AssemblyFamilyMember objects.
+- [AssemblyFeatures](AssemblyFeatures.md) (16 members) — 
+- [AssemblyFeaturesExtrudedCutout](AssemblyFeaturesExtrudedCutout.md) (35 members) — 
+- [AssemblyFeaturesExtrudedCutouts](AssemblyFeaturesExtrudedCutouts.md) (6 members) — 
+- [AssemblyFeaturesExtrudedProtrusion](AssemblyFeaturesExtrudedProtrusion.md) (31 members) — 
+- [AssemblyFeaturesExtrudedProtrusions](AssemblyFeaturesExtrudedProtrusions.md) (6 members) — 
+- [AssemblyFeaturesHole](AssemblyFeaturesHole.md) (35 members) — 
+- [AssemblyFeaturesHoles](AssemblyFeaturesHoles.md) (6 members) — 
+- [AssemblyFeaturesMirror](AssemblyFeaturesMirror.md) (25 members) — 
+- [AssemblyFeaturesMirrors](AssemblyFeaturesMirrors.md) (6 members) — 
+- [AssemblyFeaturesPattern](AssemblyFeaturesPattern.md) (25 members) — 
+- [AssemblyFeaturesPatterns](AssemblyFeaturesPatterns.md) (6 members) — 
+- [AssemblyFeaturesRevolvedCutout](AssemblyFeaturesRevolvedCutout.md) (33 members) — 
+- [AssemblyFeaturesRevolvedCutouts](AssemblyFeaturesRevolvedCutouts.md) (6 members) — 
+- [AssemblyFeaturesRevolvedProtrusion](AssemblyFeaturesRevolvedProtrusion.md) (29 members) — 
+- [AssemblyFeaturesRevolvedProtrusions](AssemblyFeaturesRevolvedProtrusions.md) (6 members) — 
+- [AssemblyFeaturesSweptProtrusion](AssemblyFeaturesSweptProtrusion.md) (17 members) — 
+- [AssemblyFeaturesSweptProtrusions](AssemblyFeaturesSweptProtrusions.md) (6 members) — 
+- [AssemblyFilletWeld](AssemblyFilletWeld.md) (25 members) — 
+- [AssemblyFilletWelds](AssemblyFilletWelds.md) (6 members) — 
+- [AssemblyGroup](AssemblyGroup.md) (17 members) — 
+- [AssemblyGroups](AssemblyGroups.md) (8 members) — 
+- [AssemblyLabelWeld](AssemblyLabelWeld.md) (17 members) — 
+- [AssemblyLabelWelds](AssemblyLabelWelds.md) (8 members) — 
+- [AssemblyMirror](AssemblyMirror.md) (7 members) — 
+- [AssemblyMirrors](AssemblyMirrors.md) (5 members) — 
+- [AssemblyPattern](AssemblyPattern.md) (21 members) — Represents an assembly pattern.
+- [AssemblyPatternOccurrence](AssemblyPatternOccurrence.md) (7 members) — An assembly pattern occurrence.
+- [AssemblyPatterns](AssemblyPatterns.md) (16 members) — Represents a collection of AssemblyPattern objects.
+- [AssemblyProperties](AssemblyProperties.md) (9 members) — Collection of AssemblyProperty objects.
+- [AssemblyProperty](AssemblyProperty.md) (12 members) — Allows creation and manipulation of wiring attributes.
+- [AssemblyStitchWeld](AssemblyStitchWeld.md) (22 members) — 
+- [AssemblyStitchWelds](AssemblyStitchWelds.md) (6 members) — 
+- [AssemblyThread](AssemblyThread.md) (19 members) — 
+- [AssemblyThreads](AssemblyThreads.md) (6 members) — 
+- [AxialRelation3d](AxialRelation3d.md) (32 members) — Makes the cylindrical axis of a feature on one part colinear with the cylindrical axis of a feature on another part.
+- [Bundle](Bundle.md) (31 members) — 
+- [Bundles](Bundles.md) (7 members) — 
+- [Cable](Cable.md) (40 members) — 
+- [Cables](Cables.md) (7 members) — 
+- [CamFollowerRelation3d](CamFollowerRelation3d.md) (17 members) — Defines a cam-follower relationship between two objects.
+- [CenterPlaneRelation3d](CenterPlaneRelation3d.md) (20 members) — Defines a center-plane relationship between objects.
+- [ComponentLayout](ComponentLayout.md) (9 members) — 
+- [ComponentLayouts](ComponentLayouts.md) (6 members) — 
+- [Configuration](Configuration.md) (9 members) — A set of assembly configuration settings.
+- [Configurations](Configurations.md) (11 members) — Represents a collection of Configuration objects.
+- [CoordinateSystemRelation3d](CoordinateSystemRelation3d.md) (21 members) — Define the relationship where coordinate system of one part matches with the coordinate system of another part.
+- [CurveSegment](CurveSegment.md) (16 members) — Represents an occurrence of a curve segment element.
+- [CurveSegments](CurveSegments.md) (6 members) — Collection of CurveSegment objects.
+- [DefaultCustomOccurrenceProperties](DefaultCustomOccurrenceProperties.md) (5 members) — 
+- [EndCap](EndCap.md) (14 members) — 
+- [EndCaps](EndCaps.md) (6 members) — 
+- [FastenerSystem](FastenerSystem.md) (11 members) — Represents Fastener System.
+- [FastenerSystems](FastenerSystems.md) (9 members) — Represents Fastener Systems.
+- [GearRelation3d](GearRelation3d.md) (24 members) — Defines a gear relationship between two objects.
+- [GroundRelation3d](GroundRelation3d.md) (17 members) — Defines that a part remains fixed in its current position and orientation.
+- [Harness](Harness.md) (12 members) — 
+- [Harnesses](Harnesses.md) (7 members) — 
+- [InternalComponent](InternalComponent.md) (36 members) — Allows manipulation of Internal component objects.
+- [InternalComponents](InternalComponents.md) (8 members) — Collection of Internal Component objects.
+- [ItemNumbers](ItemNumbers.md) (8 members) — 
+- [Layout](Layout.md) (12 members) — An Assembly Layout object
+- [Layouts](Layouts.md) (8 members) — Collection of Assembly Layouts.
+- [LineSegment](LineSegment.md) (10 members) — Represents an occurrence of a LineSegment element in an Assembly document.
+- [LineSegments](LineSegments.md) (6 members) — Represents a collection of LineSegment objects.
+- [Occurrence](Occurrence.md) (139 members) — An instance of an Occurrence or subassembly within an assembly.
+- [Occurrences](Occurrences.md) (20 members) — A collection of occurrence objects.
+- [Part](Part.md) (35 members) — An instance of a part or subassembly within an assembly.
+- [Parts](Parts.md) (8 members) — A collection of Part objects.
+- [Path](Path.md) (22 members) — Represents an occurrence of a curve segment element.
+- [PathRelation3d](PathRelation3d.md) (17 members) — Defines a Path relationship between two objects.
+- [Paths](Paths.md) (6 members) — Collection of keypoint curve objects.
+- [PhysicalProperties](PhysicalProperties.md) (18 members) — Contains the results of physical property calculations on the referenced object.
+- [Pipe](Pipe.md) (16 members) — 
+- [Pipes](Pipes.md) (6 members) — 
+- [PlanarRelation3d](PlanarRelation3d.md) (29 members) — Makes the planar face of a feature on one part parallel with the planar face of a feature on another part.
+- [PointRelation3d](PointRelation3d.md) (26 members) — An assembly 3-D point relation helper object.
+- [Queries](Queries.md) (12 members) — Represents a collection of Query objects.
+- [Query](Query.md) (13 members) — Represents an instance of a Query on an associated AssemblyDocument object.
+- [Relations3d](Relations3d.md) (20 members) — A collection of relationships for parts and subassemblies that are contained in the referenced assembly.
+- [RigidSetRelation3d](RigidSetRelation3d.md) (20 members) — 
+- [SegmentAngularRelation3d](SegmentAngularRelation3d.md) (16 members) — Represents an occurrence of an Segment Angular constraint in an Assembly document.
+- [SegmentDirectionRelation3d](SegmentDirectionRelation3d.md) (12 members) — Represents a relationship for which the specified relative orientations between constrained elements is maintained.
+- [SegmentDistanceRelation3d](SegmentDistanceRelation3d.md) (15 members) — Represents a relationship for which the distance between constrained elements is maintained.
+- [SegmentPointRelation3d](SegmentPointRelation3d.md) (11 members) — Represents a relationship for which the specified point relationship for a constrained element is maintained.
+- [SegmentRadiusRelation3d](SegmentRadiusRelation3d.md) (13 members) — Represents a relationship for which a specified radius is maintained for a constrained element.
+- [SegmentRelations3d](SegmentRelations3d.md) (11 members) — Represents a collection of all relationships applied to tubing segments within an AssemblyDocument object.
+- [SegmentTangentRelation3d](SegmentTangentRelation3d.md) (11 members) — Represents a relationship for which the specified tangency condition for constrained elements is maintained.
+- [Segments](Segments.md) (5 members) — Represents a collection of all segment-based objects (ex. LineSegment, ArcSegment) for the associated Assembly document.
+- [SimplifiedAssemblies](SimplifiedAssemblies.md) (7 members) — Simplified Assemblies
+- [SimplifiedAssembly](SimplifiedAssembly.md) (11 members) — Simplified Assembly
+- [Splice](Splice.md) (25 members) — 
+- [Splices](Splices.md) (7 members) — 
+- [StructuralFrame](StructuralFrame.md) (44 members) — 
+- [StructuralFrames](StructuralFrames.md) (13 members) — 
+- [SubOccurrence](SubOccurrence.md) (80 members) — An instance of an SubOccurrence or subassembly within an assembly.
+- [SubOccurrences](SubOccurrences.md) (5 members) — A collection of sub occurrence objects.
+- [SubassemblyBodies](SubassemblyBodies.md) (7 members) — 
+- [SubassemblyBody](SubassemblyBody.md) (15 members) — 
+- [SuppressComponent](SuppressComponent.md) (11 members) — Suppresses the components in assembly
+- [TangentRelation3d](TangentRelation3d.md) (26 members) — Defines a tangent relationship between two objects.
+- [TopologyReference](TopologyReference.md) (7 members) — Represents an object that references a topological object (an edge or a face, for example).
+- [Tube](Tube.md) (37 members) — An object that encapsulates all tube-related information (for example, Tube path, material, bend radii, and wall thickness) in the associated Occurren
+- [VirtualComponent](VirtualComponent.md) (16 members) — A virtual component object.
+- [VirtualComponentOccurrence](VirtualComponentOccurrence.md) (27 members) — A virtual component occurrence object.
+- [VirtualComponentOccurrences](VirtualComponentOccurrences.md) (8 members) — A collection of VirtualComponentOccurrence objects.
+- [Wire](Wire.md) (38 members) — 
+- [WirePath](WirePath.md) (24 members) — An occurrence of a wire path.
+- [WirePathCableMembers](WirePathCableMembers.md) (5 members) — Represents a collection of cable member WirePath objects.
+- [WirePathSegments](WirePathSegments.md) (5 members) — Represents a collection of segment WirePath objects.
+- [WirePaths](WirePaths.md) (7 members) — A collection of WirePath objects.
+- [WireRun](WireRun.md) (13 members) — An occurrence of a wire run.
+- [WireRunPaths](WireRunPaths.md) (5 members) — Represents a collection of WireRun path objects.
+- [WireRuns](WireRuns.md) (7 members) — A collection of WireRun objects.
+- [Wires](Wires.md) (7 members) — 
+- [Zone](Zone.md) (15 members) — 
+- [Zones](Zones.md) (13 members) — 
+
+## enum (75)
+
+All enums are in [enums.md](enums.md).
+
+- [AlternateAssemblyTypeConstants](enums.md#alternateassemblytypeconstants) — Constants that describe what type of Alternate Assembly the assembly document is
+- [AssemblyBaseStylesConstants](enums.md#assemblybasestylesconstants) — 
+- [AssemblyComponentTypeConstants](enums.md#assemblycomponenttypeconstants) — AssemblyComponentType - flags
+- [AssemblyCopyActionConstants](enums.md#assemblycopyactionconstants) — 
+- [AssemblyCopyComponentConstants](enums.md#assemblycopycomponentconstants) — 
+- [AssemblyCopyStatusConstants](enums.md#assemblycopystatusconstants) — 
+- [AssemblyCopyTypeConstants](enums.md#assemblycopytypeconstants) — 
+- [AssemblyFaceStyleOverrideConstants](enums.md#assemblyfacestyleoverrideconstants) — Assembly face style override constants
+- [AssemblyFamilyMemberPropertyConstants](enums.md#assemblyfamilymemberpropertyconstants) — 
+- [AssemblyFamilyMemberStatusConstants](enums.md#assemblyfamilymemberstatusconstants) — 
+- [AssemblyFeaturePresenceConstants](enums.md#assemblyfeaturepresenceconstants) — Type of Assembly Feature present in the Assembly Document
+- [AssemblyFileOpenActivateChangedPartOptions](enums.md#assemblyfileopenactivatechangedpartoptions) — Options for activating changed parts when opening assembly files
+- [AssemblyFileOpenPartActivationOptions](enums.md#assemblyfileopenpartactivationoptions) — Options for activating parts when opening assembly files
+- [AssemblyFileOpenSimplificationOptions](enums.md#assemblyfileopensimplificationoptions) — Options for using simplified parts/subassemblies when opening assembly files
+- [AssemblyGlobalConstants](enums.md#assemblyglobalconstants) — Assembly Global constants
+- [AssemblyPathfinderUpdateConstants](enums.md#assemblypathfinderupdateconstants) — 
+- [AssemblyPatternTypeConstants](enums.md#assemblypatterntypeconstants) — Constants that describe what type of Assembly Pattern
+- [AssemblyReportTypeConstants](enums.md#assemblyreporttypeconstants) — 
+- [AssemblyWireHarnessReportTypeConstants](enums.md#assemblywireharnessreporttypeconstants) — 
+- [AutoExplodeSelectionTypeConstants](enums.md#autoexplodeselectiontypeconstants) — Auto Explode Selection Type Constants
+- [AutoExplodeTechniqueConstants](enums.md#autoexplodetechniqueconstants) — Auto Explode Technique Constants
+- [CloneComponentOptions](enums.md#clonecomponentoptions) — Constants that describe what type of Assembly Relationships
+- [CloneMatchTypeOptions](enums.md#clonematchtypeoptions) — Constants that describes the matching criteria for clone finding.
+- [ConfigurationTypeConstants](enums.md#configurationtypeconstants) — 
+- [ConstraintReplacementConstants](enums.md#constraintreplacementconstants) — 
+- [CurveSegmentPathAdditionStatusConstants](enums.md#curvesegmentpathadditionstatusconstants) — 
+- [CurveSegmentPathRemovalStatusConstants](enums.md#curvesegmentpathremovalstatusconstants) — 
+- [CurveSegmentValidationConstants](enums.md#curvesegmentvalidationconstants) — 
+- [CurveSegmentWhichKeypointsConstants](enums.md#curvesegmentwhichkeypointsconstants) — 
+- [DragComponentAnalysisOptionConstants](enums.md#dragcomponentanalysisoptionconstants) — Drag Component Analysis Option Constants
+- [DragComponentCollisionOptionConstants](enums.md#dragcomponentcollisionoptionconstants) — Drag Component Collision Option Constants
+- [EndCapTreatmentConstants](enums.md#endcaptreatmentconstants) — End Cap Treatment Constants
+- [EndCapTypeConstants](enums.md#endcaptypeconstants) — End Cap Type Constants
+- [HarnessSaveAsEcadStatusConstants](enums.md#harnesssaveasecadstatusconstants) — Harness Save As ECAD Status Constants
+- [HarnessTypeConstants](enums.md#harnesstypeconstants) — 
+- [InterferenceStatusConstants](enums.md#interferencestatusconstants) — Interference Status constants
+- [InternalComponentTypeConstant](enums.md#internalcomponenttypeconstant) — Internal Component type constants
+- [ItemNumberModeConstants](enums.md#itemnumbermodeconstants) — 
+- [MoveMultipleMoveTypeConstants](enums.md#movemultiplemovetypeconstants) — 
+- [MoveMultipleRelationshipConstants](enums.md#movemultiplerelationshipconstants) — 
+- [OccurrenceSectionedFacetDataConstants](enums.md#occurrencesectionedfacetdataconstants) — Sectioned facet data constants
+- [OccurrenceStatusConstants](enums.md#occurrencestatusconstants) — Assembly Occurrence Status Constants
+- [PartStatusConstants](enums.md#partstatusconstants) — Assembly Part Status Constants
+- [PatternOffsetTypeConstants](enums.md#patternoffsettypeconstants) — Pattern Offset Type Constants
+- [PipeFittingEndTreatmentConstants](enums.md#pipefittingendtreatmentconstants) — 
+- [PipeFittingTypeConstants](enums.md#pipefittingtypeconstants) — 
+- [QueryConditionConstants](enums.md#queryconditionconstants) — 
+- [QueryPropertyConstants](enums.md#querypropertyconstants) — 
+- [QueryScopeConstants](enums.md#queryscopeconstants) — 
+- [Relation3dDetailedStatusConstants](enums.md#relation3ddetailedstatusconstants) — Assembly Relation3d Detailed Status Constants
+- [Relation3dGearRatioTypeConstants](enums.md#relation3dgearratiotypeconstants) — 
+- [Relation3dGearTypeConstants](enums.md#relation3dgeartypeconstants) — 
+- [Relation3dGeometryConstants](enums.md#relation3dgeometryconstants) — Assembly Relation3d Geometry Constants
+- [Relation3dOrientationConstants](enums.md#relation3dorientationconstants) — 
+- [Relation3dStatusConstants](enums.md#relation3dstatusconstants) — Assembly Relation3d Status Constants
+- [SaveAsHarnessFileFormats](enums.md#saveasharnessfileformats) — Save As Harness File Formats
+- [SaveAsHarnessTopologyStatusConstants](enums.md#saveasharnesstopologystatusconstants) — Save As Harness Topology Status Constants
+- [SegmentRelation3dDirectionConstants](enums.md#segmentrelation3ddirectionconstants) — 
+- [SegmentRelation3dDistanceConstants](enums.md#segmentrelation3ddistanceconstants) — 
+- [SegmentRelation3dGeometryConstants](enums.md#segmentrelation3dgeometryconstants) — 
+- [SegmentRelation3dStatusConstants](enums.md#segmentrelation3dstatusconstants) — 
+- [SimplifiedAssemblyMode](enums.md#simplifiedassemblymode) — Defines the whether the particular document has modeled or visible simplification
+- [StructuralFrameEndConditionConstants](enums.md#structuralframeendconditionconstants) — 
+- [StructuralFrameExtendTrimPositionConstants](enums.md#structuralframeextendtrimpositionconstants) — Frame Extend Trim Positions Constants
+- [TubePropertyPidConstants](enums.md#tubepropertypidconstants) — 
+- [TubeSegmentAdditionStatusConstants](enums.md#tubesegmentadditionstatusconstants) — 
+- [TubeSegmentRemovalStatusConstants](enums.md#tubesegmentremovalstatusconstants) — 
+- [UpdateStructureCacheConstants](enums.md#updatestructurecacheconstants) — 
+- [VirtualComponentPublishConstants](enums.md#virtualcomponentpublishconstants) — 
+- [VirtualComponentStatusConstants](enums.md#virtualcomponentstatusconstants) — 
+- [VirtualComponentTypeConstants](enums.md#virtualcomponenttypeconstants) — 
+- [VisibilityBasedSimplifiedAssemblyCopyType](enums.md#visibilitybasedsimplifiedassemblycopytype) — Defines the whether faces or bodies are copied to the simplified assembly representation after visibility processing
+- [WirePathConstants](enums.md#wirepathconstants) — 
+- [WirePathConstantsEx](enums.md#wirepathconstantsex) — 
+- [seAssemblyBodyTypeConstants](enums.md#seassemblybodytypeconstants) — 
+
+## Omitted vtable interfaces (144)
+
+These `_I<Name>Auto` interfaces are the early-bound vtable twins of the dispinterfaces above (same members); see the JSON dump for them.

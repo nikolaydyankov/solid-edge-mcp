@@ -1,0 +1,45 @@
+<!-- SolidEdgePart (Part.tlb) -->
+[SolidEdgePart](README.md) / WeldRound
+
+## WeldRound
+
+*dispinterface* · `{8EA505E7-6332-11D4-BB39-00C04F79BEA5}`
+
+Represents an instance of a WeldRound feature in a Weldment model.
+
+### Properties
+
+| Name | Type | Access | Description |
+|---|---|---|---|
+| `Application` | [Application*](../SolidEdgeFramework/Application.md) | read-only | Returns the active application object. |
+| `Parent` | `Object` | read-only | Returns the parent object for the referenced object. |
+| `Name` | `String` | read/write | Returns the name of the referenced object. |
+| `DisplayName` | `String` | read-only |  |
+| `SystemName` | `String` | read-only |  |
+| `EdgebarName` | `String` | read-only |  |
+| `AttributeSets` | `Object` | read-only | Returns the AttributeSets collection object for the referenced object. |
+| `IsAttributeSetPresent(Name As String)` | `Boolean` | read-only | Returns True if a specified Attribute Set exists on the referenced object. |
+| `ShowDimensions` | `Boolean` | read/write | Controls the display of dimensions for the feature object. |
+| `Suppress` | `Boolean` | read/write | Temporarily suppresses the referenced object. |
+| `Status([[out] Description As Variant*])` | [FeatureStatusConstants](enums.md#featurestatusconstants) | read-only | Returns the status of the specified object. |
+| `Type` | [FeatureTypeConstants](enums.md#featuretypeconstants) | read-only | Specifies the type of the object being referenced. |
+| `GetEdgesByModel(WeldPartOrBeadModel As Object, EdgeType As FeatureTopologyQueryTypeConstants)` | `Object` | read-only | Returns the edges of a part occurrence specified by the input model. |
+| `GetFacesByModel(WeldPartOrBeadModel As Object, FaceType As FeatureTopologyQueryTypeConstants)` | `Object` | read-only | Returns the faces of a part occurrence specified by the input model. |
+| `GetFacesByModelAndRay(WeldPartOrBeadModel As Object, xOrigin As Double, yOrigin As Double, Zorigin As Double, Xdir As Double, Ydir As Double, Zdir As Double)` | `Object` | read-only | Returns the faces of a part occurrence specified by the input model and a ray. |
+| `EdgeSetCount` | `Long` | read-only | Returns the number of edges to which the referenced Round feature applies. |
+| `RadiusType(EdgeSetIndex As Long)` | [RoundTypeConstants](enums.md#roundtypeconstants) | read-only | Returns the radius type for the referenced object. |
+
+### Methods
+
+| Signature | Returns | Description |
+|---|---|---|
+| `Delete()` | `void` | Deletes the referenced object. |
+| `GetStatusEx([[out] Description As Variant*])` | [FeatureStatusConstants](enums.md#featurestatusconstants) | Returns the status of the specified object. |
+| `GetRangeByModel(WeldPartOrBeadModel As Object, [out] x1 As Double*, [out] y1 As Double*, [out] Z1 As Double*, [out] x2 As Double*, [out] y2 As Double*, [out] Z2 As Double*)` | `void` | Returns the range of a part occurrence specified by an input model. |
+| `GetInputModels([in,out] InputModels As SAFEARRAY(Object)*)` | `void` | Returns the objects that are input to the weldment feature. |
+| `GetConstantRadii([out] ConstantRadiiCount As Long*, [in,out] ConstantRadii As SAFEARRAY(Double)*)` | `void` | Returns the number of constant radii and the values of those radii for the specified Round object. |
+| `SetConstantRadii(ConstantRadiiCount As Long, ConstantRadii As SAFEARRAY(Double)*)` | `void` | Sets the number of constant radii and the values of those radii for the specified Round object. |
+| `GetVariableRadii([out] VariableRadiiCount As Long*, [in,out] VariableRadii As SAFEARRAY(Double)*)` | `void` | Returns the number of variable radii and the values of those radii for the specified Round object. |
+| `SetVariableRadii(VariableRadiiCount As Long, VariableRadii As SAFEARRAY(Double)*)` | `void` | Sets the number of variable radii and the values of those radii for the specified Round object. |
+| `SetStyle(Style As FaceStyle*)` | `void` | Sets the feature style. |
+| `GetStyleByModel(WeldPartOrBeadModel As Object)` | [FaceStyle*](../SolidEdgeFramework/FaceStyle.md) | Returns an object that describes the style of the referenced feature. |

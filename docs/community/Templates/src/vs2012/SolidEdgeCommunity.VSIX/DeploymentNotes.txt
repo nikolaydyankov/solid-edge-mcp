@@ -1,0 +1,14 @@
+﻿You must run the following PowerShell script on the compiled .vsix because it contains multiple project templates.
+
+http://www.dwmkerr.com/managing-vsix-deployments-with-powershell/
+#$vsixPath = "%FULL_PATH%\Release\SolidEdgeCommunity.Templates.vsix"
+#Vsix-FixInvalidMultipleFiles -VsixPath $vsixPath
+
+
+# Load vsix tools
+# Start PowerShell
+. "C:\git\SolidEdgeCommunity\Templates\src\vs2012\SolidEdgeCommunity.VSIX\VsixTools.ps1"
+# Set the version number of 'MyPackage' and fix the zip issue for uploading to the gallery.
+$vsixPath = "C:\git\SolidEdgeCommunity\Templates\src\vs2012\SolidEdgeCommunity.VSIX\bin\Release\SolidEdgeCommunity.Templates.vsix"
+#Vsix-SetVersion -VsixPath $vsixPath -Version "109.0.0"
+Vsix-FixInvalidMultipleFiles -VsixPath $vsixPath

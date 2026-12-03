@@ -1,0 +1,164 @@
+{
+ "name": "SEAcisTransLib",
+ "doc": "SEAcisTrans 1.0 Type Library",
+ "file": "SEAcisTrans.tlb",
+ "guid": "{823C4DDE-D9A5-4F3A-96C8-4D500ED73D9B}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "Sat3D",
+   "kind": "coclass",
+   "guid": "{80188601-731C-4336-8DC0-483580C192EF}",
+   "doc": "Sat3D Class",
+   "implements": [
+    {
+     "name": "ISat3D",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ISat3D",
+   "kind": "interface",
+   "guid": "{8D03FCAA-4040-4406-BDC5-03A03CE87FEA}",
+   "doc": "ISat3D Interface",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Import",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "pTransUnk",
+       "type": "IUnknown"
+      },
+      {
+       "name": "bIsPart",
+       "type": "Long"
+      },
+      {
+       "name": "bIsBulk",
+       "type": "Long"
+      },
+      {
+       "name": "bstrConfigFile",
+       "type": "String"
+      },
+      {
+       "name": "bstrForeignFile",
+       "type": "String"
+      },
+      {
+       "name": "bstrIntermediateFile",
+       "type": "String"
+      },
+      {
+       "name": "bstrLogFile",
+       "type": "String"
+      }
+     ],
+     "returns": "void",
+     "doc": "method Import",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Export",
+     "kind": "method",
+     "dispid": 2,
+     "params": [
+      {
+       "name": "pTransUnk",
+       "type": "IUnknown"
+      },
+      {
+       "name": "bIsPart",
+       "type": "Long"
+      },
+      {
+       "name": "bIsBulk",
+       "type": "Long"
+      },
+      {
+       "name": "bstrConfigFile",
+       "type": "String"
+      },
+      {
+       "name": "bstrForeignFile",
+       "type": "String"
+      },
+      {
+       "name": "bstrIntermediateFile",
+       "type": "String"
+      },
+      {
+       "name": "bstrLogFile",
+       "type": "String"
+      }
+     ],
+     "returns": "void",
+     "doc": "method Export",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "GetPID",
+     "kind": "method",
+     "dispid": 3,
+     "params": [
+      {
+       "name": "iPID",
+       "type": "Int*"
+      }
+     ],
+     "returns": "void",
+     "doc": "method GetPID",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "IJTransMessage",
+   "kind": "interface",
+   "guid": "{99B0ACF7-0B24-42E3-BDD4-E6B4531B9DF5}",
+   "doc": "IJTransMessage Interface",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IUnknown",
+   "members": [
+    {
+     "name": "LogMsg",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "nID",
+       "type": "ULong"
+      },
+      {
+       "name": "bsMessage",
+       "type": "String"
+      },
+      {
+       "name": "bIsBulk",
+       "type": "Long"
+      },
+      {
+       "name": "bCatia",
+       "type": "Long"
+      }
+     ],
+     "returns": "void",
+     "doc": "method LogMsg",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  }
+ ]
+}

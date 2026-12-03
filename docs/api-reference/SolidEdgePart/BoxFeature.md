@@ -1,0 +1,25 @@
+<!-- SolidEdgePart (Part.tlb) -->
+[SolidEdgePart](README.md) / BoxFeature
+
+## BoxFeature
+
+*dispinterface* · `{D53C04F1-AE2B-4F05-B548-4240592CE38A}`
+
+### Properties
+
+| Name | Type | Access | Description |
+|---|---|---|---|
+| `Application` | [Application*](../SolidEdgeFramework/Application.md) | read-only | Returns the active application object. |
+| `Parent` | `Object` | read-only | Returns the parent object for the referenced object. |
+| `ShowDimensions` | `Boolean` | read/write | Controls the display of dimensions for the feature object. |
+| `Name` | `String` | read/write | Returns the name of the referenced object. |
+| `Edges(EdgeType As FeatureTopologyQueryTypeConstants)` | `Object` | read-only | Returns a collection of edges of a specified type that belong to a model, a feature, or a topology collection of faces. |
+| `Faces(FaceType As FeatureTopologyQueryTypeConstants)` | `Object` | read-only | Returns a collection of faces of a specified type that belong to a model, a feature, or a topology object. |
+| `FacesByRay(xOrigin As Double, yOrigin As Double, Zorigin As Double, Xdir As Double, Ydir As Double, Zdir As Double)` | `Object` | read-only | Returns a collection of faces that are intersected by a specified vector. |
+
+### Methods
+
+| Signature | Returns | Description |
+|---|---|---|
+| `Range([out] x1 As Double*, [out] y1 As Double*, [out] Z1 As Double*, [out] x2 As Double*, [out] y2 As Double*, [out] Z2 As Double*)` | `void` | Returns the high and low range values for the referenced object. |
+| `Delete()` | `void` | Deletes the referenced object. |

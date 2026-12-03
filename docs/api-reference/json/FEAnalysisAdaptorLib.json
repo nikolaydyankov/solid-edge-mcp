@@ -1,0 +1,206 @@
+{
+ "name": "FEAnalysisAdaptorLib",
+ "doc": "FEAnalysisAdaptor 1.0 Type Library",
+ "file": "FEAnalysisAdaptor.tlb",
+ "guid": "{4BCB26FC-5C89-43E5-BA88-D30247FBF5BD}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "AnalysisAdaptor",
+   "kind": "coclass",
+   "guid": "{7EFED384-841F-4E3C-B373-22C18827E60E}",
+   "doc": "AnalysisAdaptor Class",
+   "implements": [
+    {
+     "name": "IAnalysisAdaptor",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IAnalysisAdaptor",
+   "kind": "dispinterface",
+   "guid": "{88CD5AED-EBCA-4953-A727-6730E2974AB2}",
+   "doc": "IAnalysisAdaptor Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Initialize",
+     "kind": "method",
+     "dispid": 1,
+     "params": [
+      {
+       "name": "pDocument",
+       "type": "IUnknown",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "strWorkingDirectory",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "method Initialize",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "WorkingDirectory",
+     "kind": "property",
+     "dispid": 2,
+     "access": "read/write",
+     "params": [],
+     "returns": "String",
+     "doc": "property WorkingDirectory",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Thickness",
+     "kind": "property",
+     "dispid": 3,
+     "access": "read/write",
+     "params": [],
+     "returns": "Double",
+     "doc": "property Thickness",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SubjectiveMeshSize",
+     "kind": "property",
+     "dispid": 4,
+     "access": "read/write",
+     "params": [],
+     "returns": "Long",
+     "doc": "property SubjectiveMeshSize",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "Pressure",
+   "kind": "coclass",
+   "guid": "{6B9E6E6A-2449-4DC2-8DE0-0AC295F10515}",
+   "doc": "Pressure Class",
+   "implements": [
+    {
+     "name": "IPressure",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IPressure",
+   "kind": "dispinterface",
+   "guid": "{D53605CE-9270-47CC-B067-9FD00F97A08F}",
+   "doc": "IPressure Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": []
+  },
+  {
+   "name": "LoadSet",
+   "kind": "coclass",
+   "guid": "{0F48B9A3-6C15-4D22-B805-47B8795B6C4C}",
+   "doc": "LoadSet Class",
+   "implements": [
+    {
+     "name": "ILoadSet",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "ILoadSet",
+   "kind": "dispinterface",
+   "guid": "{0787DAC1-9D45-4CFD-89A9-D43213BFA270}",
+   "doc": "ILoadSet Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": []
+  },
+  {
+   "name": "ConstraintSet",
+   "kind": "coclass",
+   "guid": "{34049C51-8DEC-4C9D-995F-5A20039347C1}",
+   "doc": "ConstraintSet Class",
+   "implements": [
+    {
+     "name": "IConstraintSet",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IConstraintSet",
+   "kind": "dispinterface",
+   "guid": "{6D748360-ACC2-4BA8-A27B-020E26CA66D1}",
+   "doc": "IConstraintSet Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": []
+  },
+  {
+   "name": "FullConstraint",
+   "kind": "coclass",
+   "guid": "{C4891C71-9EF8-4F5D-997E-EF2E5E4E6536}",
+   "doc": "FullConstraint Class",
+   "implements": [
+    {
+     "name": "IFullConstraint",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IFullConstraint",
+   "kind": "dispinterface",
+   "guid": "{59D95854-06DE-4560-B9AE-E2AFEE1838A9}",
+   "doc": "IFullConstraint Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": []
+  },
+  {
+   "name": "Force",
+   "kind": "coclass",
+   "guid": "{ABDF5CCC-1AFD-4553-9850-B7A56C404DEA}",
+   "doc": "Force Class",
+   "implements": [
+    {
+     "name": "IForce",
+     "default": true,
+     "source": false
+    }
+   ]
+  },
+  {
+   "name": "IForce",
+   "kind": "dispinterface",
+   "guid": "{8E7D01E2-53A9-43B7-A1FE-0F847C54C771}",
+   "doc": "IForce Interface",
+   "dual": true,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": []
+  }
+ ]
+}

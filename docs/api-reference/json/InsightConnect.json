@@ -1,0 +1,370 @@
+{
+ "name": "InsightConnect",
+ "doc": "Solid Edge View And Markup Object Library",
+ "file": "iCnct.tlb",
+ "guid": "{0E6AA0AE-9E97-4440-B6E0-41E3FF654FFE}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "PCFFilePermission",
+   "kind": "enum",
+   "guid": "{00000000-0000-0000-0000-000000000000}",
+   "doc": "PCF File Permissions",
+   "values": [
+    {
+     "name": "NoPermission",
+     "value": 0,
+     "doc": ""
+    },
+    {
+     "name": "SavePermission",
+     "value": 6291456,
+     "doc": ""
+    },
+    {
+     "name": "PrintPermission",
+     "value": 655360,
+     "doc": ""
+    },
+    {
+     "name": "ForwardPermission",
+     "value": 57344,
+     "doc": ""
+    },
+    {
+     "name": "MarkupPermission",
+     "value": 768,
+     "doc": ""
+    },
+    {
+     "name": "MeasurePermission",
+     "value": 80,
+     "doc": ""
+    },
+    {
+     "name": "PMIPermission",
+     "value": 2,
+     "doc": ""
+    },
+    {
+     "name": "CrossSectionPermission",
+     "value": 8,
+     "doc": ""
+    },
+    {
+     "name": "AllPermission",
+     "value": 7005018,
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "IVMApp",
+   "kind": "dispinterface",
+   "guid": "{8C8AB271-4A57-4CF6-BFA1-4D22C3139678}",
+   "doc": "View And Markup Application",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "OpenFileInVMFromAutomation",
+     "kind": "method",
+     "dispid": 5,
+     "params": [
+      {
+       "name": "bstrPCFFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreatePCFFor3Dfile",
+     "kind": "method",
+     "dispid": 6,
+     "params": [
+      {
+       "name": "bstrPCFFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bStoreViewData",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPCFFilePathTobeCreated",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CreatePCFFor3DFileWithPermissionsPassword",
+     "kind": "method",
+     "dispid": 7,
+     "params": [
+      {
+       "name": "bstrFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bStoreViewData",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPCFFilePathTobeCreated",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pcfFilePermissions",
+       "type": "PCFFilePermission",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPCFFilePassword",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Quit",
+     "kind": "method",
+     "dispid": 8,
+     "params": [],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SendMailToRecipient",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "bstrInputFileName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrInputFilePassword",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "recipientAddress",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bAttachment",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPCFFilePathTobeCreated",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bRemoveGeometry",
+       "type": "Long",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "pcfFilePermissions",
+       "type": "PCFFilePermission",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrPCFFilePassword",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrSubject",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrMessageBody",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "String",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetInsightATPRunning",
+     "kind": "method",
+     "dispid": 10,
+     "params": [
+      {
+       "name": "bRunningInsightATP",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetInsightATPInfo",
+     "kind": "method",
+     "dispid": 11,
+     "params": [
+      {
+       "name": "bstrLevel1",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrATPClassName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bstrATPName",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bRunningInsightATP",
+       "type": "Variant",
+       "dir": [
+        "in"
+       ]
+      }
+     ],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Application",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Parent",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "Object",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Visible",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DisplayAlerts",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "Long",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "VMApplication",
+   "kind": "coclass",
+   "guid": "{1E3809BB-BC66-4646-AF41-0AADAC68EF92}",
+   "doc": "View And Markup Application",
+   "implements": [
+    {
+     "name": "IVMApp",
+     "default": true,
+     "source": false
+    }
+   ]
+  }
+ ]
+}

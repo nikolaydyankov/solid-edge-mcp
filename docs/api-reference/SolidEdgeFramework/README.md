@@ -1,0 +1,414 @@
+# SolidEdgeFramework
+
+Solid Edge Framework Type Library
+
+- Type library: `framewrk.tlb`
+- LIBID: `{8A7EFA3A-F000-11D1-BDFC-080036B4D502}` (version 1.0)
+
+> Auto-generated from the installed Solid Edge 2026 type library by `tools/dump_typelibs.py`. Descriptions are the library's own help strings. Signatures use VB-style notation; `[x]` marks optional parameters, `[out]` marks by-reference outputs.
+
+## coclass (44)
+
+- [AddInEdgeBarEvents](AddInEdgeBarEvents.md) — 
+- [AddInEvents](AddInEvents.md) — A collection of AddInEvent objects.
+- [AddInSaveAsTranslatorEvents](AddInSaveAsTranslatorEvents.md) — An interface that allows an add-in that has save as capability for Solid Edge files to respond to user interface events.
+- [AnimationEvents](AnimationEvents.md) — Animation events.
+- [ApplicationEvents](ApplicationEvents.md) — Fires application events.
+- [ApplicationV8DocumentOpenEvent](ApplicationV8DocumentOpenEvent.md) — Fires document open event
+- [ApplicationWindowEvents](ApplicationWindowEvents.md) — Provides access to the application window events.
+- [AssemblyChangeEvents](AssemblyChangeEvents.md) — Assembly change events.
+- [AssemblyConfigurationChangeEvents](AssemblyConfigurationChangeEvents.md) — Fires AssemblyConfigurationChange user interface events.
+- [AssemblyFamilyEvents](AssemblyFamilyEvents.md) — 
+- [AssemblyFamilyEvents2](AssemblyFamilyEvents2.md) — 
+- [AssemblyPhysicalPropertiesChangeEvents](AssemblyPhysicalPropertiesChangeEvents.md) — Fires Assembly Physical Proeprties Change user interface events.
+- [AssemblyRecomputeEvents](AssemblyRecomputeEvents.md) — Represents a collection of assembly recompute events.
+- [BeforeFileSaveAsEvents](BeforeFileSaveAsEvents.md) — Fires BeforeFileSaveAs user interface events.
+- [BendTableEvents](BendTableEvents.md) — Fires Bend Table events.
+- [BiDMEvents](BiDMEvents.md) — BiDM Events
+- [BlockTableEvents](BlockTableEvents.md) — Contains the AfterUpdate event.
+- [Command](Command.md) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge events.
+- [CommandBarButtonEvents](CommandBarButtonEvents.md) — A collection of CommandBarButtonEvent objects.
+- [CommandWindow](CommandWindow.md) — Triggers Command Window events.
+- [ConnectorTableEvents](ConnectorTableEvents.md) — Contains the AfterUpdate event.
+- [DisplayEvents](DisplayEvents.md) — Fires display events.
+- [DividePartEvents](DividePartEvents.md) — Represents a collection of DividedPart-based events.
+- [DocumentEvents](DocumentEvents.md) — Fires document events.
+- [DraftBendTableEvents](DraftBendTableEvents.md) — Contains the AfterUpdate event.
+- [DrawingViewEvents](DrawingViewEvents.md) — Represents a collection of DrawingView events.
+- [FamilyOfPartsEvents](FamilyOfPartsEvents.md) — Represents a collection of Family of Parts events.
+- [FamilyOfPartsExEvents](FamilyOfPartsExEvents.md) — 
+- [FeatureLibraryEvents](FeatureLibraryEvents.md) — Represents a collection of Feature Library-based events.
+- [FeatureSelectedFromPFEvents](FeatureSelectedFromPFEvents.md) — Feature selected from pathfinder Events.
+- [FileUIEvents](FileUIEvents.md) — Fires file user interface events.
+- [GLDisplayEvents](GLDisplayEvents.md) — Represents a collection of GLDisplay events.
+- [ModelRecomputeEvents](ModelRecomputeEvents.md) — Fires model recompute events.
+- [Mouse](Mouse.md) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge mouse events.
+- [NewFileUIEvents](NewFileUIEvents.md) — 
+- [OpenNonSolidEdgeFileUIEvents](OpenNonSolidEdgeFileUIEvents.md) — Event set for opening non Solid Edge files.
+- [PartsListEvents](PartsListEvents.md) — Contains the AfterUpdate event.
+- [PhysicalPropertiesChangeEvents](PhysicalPropertiesChangeEvents.md) — Physical Properties change Events.
+- [RenderEvents](RenderEvents.md) — Represents a collection of rendering events.
+- [SEECEvents](SEECEvents.md) — SEEC Events
+- [SESPEvents](SESPEvents.md) — SESP Events
+- [ShortcutMenuEvents](ShortcutMenuEvents.md) — 
+- [SketchRecomputeEvents](SketchRecomputeEvents.md) — Fires Sketch recompute events.
+- [ViewEvents](ViewEvents.md) — Fires view events.
+
+## dispinterface (124)
+
+- [Accelerator](Accelerator.md) (10 members) — Represents a collection of KeyBinding objects.
+- [Accelerators](Accelerators.md) (4 members) — Represents a collection of Accelerator objects.
+- [AddIn](AddIn.md) (12 members) — A control that represents a command added to Solid Edge through the AddIn interface.
+- [AddIns](AddIns.md) (5 members) — A collection of AddIn objects.
+- [Application](Application.md) (157 members) — Provides the properties and methods necessary for a Visual Basic user to drive Solid Edge programmatically.
+- [Attribute](Attribute.md) (3 members) — Represents an occurrence of a user-defined attribute.
+- [AttributeQuery](AttributeQuery.md) (3 members) — Contains the QueryByName method, which enables you to locate attribute sets and individual attributes.
+- [AttributeSet](AttributeSet.md) (6 members) — Represents an occurrence of a user-defined attribute set.
+- [AttributeSets](AttributeSets.md) (5 members) — Represents a collection of AttributeSet objects.
+- [CPDInitializer](CPDInitializer.md) (6 members) — 
+- [CPDInitializerBiDM](CPDInitializerBiDM.md) (4 members) — 
+- [CPDInitializerInsightXT](CPDInitializerInsightXT.md) (6 members) — 
+- [CommandBar](CommandBar.md) (19 members) — Represents all menus, toolbars, and pop-up menus in Solid Edge.
+- [CommandBarButton](CommandBarButton.md) (31 members) — Represents buttons on toolbars and menus.
+- [CommandBarControl](CommandBarControl.md) (28 members) — Contains the properties and methods that are applicable to both CommandBarButton and CommandBarPopup objects.
+- [CommandBarControls](CommandBarControls.md) (6 members) — Contains all of the buttons and pop-ups on a specific command bar.
+- [CommandBarPopup](CommandBarPopup.md) (30 members) — Represents pop-ups on toolbars and menus.
+- [CommandBars](CommandBars.md) (10 members) — A collection of all of the command bars within a specific environment.
+- [CommandCategories](CommandCategories.md) (4 members) — A collection of command categories
+- [CommandCategory](CommandCategory.md) (4 members) — 
+- [CommandInfo](CommandInfo.md) (7 members) — 
+- [Customization](Customization.md) (7 members) — An object that is sued to Customize the UI
+- [DISEAddInEvents](DISEAddInEvents.md) (3 members) — A collection of AddInEvent objects.
+- [DISEAddInEventsEx](DISEAddInEventsEx.md) (4 members) — A collection of AddInEvent objects.
+- [DISEAddInEventsEx2](DISEAddInEventsEx2.md) (4 members) — A collection of AddInEvent objects.
+- [DISEAnimationEvents](DISEAnimationEvents.md) (1 members) — Animation events.
+- [DISEApplicationEvents](DISEApplicationEvents.md) (16 members) — Fires application events.
+- [DISEApplicationWindowEvents](DISEApplicationWindowEvents.md) (1 members) — Provides access to the application window events.
+- [DISEAssemblyChangeEvents](DISEAssemblyChangeEvents.md) (2 members) — Assembly change events.
+- [DISEAssemblyConfigurationChangeEvents](DISEAssemblyConfigurationChangeEvents.md) (2 members) — Fires AssemblyConfigurationChange user interface events.
+- [DISEAssemblyFamilyEvents](DISEAssemblyFamilyEvents.md) (6 members) — 
+- [DISEAssemblyFamilyEvents2](DISEAssemblyFamilyEvents2.md) (8 members) — 
+- [DISEAssemblyPhysicalPropertiesChangeEvents](DISEAssemblyPhysicalPropertiesChangeEvents.md) (2 members) — Fires Assembly Physical Proeprties Change user interface events.
+- [DISEAssemblyRecomputeEvents](DISEAssemblyRecomputeEvents.md) (5 members) — Represents a collection of assembly recompute events.
+- [DISEBeforeFileSaveAsEvents](DISEBeforeFileSaveAsEvents.md) (1 members) — Fires BeforeFileSaveAs user interface events.
+- [DISEBendTableEvents](DISEBendTableEvents.md) (4 members) — Fires Bend Table events.
+- [DISECommand](DISECommand.md) (6 members) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge events.
+- [DISECommandBarButtonEvents](DISECommandBarButtonEvents.md) (3 members) — A collection of CommandBarButtonEvent objects.
+- [DISECommandEvents](DISECommandEvents.md) (7 members) — 
+- [DISECommandWindowEvents](DISECommandWindowEvents.md) (1 members) — 
+- [DISEDocumentEvents](DISEDocumentEvents.md) (4 members) — Fires document events.
+- [DISEFeatureSelectedFromPFEvents](DISEFeatureSelectedFromPFEvents.md) (1 members) — Feature selected from pathfinder Events.
+- [DISEFileUIEvents](DISEFileUIEvents.md) (6 members) — Fires file user interface events.
+- [DISEMouse](DISEMouse.md) (38 members) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge mouse events.
+- [DISEMouseEvents](DISEMouseEvents.md) (6 members) — 
+- [DISESketchRecomputeEvents](DISESketchRecomputeEvents.md) (4 members) — Fires Sketch recompute events.
+- [DISEViewEvents](DISEViewEvents.md) (3 members) — Fires view events.
+- [DISEhDCDisplayEvents](DISEhDCDisplayEvents.md) (4 members) — Fires display events.
+- [DashStyle](DashStyle.md) (9 members) — 
+- [DashStyles](DashStyles.md) (7 members) — 
+- [Documents](Documents.md) (16 members) — A collection of Document objects.
+- [DynamicVisualization](DynamicVisualization.md) (1 members) — Dynamic Visualization
+- [Environment](Environment.md) (12 members) — The menus and accelerators to a Window object.  Defines the set of commands that can be run while a window associated to an environment is active.
+- [Environments](Environments.md) (5 members) — A collection of Environment objects.
+- [FaceStyle](FaceStyle.md) (118 members) — An object in the FaceStyles collection.
+- [FaceStyles](FaceStyles.md) (8 members) — A collection of FaceStyle objects.
+- [FillStyle](FillStyle.md) (13 members) — Defines the fill characteristics of an enclosed object.
+- [FillStyles](FillStyles.md) (8 members) — A collection of FillStyle objects.
+- [HatchPatternStyle](HatchPatternStyle.md) (45 members) — A vector pattern that is used to fill a closed boundary.
+- [HatchPatternStyles](HatchPatternStyles.md) (7 members) — A collection of HatchPatternStyle objects.
+- [HighlightSet](HighlightSet.md) (11 members) — Represents an occurrence of a Highlight set in Assembly, Draft, Part, or Sheet Metal documents.
+- [HighlightSets](HighlightSets.md) (6 members) — A collection of HighLightSet objects.
+- [Insight](Insight.md) (57 members) — Insight Automation Object
+- [InterDocumentUpdate](InterDocumentUpdate.md) (5 members) — 
+- [InterpartLink](InterpartLink.md) (5 members) — 
+- [InterpartLinks](InterpartLinks.md) (4 members) — 
+- [KeyBinding](KeyBinding.md) (5 members) — Provides information about an existing key binding.
+- [Layer](Layer.md) (25 members) — An object in the Layers collection object.
+- [Layers](Layers.md) (7 members) — A collection of Layer objects.
+- [LinearStyle](LinearStyle.md) (12 members) — Consists of the information required to represent a line graphically.
+- [LinearStyles](LinearStyles.md) (8 members) — A collection of LinearStyle objects.
+- [MatTable](MatTable.md) (59 members) — 
+- [NamedView](NamedView.md) (7 members) — A Named View objects.
+- [NamedViews](NamedViews.md) (8 members) — Automation interface for IJNameMgr.
+- [PredefineRelationProducer](PredefineRelationProducer.md) (24 members) — 
+- [Properties](Properties.md) (9 members) — A collection of Property objects.
+- [Property](Property.md) (5 members) — A user-defined document attribute.
+- [PropertyEx](PropertyEx.md) (6 members) — A user-defined document attribute.
+- [PropertySets](PropertySets.md) (6 members) — A collection of PropertySet objects.
+- [QueryObjects](QueryObjects.md) (4 members) — Represents the collection of objects returned by a query.
+- [RadialMenu](RadialMenu.md) (15 members) — 
+- [Reference](Reference.md) (10 members) — Represents an object that references another object (a part or assembly, for example).
+- [RibbonBar](RibbonBar.md) (4 members) — 
+- [RibbonBarControl](RibbonBarControl.md) (9 members) — 
+- [RibbonBarControls](RibbonBarControls.md) (8 members) — 
+- [RibbonBarGroup](RibbonBarGroup.md) (6 members) — 
+- [RibbonBarGroups](RibbonBarGroups.md) (7 members) — 
+- [RibbonBarTab](RibbonBarTab.md) (7 members) — 
+- [RibbonBarTabs](RibbonBarTabs.md) (7 members) — 
+- [RibbonBarTheme](RibbonBarTheme.md) (7 members) — 
+- [RibbonBarThemes](RibbonBarThemes.md) (9 members) — 
+- [RibbonBars](RibbonBars.md) (5 members) — 
+- [RoutingSlip](RoutingSlip.md) (19 members) — Distributes a document to recipients either at one time or sequentially.
+- [SEGenericCollection](SEGenericCollection.md) (5 members) — Represents a collection of AttachedProperty objects.
+- [SectionView](SectionView.md) (21 members) — Automation object for a section view in a Part or Assembly document.
+- [SectionViews](SectionViews.md) (8 members) — Collection of section views.
+- [SelectSet](SelectSet.md) (18 members) — A temporary grouping of one or more selected objects.
+- [Sensor](Sensor.md) (17 members) — Represents an occurrence of a Sensor feature in an Assembly document, a Part document, or a Sheet Metal document.
+- [Sensors](Sensors.md) (8 members) — A collection of Sensor objects.
+- [SheetMetalSensors](SheetMetalSensors.md) (9 members) — Represents a collection of sensors on a SheetMetalDocument.
+- [SolidEdgeDocument](SolidEdgeDocument.md) (53 members) — 
+- [SolidEdgeInsightXT](SolidEdgeInsightXT.md) (50 members) — InsightXT Automation Object.
+- [SolidEdgeTCE](SolidEdgeTCE.md) (103 members) — 
+- [SteeringWheel](SteeringWheel.md) (5 members) — Automation object for the Steering Wheel used in Sync Edit commands
+- [SummaryInfo](SummaryInfo.md) (22 members) — Contains information about a document.
+- [SwitchWindowCust](SwitchWindowCust.md) (11 members) — 
+- [Symbol2d](Symbol2d.md) (55 members) — Allows you to review or manipulate the symbol geometry, the attachment between a symbol and a source document, and the user property.
+- [SymbolProperties](SymbolProperties.md) (5 members) — A collection of SymbolProperty objects.
+- [Symbols](Symbols.md) (7 members) — A collection of Symbol objects.
+- [TemplateManager](TemplateManager.md) (3 members) — TemplateManager object to manage template documents and template lists
+- [TextCharStyle](TextCharStyle.md) (15 members) — Contains a set of character characteristics that can be applied as a set to the active text.
+- [TextCharStyles](TextCharStyles.md) (7 members) — A collection of TextCharStyle objects.
+- [TextStyle](TextStyle.md) (15 members) — Contains characteristics to apply to the active paragraph.
+- [TextStyles](TextStyles.md) (8 members) — A collection of TextStyle objects.
+- [UnitOfMeasure](UnitOfMeasure.md) (3 members) — 
+- [UnitsOfMeasure](UnitsOfMeasure.md) (7 members) — Allows you to convert internal measurement units to user-specified measurement units.
+- [VariableList](VariableList.md) (5 members) — A list of Variable objects returned from a query.
+- [Variables](Variables.md) (17 members) — A collection of Variable objects.
+- [View](View.md) (93 members) — Provides methods and properties that allow you to manipulate Solid Edge window views.
+- [ViewStyle](ViewStyle.md) (70 members) — Contains a collection of properties that control view rendering.
+- [ViewStyles](ViewStyles.md) (9 members) — A collection of ViewStyle objects.
+- [Window](Window.md) (33 members) — Provides support for adjusting the size of the actual viewing area.
+- [Windows](Windows.md) (5 members) — A collection of Window objects.
+- [variable](variable.md) (51 members) — Associates a name with a numeric value.
+
+## interface (94)
+
+- [IBiDMEvents](IBiDMEvents.md) (2 members) — BiDM Events
+- [ISEAccelerator](ISEAccelerator.md) (10 members) — Represents a collection of KeyBinding objects.
+- [ISEAccelerators](ISEAccelerators.md) (4 members) — Represents a collection of Accelerator objects.
+- [ISEAddIn](ISEAddIn.md) (12 members) — A control that represents a command added to Solid Edge through the AddIn interface.
+- [ISEAddInEdgeBarEvents](ISEAddInEdgeBarEvents.md) (3 members) — 
+- [ISEAddInEdgeBarEventsEx](ISEAddInEdgeBarEventsEx.md) (3 members) — 
+- [ISEAddInEvents](ISEAddInEvents.md) (3 members) — A collection of AddInEvent objects.
+- [ISEAddInEventsEx](ISEAddInEventsEx.md) (1 members) — A collection of AddInEvent objects.
+- [ISEAddInEventsEx2](ISEAddInEventsEx2.md) (4 members) — A collection of AddInEvent objects.
+- [ISEAddInEx](ISEAddInEx.md) (2 members) — A control that represents a command added to Solid Edge through the AddIn interface.
+- [ISEAddInEx2](ISEAddInEx2.md) (1 members) — A control that represents a command added to Solid Edge through the AddIn interface.
+- [ISEAddInSaveAsTranslator](ISEAddInSaveAsTranslator.md) (2 members) — An interface that allows an add-in to add save as capability for Solid Edge files.
+- [ISEAddInSaveAsTranslatorEvents](ISEAddInSaveAsTranslatorEvents.md) (3 members) — An interface that allows an add-in that has save as capability for Solid Edge files to respond to user interface events.
+- [ISEAddIns](ISEAddIns.md) (5 members) — A collection of AddIn objects.
+- [ISEAnimationEvents](ISEAnimationEvents.md) (1 members) — Animation events.
+- [ISEApplicationActiveFrameSwitchingEvents](ISEApplicationActiveFrameSwitchingEvents.md) (1 members) — Fires application is switching active frame window events.
+- [ISEApplicationDocumentLoadingEvents](ISEApplicationDocumentLoadingEvents.md) (1 members) — Fires application is switching active frame window events.
+- [ISEApplicationEvents](ISEApplicationEvents.md) (16 members) — Fires application events.
+- [ISEApplicationEventsEx](ISEApplicationEventsEx.md) (1 members) — Fires application events.
+- [ISEApplicationEventsEx2](ISEApplicationEventsEx2.md) (1 members) — Fires application events.
+- [ISEApplicationLicenseEvents](ISEApplicationLicenseEvents.md) (1 members) — Application license events constants.
+- [ISEApplicationReadyEvents](ISEApplicationReadyEvents.md) (1 members) — Fires application is ready events.
+- [ISEApplicationV8AfterDocumentOpenEvent](ISEApplicationV8AfterDocumentOpenEvent.md) (1 members) — Fires document open event
+- [ISEApplicationWindowEvents](ISEApplicationWindowEvents.md) (1 members) — Provides access to the application window events.
+- [ISEAssemblyChangeEvents](ISEAssemblyChangeEvents.md) (2 members) — Assembly change events.
+- [ISEAssemblyConfigurationChangeEvents](ISEAssemblyConfigurationChangeEvents.md) (2 members) — Fires AssemblyConfigurationChange user interface events.
+- [ISEAssemblyFamilyEvents](ISEAssemblyFamilyEvents.md) (6 members) — 
+- [ISEAssemblyFamilyEvents2](ISEAssemblyFamilyEvents2.md) (8 members) — 
+- [ISEAssemblyPhysicalPropertiesChangeEvents](ISEAssemblyPhysicalPropertiesChangeEvents.md) (2 members) — Fires Assembly Physical Proeprties Change user interface events.
+- [ISEAssemblyRecomputeEvents](ISEAssemblyRecomputeEvents.md) (5 members) — Represents a collection of assembly recompute events.
+- [ISEBeforeFileSaveAsEvents](ISEBeforeFileSaveAsEvents.md) (1 members) — Fires BeforeFileSaveAs user interface events.
+- [ISEBendTableEvents](ISEBendTableEvents.md) (4 members) — Fires Bend Table events.
+- [ISEBlockTableEvents](ISEBlockTableEvents.md) (1 members) — Contains the AfterUpdate event.
+- [ISECommand](ISECommand.md) (6 members) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge events.
+- [ISECommandBar](ISECommandBar.md) (19 members) — Represents all menus, toolbars, and pop-up menus in Solid Edge.
+- [ISECommandBarButton](ISECommandBarButton.md) (3 members) — Represents buttons on toolbars and menus.
+- [ISECommandBarButtonEvents](ISECommandBarButtonEvents.md) (3 members) — A collection of CommandBarButtonEvent objects.
+- [ISECommandBarControl](ISECommandBarControl.md) (28 members) — Contains the properties and methods that are applicable to both CommandBarButton and CommandBarPopup objects.
+- [ISECommandBarControls](ISECommandBarControls.md) (6 members) — Contains all of the buttons and pop-ups on a specific command bar.
+- [ISECommandBarPopup](ISECommandBarPopup.md) (2 members) — Represents pop-ups on toolbars and menus.
+- [ISECommandBars](ISECommandBars.md) (10 members) — A collection of all of the command bars within a specific environment.
+- [ISECommandCategories](ISECommandCategories.md) (4 members) — A collection of command categories
+- [ISECommandCategory](ISECommandCategory.md) (4 members) — 
+- [ISECommandEvents](ISECommandEvents.md) (7 members) — 
+- [ISECommandEx](ISECommandEx.md) (1 members) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge events.
+- [ISECommandEx2](ISECommandEx2.md) (2 members) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge events.
+- [ISECommandInfo](ISECommandInfo.md) (7 members) — 
+- [ISECommandInfoEx](ISECommandInfoEx.md) (1 members) — 
+- [ISECommandWindowEvents](ISECommandWindowEvents.md) (1 members) — 
+- [ISEConnectorTableEvents](ISEConnectorTableEvents.md) (1 members) — Contains the AfterUpdate event.
+- [ISEDividePartEvents](ISEDividePartEvents.md) (3 members) — Represents a collection of DividedPart-based events.
+- [ISEDocumentEvents](ISEDocumentEvents.md) (4 members) — Fires document events.
+- [ISEDocumentEventsEx](ISEDocumentEventsEx.md) (2 members) — Fires document events.
+- [ISEDraftBendTableEvents](ISEDraftBendTableEvents.md) (1 members) — Contains the AfterUpdate event.
+- [ISEDrawingViewEvents](ISEDrawingViewEvents.md) (1 members) — Represents a collection of DrawingView events.
+- [ISEDynamicEditEvents](ISEDynamicEditEvents.md) (2 members) — Fires dynamic edit events.
+- [ISEECEvents](ISEECEvents.md) (3 members) — SEEC Events
+- [ISEECEventsEx](ISEECEventsEx.md) (1 members) — SEEC Events
+- [ISEFamilyOfPartsEvents](ISEFamilyOfPartsEvents.md) (3 members) — Represents a collection of Family of Parts events.
+- [ISEFamilyOfPartsExEvents](ISEFamilyOfPartsExEvents.md) (3 members) — 
+- [ISEFeatureLibraryEvents](ISEFeatureLibraryEvents.md) (3 members) — Represents a collection of Feature Library-based events.
+- [ISEFeatureSelectedFromPFEvents](ISEFeatureSelectedFromPFEvents.md) (1 members) — Feature selected from pathfinder Events.
+- [ISEFileUIEvents](ISEFileUIEvents.md) (6 members) — Fires file user interface events.
+- [ISEIGLDisplayEvents](ISEIGLDisplayEvents.md) (4 members) — Represents a collection of GLDisplay events.
+- [ISEKeyBinding](ISEKeyBinding.md) (5 members) — Provides information about an existing key binding.
+- [ISELocateFilterEvents](ISELocateFilterEvents.md) (1 members) — 
+- [ISEModelRecomputeEvents](ISEModelRecomputeEvents.md) (6 members) — Fires model recompute events.
+- [ISEMouse](ISEMouse.md) (34 members) — Provides interfaces for Visual Basic users to capture user input to process Solid Edge mouse events.
+- [ISEMouseEvents](ISEMouseEvents.md) (6 members) — 
+- [ISEMouseEx](ISEMouseEx.md) (2 members) — 
+- [ISEMouseEx2](ISEMouseEx2.md) (1 members) — 
+- [ISEMouseEx3](ISEMouseEx3.md) (1 members) — 
+- [ISENewFileUIEvents](ISENewFileUIEvents.md) (1 members) — 
+- [ISEOpenNonSolidEdgeFileUIEvents](ISEOpenNonSolidEdgeFileUIEvents.md) (1 members) — Event set for opening non Solid Edge files.
+- [ISEPartsListEvents](ISEPartsListEvents.md) (1 members) — Contains the AfterUpdate event.
+- [ISEPhysicalPropertiesChangeEvents](ISEPhysicalPropertiesChangeEvents.md) (2 members) — Physical Properties change Events.
+- [ISERenderEvents](ISERenderEvents.md) (3 members) — Represents a collection of rendering events.
+- [ISESPEvents](ISESPEvents.md) (3 members) — SESP Events
+- [ISEShortCutMenuEvents](ISEShortCutMenuEvents.md) (1 members) — Event set for short-cut menu manipulations
+- [ISESketchRecomputeEvents](ISESketchRecomputeEvents.md) (4 members) — Fires Sketch recompute events.
+- [ISEViewEvents](ISEViewEvents.md) (3 members) — Fires view events.
+- [ISEhDCDisplayEvents](ISEhDCDisplayEvents.md) (4 members) — Fires display events.
+- [ISolidEdgeAddIn](ISolidEdgeAddIn.md) (3 members) — Provides an interface for add-ins to implement for Solid Edge to connect to them.
+- [ISolidEdgeBar](ISolidEdgeBar.md) (3 members) — 
+- [ISolidEdgeBarEx](ISolidEdgeBarEx.md) (1 members) — 
+- [ISolidEdgeBarEx2](ISolidEdgeBarEx2.md) (3 members) — 
+- [ISolidEdgeCommandBar](ISolidEdgeCommandBar.md) (20 members) — 
+- [ISolidEdgeRibbonBar](ISolidEdgeRibbonBar.md) (9 members) — 
+- [ISolidEdgeRibbonBarEx](ISolidEdgeRibbonBarEx.md) (1 members) — 
+- [_IDynamicVisualization](_IDynamicVisualization.md) — 
+- [_ISEInsight](_ISEInsight.md) — 
+- [_ISolidEdgeInsightXT](_ISolidEdgeInsightXT.md) — 
+- [_ISolidEdgeTCE](_ISolidEdgeTCE.md) — 
+- [_IVariableAuto](_IVariableAuto.md) (51 members) — Associates a name with a numeric value.
+
+## enum (113)
+
+All enums are in [enums.md](enums.md).
+
+- [AcceleratorTypeConstants](enums.md#acceleratortypeconstants) — 
+- [AnimationEventConstants](enums.md#animationeventconstants) — Animation Event Constants
+- [ApplicationActiveFrameSwitchingEvent](enums.md#applicationactiveframeswitchingevent) — Application switching active frame events constants.
+- [ApplicationBeforeDocumentOpenEvent](enums.md#applicationbeforedocumentopenevent) — Fires document open events constants.
+- [ApplicationDocumentLoadingEvent](enums.md#applicationdocumentloadingevent) — Application document loading events constants.
+- [ApplicationGlobalConstants](enums.md#applicationglobalconstants) — Application global constants
+- [ApplicationLicenseEvent](enums.md#applicationlicenseevent) — Application license events constants.
+- [ApplicationReadyEvent](enums.md#applicationreadyevent) — Fires application ready events constants.
+- [ArrangeWindowsStyles](enums.md#arrangewindowsstyles) — Styles for window arrangement.
+- [AssemblyChangeEventsConstants](enums.md#assemblychangeeventsconstants) — Assembly Change Event Constants
+- [AssemblyEventConstants](enums.md#assemblyeventconstants) — Assembly Event constants
+- [AttributeTypeConstants](enums.md#attributetypeconstants) — 
+- [BulkMigrationTypeConstants](enums.md#bulkmigrationtypeconstants) — Bulk Migration Type Constants
+- [CapturedRelationshipOffsetTypeConstants](enums.md#capturedrelationshipoffsettypeconstants) — 
+- [CapturedRelationshipTypeConstants](enums.md#capturedrelationshiptypeconstants) — 
+- [CheckInOptions](enums.md#checkinoptions) — 
+- [CommandBarHeaderDialogControlIDs](enums.md#commandbarheaderdialogcontrolids) — 
+- [ConfigForForeignFileType](enums.md#configforforeignfiletype) — 
+- [ConfigResetType](enums.md#configresettype) — 
+- [CookieDataToGet](enums.md#cookiedatatoget) — 
+- [DisplayTypeConstant](enums.md#displaytypeconstant) — Display types for a placeholder object.
+- [DocumentAccess](enums.md#documentaccess) — Document Access Constants
+- [DocumentDownloadLevel](enums.md#documentdownloadlevel) — 
+- [DocumentStatus](enums.md#documentstatus) — Document Status Constants
+- [DocumentTypeConstants](enums.md#documenttypeconstants) — Document Type Constants
+- [FileTranslationMode](enums.md#filetranslationmode) — 
+- [GenerateMasterImportListError](enums.md#generatemasterimportlisterror) — Error while generating master import list
+- [GenerateSourceImportListError](enums.md#generatesourceimportlisterror) — Error while generating Source import list
+- [HatchElementType](enums.md#hatchelementtype) — Defines the type of hatch element - Linear or Radial
+- [InsightSPUserRights](enums.md#insightspuserrights) — 
+- [InterDocumentUpdateMode](enums.md#interdocumentupdatemode) — 
+- [KeyPointType](enums.md#keypointtype) — Keypoint Type Constants
+- [LinksUpdateOption](enums.md#linksupdateoption) — Links Update Options
+- [MatTablePropIndexConstants](enums.md#mattablepropindexconstants) — Material Property Index Constants
+- [NotifyOption](enums.md#notifyoption) — Notify Options
+- [OLEInsertionTypeConstant](enums.md#oleinsertiontypeconstant) — Insertion types for an OLE object into a placeholder.
+- [OLEUpdateOptionConstant](enums.md#oleupdateoptionconstant) — Update options of the placeholder when source is modified.
+- [ObjectType](enums.md#objecttype) — Object Types
+- [OpenNonSolidEdgeFileContext](enums.md#opennonsolidedgefilecontext) — Context flag for opening non Solid Edge files.
+- [OverWriteFilesOption](enums.md#overwritefilesoption) — 
+- [PMISectionDisplayModeConstants](enums.md#pmisectiondisplaymodeconstants) — PMI Section Display Mode
+- [PredefineRelationGroupPolarityConstants](enums.md#predefinerelationgrouppolarityconstants) — 
+- [RadialHatchElementCenterLocation](enums.md#radialhatchelementcenterlocation) — Defines the location of hatch ellipse center
+- [RevisionRuleType](enums.md#revisionruletype) — 
+- [RibbonBarControlSize](enums.md#ribbonbarcontrolsize) — The size of a control.
+- [RibbonBarControlText](enums.md#ribbonbarcontroltext) — The text style of a control.
+- [RibbonBarInsertMode](enums.md#ribbonbarinsertmode) — Operation that is done on the item being inserted.
+- [RouteStatus](enums.md#routestatus) — Route Status Constants
+- [RouteType](enums.md#routetype) — Route Type Constants
+- [SEColorTheme](enums.md#secolortheme) — Color Theme
+- [SEECOptions](enums.md#seecoptions) — 
+- [SELicenseCheck](enums.md#selicensecheck) — License Check
+- [SPServerType](enums.md#spservertype) — SharePoint ServerTypeConstants
+- [SeAnalysisModeType](enums.md#seanalysismodetype) — Analysis Mode Types
+- [SeAnalysisStateType](enums.md#seanalysisstatetype) — Analysis State Types
+- [SeAntiAliasLevel](enums.md#seantialiaslevel) — 
+- [SeBackgroundType](enums.md#sebackgroundtype) — Background Types
+- [SeBarPosition](enums.md#sebarposition) — Solid Edge CommandBar Positions
+- [SeBarType](enums.md#sebartype) — Solid Edge CommandBar Types
+- [SeButtonState](enums.md#sebuttonstate) — Solid Edge Control Types
+- [SeButtonStyle](enums.md#sebuttonstyle) — Solid Edge Button Styles
+- [SeConnectMode](enums.md#seconnectmode) — Solid Edge AddIn Connect Modes
+- [SeControlType](enums.md#secontroltype) — Solid Edge Control Types
+- [SeDisconnectMode](enums.md#sedisconnectmode) — Solid Edge AddIn Disconnect Modes
+- [SeFeatureAddFlag](enums.md#sefeatureaddflag) — Solid Edge Model Recompute, feature add flags
+- [SeFeatureDeleteFlag](enums.md#sefeaturedeleteflag) — Solid Edge Model Recompute, feature delete flags
+- [SeFeatureModifyFlag](enums.md#sefeaturemodifyflag) — Solid Edge Model Recompute, feature modification flags
+- [SeGradientType](enums.md#segradienttype) — 
+- [SeHiddenLineMode](enums.md#sehiddenlinemode) — 
+- [SeImageQualityType](enums.md#seimagequalitytype) — Solid Edge Image Quality Types
+- [SeModifySketchFlag](enums.md#semodifysketchflag) — Sketch Recompute Event - Sketch Modification flags
+- [SeObjectType](enums.md#seobjecttype) — Solid Edge Object Types
+- [SeRenderFillMode](enums.md#serenderfillmode) — 
+- [SeRenderMaterialGetMode](enums.md#serendermaterialgetmode) — 
+- [SeRenderMaterialSetMode](enums.md#serendermaterialsetmode) — 
+- [SeRenderModeType](enums.md#serendermodetype) — Solid Edge Render Mode Types
+- [SeRenderShadeMode](enums.md#serendershademode) — 
+- [SeRenderShapeType](enums.md#serendershapetype) — 
+- [SeRenderSpaceType](enums.md#serenderspacetype) — 
+- [SeSkyboxType](enums.md#seskyboxtype) — 
+- [SectionViewExtentSide](enums.md#sectionviewextentside) — Extent side options.
+- [SectionViewPlaneExtentTypeConstant](enums.md#sectionviewplaneextenttypeconstant) — Section View by Plane Extent type constants.
+- [SectionViewPlaneType](enums.md#sectionviewplanetype) — Section View plane type.
+- [SectionViewProfileSide](enums.md#sectionviewprofileside) — Profile side options.
+- [SensorDisplayTypeConstants](enums.md#sensordisplaytypeconstants) — Sensor Display Type constants
+- [SensorOperatorConstants](enums.md#sensoroperatorconstants) — Sensor Operator constants
+- [SensorStatusConstants](enums.md#sensorstatusconstants) — Sensor Status constants
+- [SensorTypeConstants](enums.md#sensortypeconstants) — Sensor Type constants
+- [SensorUpdateMechanismConstants](enums.md#sensorupdatemechanismconstants) — Sensor Update Mechanism constants
+- [SheetMetalSensorFeatureTypeConstants](enums.md#sheetmetalsensorfeaturetypeconstants) — 
+- [ShortCutMenuContextConstants](enums.md#shortcutmenucontextconstants) — Constants for context of short-cut menu event
+- [SolidEdgeCommandConstants](enums.md#solidedgecommandconstants) — Solid Edge Command Constants
+- [StyleUnitsConstant](enums.md#styleunitsconstant) — Style Units Type constant
+- [SurfaceAreaSensorAreaTypeConstants](enums.md#surfaceareasensorareatypeconstants) — Sensor Surface Area Type - Positive / Negative
+- [SurfaceAreaSensorSelectionTypeConstants](enums.md#surfaceareasensorselectiontypeconstants) — Sensor Surface Area Selection Type - Face / Face Chain
+- [SyncOption](enums.md#syncoption) — 
+- [TCESETypes](enums.md#tcesetypes) — 
+- [TemplatesListType](enums.md#templateslisttype) — Templates list type
+- [TextStyleNumberJustificationConstants](enums.md#textstylenumberjustificationconstants) — Text Number Justification
+- [UnitTypeConstants](enums.md#unittypeconstants) — Unit Type Constants
+- [UploadType](enums.md#uploadtype) — 
+- [VariableLimitValueConstant](enums.md#variablelimitvalueconstant) — Variable Limit Value to constants
+- [WorkflowAction](enums.md#workflowaction) — 
+- [WorkflowType](enums.md#workflowtype) — 
+- [eCPDMode](enums.md#ecpdmode) — 
+- [eSaveAllOption](enums.md#esavealloption) — 
+- [seMovieFormatConstants](enums.md#semovieformatconstants) — Solid Edge Movie Formats
+- [seMovieStandardResolutionConstants](enums.md#semoviestandardresolutionconstants) — Solid Edge Standard Movie Resolutions
+- [seSharpenLevelConstants](enums.md#sesharpenlevelconstants) — Sharpen level
+- [seSteeringWheelConstants](enums.md#sesteeringwheelconstants) — Constants to define input arguments to get/set methods on the Steering Wheel automation object
+- [seStyleTypeConstants](enums.md#sestyletypeconstants) — Style types.
+- [seUnitsTypeConstants](enums.md#seunitstypeconstants) — 
+- [seVariableTypeConstants](enums.md#sevariabletypeconstants) — 
+
+## struct (2)
+
+- [SolidEdgeWorkflowInfo](SolidEdgeWorkflowInfo.md) — 
+- [SolidEdgeWorkflowQueryInfo](SolidEdgeWorkflowQueryInfo.md) — 
+
+## alias (5)
+
+- [LONG_PTR](LONG_PTR.md) — 
+- [MatTablePropIndex](MatTablePropIndex.md) — Material Property Index Constants
+- [UINT_PTR](UINT_PTR.md) — 
+- [seAssemblyChangeEventsConstants](seAssemblyChangeEventsConstants.md) — Assembly Change Event Constants
+- [seAssemblyEventConstants](seAssemblyEventConstants.md) — Assembly Event constants
+
+## Omitted vtable interfaces (83)
+
+These `_I<Name>Auto` interfaces are the early-bound vtable twins of the dispinterfaces above (same members); see the JSON dump for them.

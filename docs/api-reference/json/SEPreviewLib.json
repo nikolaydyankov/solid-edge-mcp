@@ -1,0 +1,157 @@
+{
+ "name": "SEPreviewLib",
+ "doc": "SEPreview ActiveX Control module",
+ "file": "SEPreview.tlb",
+ "guid": "{7940C9BD-91D6-4884-8967-659987ACAC0A}",
+ "version": "1.0",
+ "types": [
+  {
+   "name": "_DSEPreview",
+   "kind": "dispinterface",
+   "guid": "{5D316545-5FF6-4FA9-9C76-5C96793C256A}",
+   "doc": "Dispatch interface for SEPreview Control",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": [
+    {
+     "name": "Fit",
+     "kind": "method",
+     "dispid": 5,
+     "params": [],
+     "returns": "void",
+     "doc": "Fits the model to the view",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SetGradientBackground",
+     "kind": "method",
+     "dispid": 9,
+     "params": [
+      {
+       "name": "ColorOne",
+       "type": "OLE_COLOR"
+      },
+      {
+       "name": "ColorTwo",
+       "type": "OLE_COLOR"
+      }
+     ],
+     "returns": "void",
+     "doc": "Returns the two color gradient background attributes",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "Filename",
+     "kind": "property",
+     "dispid": 1,
+     "params": [],
+     "returns": "String",
+     "doc": "Returns/sets the filename of the model data to viewed",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "BackgroundColor",
+     "kind": "property",
+     "dispid": 2,
+     "params": [],
+     "returns": "OLE_COLOR",
+     "doc": "Returns/sets the background color of the control",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "BackColor",
+     "kind": "property",
+     "dispid": -501,
+     "params": [],
+     "returns": "OLE_COLOR",
+     "doc": "Returns/sets the background color of the control",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "PartFile",
+     "kind": "property",
+     "dispid": 3,
+     "params": [],
+     "returns": "String",
+     "doc": "Returns/sets the Part file to be viewed",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DraftFile",
+     "kind": "property",
+     "dispid": 4,
+     "params": [],
+     "returns": "String",
+     "doc": "Returns/sets the Draft file preview data to be viewed",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "DisplayMode",
+     "kind": "property",
+     "dispid": 6,
+     "params": [],
+     "returns": "String",
+     "doc": "Returns/sets the display/rendering mode for the model data (Wireframe,Outline,VisibleEdge,Smooth,SmoothVisible)",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ViewType",
+     "kind": "property",
+     "dispid": 7,
+     "params": [],
+     "returns": "String",
+     "doc": "Returns/sets the view orientation (Top,Front,Right,Isometric,Bottom,Back,Left)",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "ViewPerspective",
+     "kind": "property",
+     "dispid": 8,
+     "params": [],
+     "returns": "Long",
+     "doc": "Returns/sets a flag indicating if perspective is enabled for the current view",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "_DSEPreviewEvents",
+   "kind": "dispinterface",
+   "guid": "{9E3A604C-F528-4505-8443-83A1DF32ADD8}",
+   "doc": "Event interface for SEPreview Control",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IDispatch",
+   "members": []
+  },
+  {
+   "name": "SEPreview",
+   "kind": "coclass",
+   "guid": "{7F0AA8A5-3928-4B4B-AE60-4E3C1E331103}",
+   "doc": "SEPreview Control",
+   "implements": [
+    {
+     "name": "_DSEPreview",
+     "default": true,
+     "source": false
+    },
+    {
+     "name": "_DSEPreviewEvents",
+     "default": true,
+     "source": true
+    }
+   ]
+  }
+ ]
+}

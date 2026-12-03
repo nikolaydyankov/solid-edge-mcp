@@ -1,0 +1,203 @@
+{
+ "name": "SEElectricalConnector",
+ "doc": "",
+ "file": "SEElectricalConnector.tlb",
+ "guid": "{A3B22E58-92DE-4410-B148-35A64615E502}",
+ "version": "226.0",
+ "types": [
+  {
+   "name": "ISEElectricalConnector",
+   "kind": "interface",
+   "guid": "{A0D23B93-1494-31CA-A846-19510A39C67C}",
+   "doc": "",
+   "dual": false,
+   "hidden": false,
+   "inherits": "IUnknown",
+   "members": [
+    {
+     "name": "StartSEElectricalConnection",
+     "kind": "method",
+     "dispid": 1610678272,
+     "params": [
+      {
+       "name": "strUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nErrorCode",
+       "type": "Long*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CloseSEElectricalConnection",
+     "kind": "method",
+     "dispid": 1610678273,
+     "params": [
+      {
+       "name": "nErrorCode",
+       "type": "Long*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "SendDataToSEElectrical",
+     "kind": "method",
+     "dispid": 1610678274,
+     "params": [
+      {
+       "name": "strUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nErrorCode",
+       "type": "Long*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "AddOrDeleteURLNamespace",
+     "kind": "method",
+     "dispid": 1610678275,
+     "params": [
+      {
+       "name": "strUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "bAdd",
+       "type": "Boolean",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nErrorCode",
+       "type": "Long*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "OpenSelfHostService",
+     "kind": "method",
+     "dispid": 1610678276,
+     "params": [
+      {
+       "name": "baseAddress",
+       "type": "IUnknown*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "selfHostObj",
+       "type": "IUnknown*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      },
+      {
+       "name": "nErrorCode",
+       "type": "Long*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "Boolean",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    },
+    {
+     "name": "CheckWebServiceStatus",
+     "kind": "method",
+     "dispid": 1610678277,
+     "params": [
+      {
+       "name": "strUrl",
+       "type": "String",
+       "dir": [
+        "in"
+       ]
+      },
+      {
+       "name": "nErrorCode",
+       "type": "Long*",
+       "dir": [
+        "in",
+        "out"
+       ]
+      }
+     ],
+     "returns": "void",
+     "doc": "",
+     "hidden": false,
+     "restricted": false
+    }
+   ]
+  },
+  {
+   "name": "ConConsumer",
+   "kind": "coclass",
+   "guid": "{0C50F9C6-A656-3111-9409-6103DB825D35}",
+   "doc": "",
+   "implements": [
+    {
+     "name": "_Object",
+     "default": false,
+     "source": false
+    },
+    {
+     "name": "ISEElectricalConnector",
+     "default": true,
+     "source": false
+    }
+   ]
+  }
+ ]
+}
