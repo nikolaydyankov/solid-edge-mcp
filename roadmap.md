@@ -59,3 +59,27 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 - `CheckInterference` unusable from pywin32.
 - Never run makepy/gencache for Solid Edge type libraries on this machine (it changes COM call behaviour); the
   server forces late binding regardless.
+
+## Review gaps (2026-12-04, after v0.5)
+
+Gaps found in a review of v0.1–v0.5. These are about using the server on real work, not about missing tools.
+
+1. **Only tested on geometry it built itself.** Every test builds its own simple part. Real files (families of
+   parts, broken references, large assemblies, managed/read-only files) are untested. Move the "Hardening on real
+   user files" item earlier: run the read-only tools against a few real files first.
+2. **Ordered modelling only.** Users who model mostly in synchronous mode can't use the modelling tools on their
+   parts. Priority depends on how the user models.
+3. **Sketches have no dimensions or constraints.** Profiles are only joined at their corners, so parts can't be
+   changed by editing a sketch dimension later; only feature extents are editable. Add driving dimensions (and
+   optionally links to variables) to generated sketches.
+4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
+5. **Weak visual feedback.** Part/assembly screenshots are tiny while Solid Edge is minimized, so Claude can't
+   reliably see what it built. Fixing this is a priority, not a nicety.
+6. **Tool count is growing (49).** Every tool description costs context on every request. Merge related tools
+   (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
+   for the long tail.
+7. **No single test run.** The tests are separate live scripts that need Solid Edge running. Add one command that
+   runs all of them, to catch regressions as the server grows.
+
+Suggested order: sketching on faces (v0.6) → a screenshot that works while minimized → sketch dimensions and
+constraints → read-only tests against real files. Drawing content (v0.7) and interference checks (v0.8) can follow.
