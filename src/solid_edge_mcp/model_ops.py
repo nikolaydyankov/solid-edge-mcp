@@ -18,7 +18,7 @@ import math
 from contextlib import contextmanager
 from typing import Any
 
-from solid_edge_mcp import api_docs
+from solid_edge_mcp import api_docs, sketch_dims
 from solid_edge_mcp.inspect_ops import (PART_LIKE, UNIT_DISTANCE, UNIT_VOLUME, fmt, items, resolve_document,
                                         safe)
 
@@ -346,6 +346,7 @@ def _polyline(pr, pts):
     L = pr.Lines2d
     elems = [(L.AddBy2Points(*pts[i], *pts[(i + 1) % len(pts)]), LINE_START, LINE_END) for i in range(len(pts))]
     _chain(pr.Relations2d, elems)
+    return [e[0] for e in elems]
 
 
 def _path(pr, shape, s):
@@ -377,49 +378,58 @@ def _path(pr, shape, s):
     if math.dist(cur, start) > 1e-9:
         elems.append((pr.Lines2d.AddBy2Points(*cur, *start), LINE_START, LINE_END))
     _chain(pr.Relations2d, elems)
+    return elems
 
 
-def draw_shapes(pr, shapes: list[dict], s: float) -> int:
+def draw_shapes(pr, shapes: list[dict], s: float) -> list[dict]:
+    """Draw the shapes; returns one record per shape (its elements and sizes) for sketch_dims.constrain."""
     if not shapes:
         raise ValueError("shapes is empty")
+    recs = []
     for i, sh in enumerate(shapes):
         t = (sh.get("type") or "").lower()
+        rec = {"index": i, "type": t, "name": sh.get("name")}
         if t == "rectangle":
             w, h = float(sh["width"]) * s, float(sh["height"]) * s
+            if w <= 0 or h <= 0:
+                raise ValueError(f"shapes[{i}]: width and height must be > 0")
             if "center" in sh:
                 cu, cv = _pt(sh["center"], s, "rectangle.center")
                 u0, v0 = cu - w / 2, cv - h / 2
             else:
                 u0, v0 = _pt(sh.get("corner", [0, 0]), s, "rectangle.corner")
-            _polyline(pr, [(u0, v0), (u0 + w, v0), (u0 + w, v0 + h), (u0, v0 + h)])
+            corners = [(u0, v0), (u0 + w, v0), (u0 + w, v0 + h), (u0, v0 + h)]
+            rec.update(lines=_polyline(pr, corners), corners=corners, size=(w, h), centered="center" in sh)
         elif t == "circle":
             cu, cv = _pt(sh["center"], s, "circle.center")
             r = float(sh["radius"]) * s if "radius" in sh else float(sh["diameter"]) * s / 2
-            pr.Circles2d.AddByCenterRadius(cu, cv, r)
+            rec.update(circle=pr.Circles2d.AddByCenterRadius(cu, cv, r), center=(cu, cv), radius=r)
         elif t == "polygon":
-            _polyline(pr, [_pt(p, s, "polygon.points[]") for p in sh["points"]])
+            rec["lines"] = _polyline(pr, [_pt(p, s, "polygon.points[]") for p in sh["points"]])
         elif t == "regular_polygon":
             cu, cv = _pt(sh["center"], s, "regular_polygon.center")
             r, n = float(sh["radius"]) * s, int(sh["sides"])
             a0 = math.radians(float(sh.get("rotation_deg", 90)))
-            _polyline(pr, [(cu + r * math.cos(a0 + 2 * math.pi * k / n), cv + r * math.sin(a0 + 2 * math.pi * k / n))
-                           for k in range(n)])
+            rec["lines"] = _polyline(pr, [(cu + r * math.cos(a0 + 2 * math.pi * k / n),
+                                           cv + r * math.sin(a0 + 2 * math.pi * k / n)) for k in range(n)])
         elif t == "slot":
             (u1, v1), (u2, v2) = _pt(sh["start"], s, "slot.start"), _pt(sh["end"], s, "slot.end")
             r = float(sh["width"]) * s / 2
             ang = math.atan2(v2 - v1, u2 - u1)
             nu, nv = -math.sin(ang) * r, math.cos(ang) * r
-            _path(pr, {"start": [(u1 - nu) / s, (v1 - nv) / s], "segments": [
+            rec.update(elems=_path(pr, {"start": [(u1 - nu) / s, (v1 - nv) / s], "segments": [
                 {"line_to": [(u2 - nu) / s, (v2 - nv) / s]},
                 {"arc_to": [(u2 + nu) / s, (v2 + nv) / s], "center": [u2 / s, v2 / s]},
                 {"line_to": [(u1 + nu) / s, (v1 + nv) / s]},
-                {"arc_to": [(u1 - nu) / s, (v1 - nv) / s], "center": [u1 / s, v1 / s]}]}, s)
+                {"arc_to": [(u1 - nu) / s, (v1 - nv) / s], "center": [u1 / s, v1 / s]}]}, s),
+                start=(u1, v1), width=2 * r, length=math.dist((u1, v1), (u2, v2)))
         elif t == "path":
-            _path(pr, sh, s)
+            rec["lines"] = [e[0] for e in _path(pr, sh, s) if e[1] == LINE_START]
         else:
             raise ValueError(f"shapes[{i}]: unknown type {t!r} (rectangle, circle, polygon, regular_polygon, slot, "
                              "path)")
-    return len(shapes)
+        recs.append(rec)
+    return recs
 
 
 class _Undo:
@@ -441,12 +451,13 @@ class _Undo:
         self.objs.clear()
 
 
-def _profile(d, undo: _Undo, plane, offset: float, shapes, s: float, axis=None):
+def _profile(d, undo: _Undo, plane, offset: float, shapes, s: float, axis=None, constrain: bool = True):
     pl, fr = sketch_plane(d, undo, plane, offset, s)
     ps = undo.add(d.ProfileSets.Add())
     pr = ps.Profiles.Add(pl)
     view = drawing_view(pr, fr)
-    draw_shapes(view, shapes, s)
+    recs = draw_shapes(view, shapes, s)
+    sk = sketch_dims.constrain(d, pr, fr, recs, s, resolve_plane) if constrain else None
     axis_obj = None
     flags = PROFILE_CLOSED | PROFILE_ALLOW_NESTED
     if axis is not None:
@@ -457,10 +468,20 @@ def _profile(d, undo: _Undo, plane, offset: float, shapes, s: float, axis=None):
         flags |= PROFILE_REFAXIS_REQUIRED
     info = plane_info(view, pl, fr)
     st = pr.End(flags)
+    if st != 0 and sk is not None and sk.created:
+        # the shapes may be fine and only the added relations/dimensions conflict: try once more without them
+        sketch_dims.rollback(sk)
+        st = pr.End(flags)
+        if st == 0:
+            sk.note("the sketch was left without dimensions/relations (Solid Edge rejected the profile with them)")
     if st != 0:
         raise ValueError(f"Profile is not valid (Profile.End returned {st}). Shapes must be closed loops that don't "
                          "intersect each other; holes go inside an outer loop. For revolve the axis must not cross "
                          "the profile.")
+    if sk is not None:
+        info = {**info, "dimensions": sk.dims}
+        if sk.notes:
+            info["notes"] = sk.notes
     return pr, axis_obj, info, ps
 
 
@@ -480,14 +501,23 @@ def _finish(d, undo: _Undo, feature, kind: str, units: str, plane_info: dict, pr
             pr.Visible = False
         except Exception:  # noqa: BLE001
             pass
-    return {"document": safe(d, "Name"), "feature": safe(feature, "Name"), "kind": kind,
-            "status": _status_name(status), "sketch_plane": plane_info, "body": body_summary(d, units)}
+    plane_info = dict(plane_info)
+    dims, notes = plane_info.pop("dimensions", None), plane_info.pop("notes", None)
+    out = {"document": safe(d, "Name"), "feature": safe(feature, "Name"), "kind": kind,
+           "status": _status_name(status), "sketch_plane": plane_info}
+    if dims is not None:
+        # driving sketch dimensions: change them with se_set_variable(name, value) to resize the feature
+        out["sketch_dimensions"] = dims
+    if notes:
+        out["sketch_notes"] = notes
+    out["body"] = body_summary(d, units)
+    return out
 
 
 # ---------------------------------------------------------------- features
 def extrude(app, document, shapes, plane="top", offset: float = 0.0, distance: float | None = None,
             direction: str | None = None, operation: str = "add", through_all: bool = False,
-            units: str = "mm") -> dict:
+            units: str = "mm", constrain: bool = True) -> dict:
     s = _scale(units)
     if direction is None:  # on a face the normal points out of the body, so cuts default into it
         direction = "reverse" if operation == "cut" and is_face_spec(plane) else "normal"
@@ -506,7 +536,7 @@ def extrude(app, document, shapes, plane="top", offset: float = 0.0, distance: f
     undo = _Undo()
     with quiet(app):
         try:
-            pr, _, info, ps = _profile(d, undo, plane, offset, shapes, s)
+            pr, _, info, ps = _profile(d, undo, plane, offset, shapes, s, constrain=constrain)
             side = SIDE[direction]
             if base:
                 model = d.Models.AddFiniteExtrudedProtrusion(1, [pr], side, distance * s)
@@ -526,7 +556,7 @@ def extrude(app, document, shapes, plane="top", offset: float = 0.0, distance: f
 
 
 def revolve(app, document, shapes, axis, plane="front", offset: float = 0.0, angle_deg: float = 360.0,
-            direction: str = "normal", operation: str = "add", units: str = "mm") -> dict:
+            direction: str = "normal", operation: str = "add", units: str = "mm", constrain: bool = True) -> dict:
     s = _scale(units)
     if direction not in SIDE:
         raise ValueError("direction must be normal, reverse or symmetric")
@@ -541,7 +571,7 @@ def revolve(app, document, shapes, axis, plane="front", offset: float = 0.0, ang
     undo = _Undo()
     with quiet(app):
         try:
-            pr, ax, info, ps = _profile(d, undo, plane, offset, shapes, s, axis=axis)
+            pr, ax, info, ps = _profile(d, undo, plane, offset, shapes, s, axis=axis, constrain=constrain)
             side, ang = SIDE[direction], math.radians(angle_deg)
             if base:
                 model = d.Models.AddFiniteRevolvedProtrusion(1, [pr], ax, side, ang)

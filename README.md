@@ -43,13 +43,13 @@ export), document lifecycle, screenshots and a Python escape hatch.
 
 | Tool | What it does |
 |---|---|
-| `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all |
+| `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all. Rectangles, circles and slots get driving sketch dimensions (named after the shape's `name`), so the part can be resized later with `se_set_variable` |
 | `se_revolve` | Same shapes revolved about an axis line in the sketch, add or cut |
 | `se_round`, `se_chamfer` | Fillet / equal-setback chamfer on edges chosen by id or filter (feature, geometry, axis direction, box) |
 | `se_hole` | Simple, counterbore, countersink or tapped (ISO metric `M8`…) holes at sketch points on a plane: through-all or blind with drill-point angle; drills into the body automatically, several points become one feature |
 | `se_pattern` | Rectangular (count/spacing along the plane's u and v) or circular (count, angle, center) pattern of features |
 | `se_mirror` | Mirror features about a base plane or a plane offset from it |
-| `se_set_variable` | Edit a dimension or variable with a formula (`"25 mm"`, `"Width/2"`), or create a user variable |
+| `se_set_variable` | Edit a dimension or variable with a formula (`"25 mm"`, `"Width/2"`), e.g. a sketch dimension like `plate_width`, or create a user variable |
 | `se_delete_feature`, `se_suppress_feature` | Delete or (un)suppress features |
 | `se_run_python` | Run Python on the COM thread with `app`/`doc` bound, for anything not covered above |
 
@@ -128,6 +128,7 @@ With Solid Edge running and a part open:
 .\.venv\Scripts\python tests\test_modeling.py --stdio   # builds a bracket in a NEW part, checks volumes, closes it
 .\.venv\Scripts\python tests\test_features.py --stdio   # holes, patterns, mirror on a NEW plate, exact volumes, closes it
 .\.venv\Scripts\python tests\test_faces.py --stdio      # features on all six faces + an inclined face, associativity
+.\.venv\Scripts\python tests\test_sketch_dims.py --stdio # named sketch dimensions, resized via se_set_variable
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 ```
@@ -144,6 +145,8 @@ screenshot and STEP export go (default `%TEMP%`).
 * [`inspect_ops.py`](src/solid_edge_mcp/inspect_ops.py) — the read-only operations.
 * [`model_ops.py`](src/solid_edge_mcp/model_ops.py) — sketches (base planes and model faces, with a coordinate
   map for face planes), features, edges, variables (with rollback).
+* [`sketch_dims.py`](src/solid_edge_mcp/sketch_dims.py) — driving dimensions and relations for generated sketches
+  (sizes, positions from the projected base planes, horizontal/vertical, slot tangency).
 * [`doc_ops.py`](src/solid_edge_mcp/doc_ops.py) — document lifecycle, screenshots, `se_run_python`.
 * [`render.py`](src/solid_edge_mcp/render.py) — offscreen renderer for part/assembly screenshots while Solid Edge
   is minimized: STL export + B-rep edges, drawn with Pillow (depth buffer, hidden edges removed).

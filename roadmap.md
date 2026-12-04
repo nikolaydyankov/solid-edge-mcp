@@ -26,6 +26,10 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   inclined faces, cuts default into the body. Test: `tests/test_faces.py`.
 - [x] **v0.6.1 Screenshots while minimized** — `se_screenshot` renders parts and assemblies itself (STL export +
   B-rep edges, Pillow depth buffer) when Solid Edge has no live viewport; `renderer` forces either route.
+- [x] **v0.6.2 Sketch dimensions** — rectangles, circles and slots in `se_extrude` / `se_revolve` get driving
+  dimensions (size, position from the base planes) and horizontal/vertical/tangent relations; a shape `name`
+  gives readable variables (`plate_width`, `plate_x`) to change with `se_set_variable`. Test:
+  `tests/test_sketch_dims.py`.
 
 ## Next
 
@@ -53,6 +57,9 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 ## Known limitations
 
 - Ordered part modelling only.
+- Sketch dimensions: polygons, regular polygons, paths and hole positions are not dimensioned (only kept
+  horizontal/vertical); on inclined faces shapes are sized but fixed in place (no base plane to measure from).
+  Feature extents keep Solid Edge's own variable names (`ExtrudedProtrusion_1_FiniteDepth`).
 - Face sketches: an unused reference plane on a face that survives a recompute "poisons" that face (later planes
   on it come out degenerate). The tools never leave one behind, but a user's own unused face plane can; the error
   then suggests a base plane + offset.
@@ -74,7 +81,7 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    user files" item earlier: run the read-only tools against a few real files first.
 2. **Ordered modelling only.** Users who model mostly in synchronous mode can't use the modelling tools on their
    parts. Priority depends on how the user models.
-3. **Sketches have no dimensions or constraints.** Profiles are only joined at their corners, so parts can't be
+3. ~~**Sketches have no dimensions or constraints.**~~ Done in v0.6.2 for rectangles, circles and slots. Profiles are only joined at their corners, so parts can't be
    changed by editing a sketch dimension later; only feature extents are editable. Add driving dimensions (and
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
@@ -85,5 +92,5 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
 7. **No single test run.** The tests are separate live scripts that need Solid Edge running. Add one command that
    runs all of them, to catch regressions as the server grows.
 
-Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → sketch dimensions and
-constraints → read-only tests against real files. Drawing content (v0.7) and interference checks (v0.8) can follow.
+Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → ~~sketch dimensions and
+constraints (v0.6.2)~~ → read-only tests against real files. Drawing content (v0.7) and interference checks (v0.8) can follow.

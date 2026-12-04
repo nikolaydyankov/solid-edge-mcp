@@ -121,6 +121,35 @@ prof = doc.ProfileSets.Add().Profiles.Add(pl)       # Profiles.Add(face) itself 
 * Holes with several positions (seed hole + `UserDefinedPatterns.AddByProfiles`) can't be patterned or mirrored:
   `AddByRectangularEx` / `MirrorCopies.Add` raise E_FAIL.
 
+## Sketch dimensions and relations ✅
+
+```python
+L, R, D = prof.Lines2d, prof.Relations2d, prof.Dimensions     # before prof.End(...)
+R.AddHorizontal(line); R.AddVertical(line)
+dm = D.AddLength(line); dm.Constraint = True                    # driving: edits move the geometry
+dm = D.AddCircularDiameter(circle_or_arc); dm.Constraint = True
+ref = prof.ProjectRefPlane(doc.RefPlanes.Item(2))               # Right plane -> line x = 0 in a Top sketch
+dm = D.AddDistanceBetweenObjects(circle, cx, cy, 0, True, ref, 0, cy, 0, False)   # keypoint True: the centre
+dm.SetOrientation(0)                                            # 0 horizontal, 1 vertical (native profile axes)
+dm.Constraint = True
+doc.Variables.PutName(dm, "hole_x")                             # then Variables.Edit("hole_x", "40") moves it
+```
+
+* Keypoint indices: line start 0, end 1, **middle 2**; arc/circle centre 0 (arc start 1, end 2).
+* Base planes: `RefPlanes.Item(1)` Top, `(2)` Right, `(3)` Front. `ProjectRefPlane` works for planes
+  perpendicular to the sketch (also on face planes) and gives a line in the sketch.
+* `AddDistanceBetweenObjects` measures **horizontally by default**, even from a point to a horizontal line (it
+  then measures to an end of that line): always `SetOrientation`, and check `Value` before `Constraint = True`.
+* A distance of 0 doesn't work as a dimension (it measures some other keypoint): use
+  `AddPointOn(obj, keypoint, ref_line)` instead.
+* `AddSymmetric(axis, line1, line2)` fails (E_FAIL) when the axis is a projected reference plane; it works about an
+  ordinary construction line (`ToggleConstruction`). The server centres a rectangle with a construction diagonal
+  instead and positions its midpoint (keypoint 2), so width/height edits keep the centre.
+* The optional `guaranteed_ok` argument of the Relations2d methods must be left out from pywin32: passing `True`
+  raises.
+* Editing a driving dimension with `Variables.Edit(name, "150 mm")` recomputes the feature, like a feature-extent
+  variable.
+
 ## Holes, patterns, mirror copies ✅
 
 ```python

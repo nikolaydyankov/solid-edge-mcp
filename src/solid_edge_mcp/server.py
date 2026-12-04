@@ -33,6 +33,8 @@ Modelling (part documents, ordered features):
   also -z, +x, -x, +y, -y) or "face:<id>" (se_list_faces). Coordinates stay model coordinates (top/bottom [x, y],
   front/back [x, z], left/right [y, z]); the face normal points out of the body; the sketch follows the face later.
 - Each feature tool sketches and builds the feature in one atomic step; failures are rolled back and explained.
+- Sketched rectangles, circles and slots get driving dimensions (returned as sketch_dimensions); give a shape a
+  "name" for readable variables (plate_width, plate_x, ...) and resize later with se_set_variable.
 - Holes (se_hole), patterns (se_pattern) and mirror copies (se_mirror) reference features by name.
 - Check results with se_screenshot (returns an image) and the returned body volume / bounding box.
 
@@ -53,7 +55,7 @@ Safety: the user's own open documents may hold unsaved work. Create new document
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.1")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.2")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)
@@ -226,7 +228,10 @@ a shape inside another becomes a hole. Types:
   {"type":"polygon","points":[[u,v],...]}   (closed automatically)
   {"type":"regular_polygon","center":[u,v],"radius":r,"sides":6,"rotation_deg":90}   (radius = circumscribed)
   {"type":"slot","start":[u,v],"end":[u,v],"width":w}
-  {"type":"path","start":[u,v],"segments":[{"line_to":[u,v]},{"arc_to":[u,v],"center":[u,v],"clockwise":false}]}"""
+  {"type":"path","start":[u,v],"segments":[{"line_to":[u,v]},{"arc_to":[u,v],"center":[u,v],"clockwise":false}]}
+Optional "name" on a shape (e.g. "plate") names its driving sketch dimensions: plate_width, plate_height,
+plate_diameter, plate_length (slot), and plate_x / plate_y / plate_z (position from the base planes; a centred
+rectangle is positioned by its centre, others by the first corner / circle centre / slot start)."""
 
 Shapes = Annotated[list[dict[str, Any]], Field(description=SHAPES_DOC)]
 Plane = Annotated[str, Field(description="top|front|right (xy|xz|yz); a planar body face: face:+z (outermost face "
@@ -239,7 +244,7 @@ Units = Literal["mm", "cm", "m", "in"]
 def se_extrude(shapes: Shapes, distance: float | None = None, plane: Plane = "top", offset: float = 0.0,
                direction: Literal["normal", "reverse", "symmetric"] | None = None,
                operation: Literal["add", "cut"] = "add", through_all: bool = False,
-               document: str | None = None, units: Units = "mm") -> dict[str, Any]:
+               document: str | None = None, units: Units = "mm", constrain: bool = True) -> dict[str, Any]:
     """Sketch closed shapes on a plane and extrude them: add material (protrusion; the first feature of an empty
     part becomes the base body) or cut it (cutout; through_all=true cuts through the whole body). offset moves the
     sketch to a parallel plane at that distance along the plane normal. direction "normal" extrudes along the plane
@@ -248,10 +253,13 @@ def se_extrude(shapes: Shapes, distance: float | None = None, plane: Plane = "to
     Faces (plane "face:+z" / "face:<id>"): the normal points out of the body (offset > 0 = away from it). On a face
     parallel to a base plane, sketch coordinates are model coordinates like that base plane's (top/bottom [x, y],
     front/back [x, z], left/right [y, z]); on other faces the result reports the axes used. The sketch is attached
-    to the face, so it follows later model changes. Returns feature name, sketch plane axes and the new body
-    volume/bounding box."""
+    to the face, so it follows later model changes.
+    constrain (default true) gives rectangles, circles and slots driving dimensions (size + position from the base
+    planes) and keeps their lines horizontal/vertical, so the part can be resized later with se_set_variable on
+    the returned sketch_dimensions (polygons and paths are not dimensioned). Returns feature name, sketch plane
+    axes, sketch_dimensions and the new body volume/bounding box."""
     return _call(lambda app: model_ops.extrude(app, document, shapes, plane, offset, distance, direction, operation,
-                                               through_all, units))
+                                               through_all, units, constrain))
 
 
 @mcp.tool(annotations=WRITE)
@@ -261,11 +269,12 @@ def se_revolve(shapes: Shapes,
                plane: Plane = "front", offset: float = 0.0, angle_deg: float = 360.0,
                direction: Literal["normal", "reverse", "symmetric"] = "normal",
                operation: Literal["add", "cut"] = "add", document: str | None = None,
-               units: Units = "mm") -> dict[str, Any]:
+               units: Units = "mm", constrain: bool = True) -> dict[str, Any]:
     """Sketch closed shapes on a plane and revolve them about an axis line drawn in the same sketch (add material or
-    cut). E.g. a shaft: plane "front", rectangle from [0,0] width 50 height 10, axis [[0,0],[50,0]] (about X)."""
+    cut). E.g. a shaft: plane "front", rectangle from [0,0] width 50 height 10, axis [[0,0],[50,0]] (about X).
+    constrain: driving sketch dimensions as in se_extrude."""
     return _call(lambda app: model_ops.revolve(app, document, shapes, axis, plane, offset, angle_deg, direction,
-                                               operation, units))
+                                               operation, units, constrain))
 
 
 EdgeIds = Annotated[list[int] | None, Field(description="ids from se_list_edges (same feature argument)")]
