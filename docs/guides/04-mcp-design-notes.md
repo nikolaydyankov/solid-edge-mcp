@@ -38,10 +38,10 @@ Implications of the API research for the server design. Not a spec yet — a che
 * Wrap batch edits in `DelayCompute`/`ScreenUpdating` toggles with `try/finally` restore.
 * Prefer creating new documents for generated geometry; return the document name so the user can find it.
 
-## Status (v0.4)
+## Status (v0.5)
 
 Done: session/document lifecycle, inspection, API search/describe, part modelling (`se_extrude`, `se_revolve`,
-`se_round`, `se_chamfer`, `se_set_variable`, delete/suppress), `se_list_edges`, `se_screenshot`, `se_run_python`,
+`se_round`, `se_chamfer`, `se_hole`, `se_pattern`, `se_mirror`, `se_set_variable`, delete/suppress), `se_list_edges`, `se_screenshot`, `se_run_python`,
 assemblies (`se_place_part`, `se_move_occurrence`, `se_ground_occurrence`, `se_delete_occurrence`,
 `se_list_faces`, `se_add_relation` mate/align/axial, `se_list_relations`, `se_delete_relation`),
 drafts (`se_create_drawing` with auto-scaled standard views, `se_drawing_info`, `se_add_drawing_view` base /
@@ -49,9 +49,7 @@ projected / detail, `se_edit_drawing_view`, `se_delete_drawing_view`, `se_update
 `se_list_view_geometry`, `se_add_dimension`, `se_delete_dimension`, `se_sheet`; PDF/DXF/DWG via `se_export`).
 The generic `se_get/se_call/se_set` layer was replaced by `se_inspect` (read) + `se_run_python` (write).
 
-Next: section views (cutting planes), parts lists / balloons, title-block properties, interference check,
-angular/tangent relations, faces of occurrences inside subassemblies, holes (`Holes` + `HoleData`), patterns,
-sheet metal, sketching on faces.
+Next: see [`roadmap.md`](../../roadmap.md).
 
 ## Answered questions (verified live)
 

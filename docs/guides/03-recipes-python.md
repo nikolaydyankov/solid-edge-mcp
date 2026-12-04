@@ -96,6 +96,46 @@ Rounds/chamfers: pass a flat list of edges, one radius per edge —
 Edges come from `model.Body.Edges(1)` (igQueryAll) or `feature.Edges(1)`; `edge.GetEndPoints()`, `edge.GetRange()`
 and `edge.Geometry` (a `Line`/`Circle`/… with `Radius`, `GetCenterPoint()`) identify them.
 
+## Holes, patterns, mirror copies ✅
+
+```python
+import pythoncom
+plane = doc.RefPlanes.AddParallelByDistance(doc.RefPlanes.Item(1), 0.010, 2)   # top face of a 10 mm plate
+ps = doc.ProfileSets.Add(); prof = ps.Profiles.Add(plane)
+for u, v in [(0.04, 0.05), (0.08, 0.05)]:
+    prof.Holes2d.Add(u, v)
+prof.End(1)                                        # splits the points: ps.Profiles.Count == 2, one Hole2d each
+profiles = [ps.Profiles.Item(i) for i in range(1, ps.Profiles.Count + 1)]
+hd = doc.HoleDataCollection.Add(33, 0.0066)        # igRegularHole; 34 counterbore, 35 countersink
+hd.CounterboreDiameter = 0.011; hd.CounterboreDepth = 0.0044   # (on a 34) - set sizes as properties
+hole = model.Holes.AddThroughAll(profiles[0], 1, hd)           # or AddFinite(profile, side, depth, hd)
+model.UserDefinedPatterns.AddByProfiles(len(profiles), profiles, hole)   # the other points; merges into Hole_n
+```
+
+* `side` igLeft (1) drills against the plane normal (down into a plate from its top face), igRight (2) along it.
+  A hole that misses the body comes back with `Status` igFeatureFailed: delete it and retry the other side.
+  **Deleting a failed hole also disconnects its HoleData and its offset ref plane** ("Object is not connected to
+  server" on reuse): rebuild both for the retry.
+* A hole only drills its own profile: with several points, `AddFinite`/`AddThroughAll` on the first profile cuts
+  one hole. `UserDefinedPatterns.AddByProfiles(n, all_profiles, seed_hole)` adds the rest, and PathFinder shows a
+  single hole feature (same as the SDK sample `PartHelper.CreateHolePattern`).
+* `HoleDataCollection.Add(type, diameter, ...)` ignores most optional sizes in favour of the user's saved hole
+  defaults, so set `CounterboreDiameter`, `CounterboreDepth`, `CountersinkDiameter`, `CountersinkAngle` (degrees),
+  `BottomAngle` (drill point, degrees) as properties. Pass `pythoncom.Missing`, never `None`, for skipped optional
+  VARIANT arguments.
+* Tapped holes: keep HoleType 33 and set `Standard = "ISO Metric"`, `TreatmentType = 37` (igTappedHole),
+  `Size = "M8"`; `HoleDiameter` becomes the tap drill (6.647 for M8, also `ThreadMinorDiameter`). Set
+  `ThreadDepthMethod = 99` (igFull, reads back 44) or only 2 mm is threaded; `13` + `ThreadDepth` for finite.
+  Unknown sizes are accepted silently ("M7.3" turns into a 0.25 mm hole), so check `Size`/`ThreadNominalDiameter`
+  afterwards. HoleType 37 itself gives a counterdrill hole.
+* Patterns: `model.Patterns.AddByRectangularEx(n, feats, plane, count_u, count_v, step_u, step_v, 0.0, 2, 1, 0)`
+  and `AddByCircularEx(n, feats, plane, count, spacing_rad, axis_point_3d, 2, 1, not_full_circle, 0)`. The last
+  argument is PatternType: use 0 (seSmartPattern). The default fast pattern fails once copies leave the parent
+  feature's neighbourhood. Directions are the plane's +u/+v (the sketch axes). A copy that lands on an existing,
+  identical hole gives igFeatureWarned.
+* Mirror: `model.MirrorCopies.Add(plane, n, feats)`.
+* Failed features have `Status == 1216476311` (igFeatureFailed); OK is `1216476310`.
+
 ## Variables (dimensions & user variables) ✅
 
 ```python

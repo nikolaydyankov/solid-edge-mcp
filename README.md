@@ -3,8 +3,8 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.4.** Inspection, API documentation, part modelling (sketch + extrude/revolve, rounds, chamfers,
-variables), assemblies (place, move, ground, mate/align/axial relations), drawings (auto-scaled standard views,
+Status: **v0.5.** Inspection, API documentation, part modelling (sketch + extrude/revolve, rounds, chamfers,
+holes, patterns, mirror copies, variables), assemblies (place, move, ground, mate/align/axial relations), drawings (auto-scaled standard views,
 detail views, dimensions, sheets, PDF/DXF export), document lifecycle, screenshots and a Python escape hatch.
 
 ## Tools
@@ -45,6 +45,9 @@ detail views, dimensions, sheets, PDF/DXF export), document lifecycle, screensho
 | `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all |
 | `se_revolve` | Same shapes revolved about an axis line in the sketch, add or cut |
 | `se_round`, `se_chamfer` | Fillet / equal-setback chamfer on edges chosen by id or filter (feature, geometry, axis direction, box) |
+| `se_hole` | Simple, counterbore, countersink or tapped (ISO metric `M8`…) holes at sketch points on a plane: through-all or blind with drill-point angle; drills into the body automatically, several points become one feature |
+| `se_pattern` | Rectangular (count/spacing along the plane's u and v) or circular (count, angle, center) pattern of features |
+| `se_mirror` | Mirror features about a base plane or a plane offset from it |
 | `se_set_variable` | Edit a dimension or variable with a formula (`"25 mm"`, `"Width/2"`), or create a user variable |
 | `se_delete_feature`, `se_suppress_feature` | Delete or (un)suppress features |
 | `se_run_python` | Run Python on the COM thread with `app`/`doc` bound, for anything not covered above |
@@ -77,7 +80,8 @@ Export drawings with `se_export` to `.pdf`, `.dxf` or `.dwg`.
 
 Modelling tools take lengths in `units` (default mm) and angles in degrees. Each feature call is atomic: if Solid
 Edge rejects the profile or the feature comes out failed (e.g. a cut that misses the body), everything the call
-created is deleted again and the reason is returned.
+created is deleted again and the reason is returned. `se_hole` and `se_pattern` check the result the same way (a
+hole that misses the body or a pattern copy off the part is an error, not a silent no-op).
 
 `document` arguments take a name (`"Part2"`, `"bracket.par"`), full path or 1-based index; default is the
 active document. Values are SI (meters, radians, kg) with formatted display-unit strings alongside.
@@ -88,8 +92,8 @@ active document. Values are SI (meters, radians, kg) with formatted display-unit
 - [`docs/`](docs/README.md): research and reference material for the server: object model guides, Python/COM
   recipes, design notes, generated API reference, and community samples.
 - [`tools/`](tools/): scripts that generate the reference docs (`dump_typelibs.py`, `crawl_sdk.py`).
-- [`tests/`](tests/): live tests (read-only smoke test, and modelling, assembly and drawing tests on scratch
-  documents).
+- [`tests/`](tests/): live tests (read-only smoke test, and modelling, hole/pattern, assembly and drawing tests on
+  scratch documents).
 
 The mirrored Siemens SDK help (`docs/sdk-2022/`) is not committed. See [docs/SOURCES.md](docs/SOURCES.md) for how
 to regenerate it locally. Without it the server still works; `se_api_describe` then returns type-library
@@ -114,6 +118,7 @@ With Solid Edge running and a part open:
 .\.venv\Scripts\python tests\test_live.py               # read-only tools, in-process MCP client
 .\.venv\Scripts\python tests\test_live.py --stdio       # same, launching the server as a subprocess
 .\.venv\Scripts\python tests\test_modeling.py --stdio   # builds a bracket in a NEW part, checks volumes, closes it
+.\.venv\Scripts\python tests\test_features.py --stdio   # holes, patterns, mirror on a NEW plate, exact volumes, closes it
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 ```
@@ -130,6 +135,8 @@ screenshot and STEP export go (default `%TEMP%`).
 * [`inspect_ops.py`](src/solid_edge_mcp/inspect_ops.py) — the read-only operations.
 * [`model_ops.py`](src/solid_edge_mcp/model_ops.py) — sketches, features, edges, variables (with rollback).
 * [`doc_ops.py`](src/solid_edge_mcp/doc_ops.py) — document lifecycle, screenshots, `se_run_python`.
+* [`feature_ops.py`](src/solid_edge_mcp/feature_ops.py) — holes (hole data, threads, auto direction), patterns
+  and mirror copies, each checked and rolled back on failure.
 * [`asm_ops.py`](src/solid_edge_mcp/asm_ops.py) — occurrences, faces in assembly coordinates, relations.
 * [`draft_ops.py`](src/solid_edge_mcp/draft_ops.py) — drawings: view layout and auto-scale, projection detection,
   view geometry, dimensions. Draft screenshots render a temporary PDF export (pypdfium2), so they work while
@@ -139,5 +146,5 @@ screenshot and STEP export go (default `%TEMP%`).
 * [`api_docs.py`](src/solid_edge_mcp/api_docs.py) — search/describe over [`docs/`](docs/README.md)
   (type-library dump + SDK help mirror). Set `SE_MCP_DOCS` to relocate the docs folder.
 
-See [`docs/guides/04-mcp-design-notes.md`](docs/guides/04-mcp-design-notes.md) for the roadmap
-(section views, parts lists and holes/patterns next).
+See [`roadmap.md`](roadmap.md) for what's done and what's next, and
+[`docs/guides/04-mcp-design-notes.md`](docs/guides/04-mcp-design-notes.md) for design notes.

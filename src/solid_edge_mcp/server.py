@@ -10,7 +10,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import TextContent, ToolAnnotations
 from pydantic import Field
 
-from solid_edge_mcp import api_docs, asm_ops, doc_ops, draft_ops, inspect_ops as ops, model_ops
+from solid_edge_mcp import api_docs, asm_ops, doc_ops, draft_ops, feature_ops, inspect_ops as ops, model_ops
 from solid_edge_mcp.com_worker import SolidEdgeNotRunning, get_worker
 
 log = logging.getLogger("solid_edge_mcp")
@@ -30,6 +30,7 @@ Modelling (part documents, ordered features):
 - Sketches are drawn in a plane's 2D (u, v) coordinates: top/xy -> (X, Y), front/xz -> (X, Z), right/yz -> (Y, Z).
   Plane normals (= "normal" direction): top +Z, front -Y, right +X. `offset` sketches on a parallel plane.
 - Each feature tool sketches and builds the feature in one atomic step; failures are rolled back and explained.
+- Holes (se_hole), patterns (se_pattern) and mirror copies (se_mirror) reference features by name.
 - Check results with se_screenshot (returns an image) and the returned body volume / bounding box.
 
 Assemblies:
@@ -49,7 +50,7 @@ Safety: the user's own open documents may hold unsaved work. Create new document
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.4.0")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.5.0")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)
@@ -295,6 +296,53 @@ def se_chamfer(setback: float, edge_ids: EdgeIds = None, feature: str | None = N
     return _call(lambda app: model_ops.chamfer_edges(app, document, setback, feature=feature, geometry=geometry,
                                                      parallel_to=parallel_to, within_box=within_box,
                                                      edge_ids=edge_ids, units=units))
+
+
+UV = Annotated[list[float], Field(min_length=2, max_length=2, description="[u, v] in sketch-plane coordinates")]
+FeatureNames = Annotated[list[str], Field(min_length=1, description="Feature names from se_feature_tree, e.g. "
+                                                                     '["Hole_1"]')]
+
+
+@mcp.tool(annotations=WRITE)
+def se_hole(positions: list[UV], diameter: float | None = None, plane: Plane = "top", offset: float = 0.0,
+            depth: float | None = None, direction: Literal["auto", "normal", "reverse"] = "auto",
+            kind: Literal["simple", "counterbore", "countersink"] = "simple",
+            counterbore_diameter: float | None = None, counterbore_depth: float | None = None,
+            countersink_diameter: float | None = None, countersink_angle: float = 90.0,
+            drill_point_angle: float | None = None, thread: str | None = None,
+            thread_standard: str = "ISO Metric", thread_depth: float | None = None,
+            document: str | None = None, units: Units = "mm") -> dict[str, Any]:
+    """Hole feature at one or more [u, v] positions on a sketch plane (same coordinates as se_extrude; use offset to
+    sketch on a face, e.g. plane "top", offset 10 for the top of a 10 mm plate). depth omitted = through all;
+    drill_point_angle (e.g. 118) gives finite holes a conical bottom. kind counterbore / countersink need their
+    diameters (+ counterbore_depth / countersink_angle in degrees). thread (e.g. "M8", simple holes only) makes a
+    threaded hole from the thread_standard table, tap drill sized automatically, threaded full depth unless
+    thread_depth is given. direction auto drills into the body (tries against the plane normal first)."""
+    return _call(lambda app: feature_ops.hole(app, document, positions, diameter, plane, offset, depth, direction,
+                                              kind, counterbore_diameter, counterbore_depth, countersink_diameter,
+                                              countersink_angle, drill_point_angle, thread, thread_standard,
+                                              thread_depth, units))
+
+
+@mcp.tool(annotations=WRITE)
+def se_pattern(features: FeatureNames, kind: Literal["rectangular", "circular"] = "rectangular",
+               plane: Plane = "top", count_u: int = 2, count_v: int = 1, spacing_u: float | None = None,
+               spacing_v: float | None = None, count: int | None = None, angle_deg: float = 360.0,
+               center: UV | None = None, document: str | None = None, units: Units = "mm") -> dict[str, Any]:
+    """Pattern features (holes, cutouts, protrusions). rectangular: count_u x count_v copies (the original counts)
+    stepping spacing_u / spacing_v along the plane's +u / +v axes. circular: count copies about an axis normal to the
+    plane through center [u, v]; angle_deg 360 spaces them evenly round the circle, less spreads them over that
+    arc. The plane should be parallel to the features' sketch plane."""
+    return _call(lambda app: feature_ops.pattern(app, document, features, kind, plane, count_u, count_v, spacing_u,
+                                                 spacing_v, count, angle_deg, center, units))
+
+
+@mcp.tool(annotations=WRITE)
+def se_mirror(features: FeatureNames, plane: Plane = "right", offset: float = 0.0, document: str | None = None,
+              units: Units = "mm") -> dict[str, Any]:
+    """Mirror features about a plane (offset = parallel plane at that distance, e.g. plane "right", offset 60
+    mirrors about x = 60)."""
+    return _call(lambda app: feature_ops.mirror(app, document, features, plane, offset, units))
 
 
 @mcp.tool(annotations=WRITE)
