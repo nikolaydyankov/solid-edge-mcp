@@ -156,6 +156,10 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    label="7 more features, none failed")
         await call("se_screenshot", {**D, "view": "iso", "save_to": os.path.join(out_dir, "features.png")},
                    label="screenshot")
+        await call("se_screenshot", {**D, "view": "top", "renderer": "model",
+                                     "save_to": os.path.join(out_dir, "features_model.png")},
+                   check=lambda r: expect(r["renderer"] == "model" and r["triangles"] > 100 and r["bytes"] > 5000, r),
+                   label="screenshot with the offscreen model renderer")
         if not keep:
             await call("se_close_document", {**D, "discard_changes": True}, label="close (discard)")
     print("FAILURES:", failures)

@@ -38,11 +38,11 @@ Implications of the API research for the server design. Not a spec yet — a che
 * Wrap batch edits in `DelayCompute`/`ScreenUpdating` toggles with `try/finally` restore.
 * Prefer creating new documents for generated geometry; return the document name so the user can find it.
 
-## Status (v0.6)
+## Status (v0.6.1)
 
 Done: session/document lifecycle, inspection, API search/describe, part modelling (sketches on base planes or
 model faces, `se_extrude`, `se_revolve`,
-`se_round`, `se_chamfer`, `se_hole`, `se_pattern`, `se_mirror`, `se_set_variable`, delete/suppress), `se_list_edges`, `se_screenshot`, `se_run_python`,
+`se_round`, `se_chamfer`, `se_hole`, `se_pattern`, `se_mirror`, `se_set_variable`, delete/suppress), `se_list_edges`, `se_screenshot` (also while minimized), `se_run_python`,
 assemblies (`se_place_part`, `se_move_occurrence`, `se_ground_occurrence`, `se_delete_occurrence`,
 `se_list_faces`, `se_add_relation` mate/align/axial, `se_list_relations`, `se_delete_relation`),
 drafts (`se_create_drawing` with auto-scaled standard views, `se_drawing_info`, `se_add_drawing_view` base /
@@ -64,6 +64,8 @@ Next: see [`roadmap.md`](../../roadmap.md).
 * Assembly relations: `CreateReference(occurrence, face_or_refplane)` + `Relations3d.AddPlanar/AddAxial`;
   occurrences are grounded on placement (see the recipes guide).
 
+* Part/assembly images while minimized: `GetCamera()` is all zeros without a live viewport; `se_screenshot`
+  then renders an STL export plus B-rep edges itself (`render.py`; see the recipes guide).
 * Draft sheet images: `SheetWindow.SaveAsImage` renders blank while Solid Edge is minimized, so `se_screenshot`
   renders a temporary PDF export of the draft (one page per working sheet) with pypdfium2 instead.
 * Draft dimensions attach to `DVLine2d.Reference` (not the DV element); see the recipes guide for placement.

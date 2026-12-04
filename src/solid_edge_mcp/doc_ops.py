@@ -12,7 +12,8 @@ import traceback
 from pathlib import Path
 
 from solid_edge_mcp import api_docs
-from solid_edge_mcp.inspect_ops import DOC_TYPES, doc_brief, jsonable, resolve_document, safe
+from solid_edge_mcp.inspect_ops import (ASSEMBLY_LIKE, DOC_TYPES, PART_LIKE, doc_brief, items, jsonable,
+                                        resolve_document, safe)
 from solid_edge_mcp.model_ops import quiet
 
 PROGIDS = {"part": "SolidEdge.PartDocument", "sheet_metal": "SolidEdge.SheetMetalDocument",
@@ -178,24 +179,167 @@ def _draft_screenshot(d, win, fit: bool, max_size: int, save_to: str | None, she
     return png, meta
 
 
+# ---------------------------------------------------------------- offscreen model screenshots
+MAX_RENDER_PARTS = 300
+TINY = (320, 240)  # a window capture smaller than this means Solid Edge is minimized
+
+
+def _part_geometry(pd, cache: dict):
+    """(triangles, edge polylines) of a part document in its own coordinates (meters), cached per document. The
+    triangles come from an STL copy (Body.GetFacetData rejects every argument layout from pywin32); its units are
+    whatever the STL export options say, so it is scaled onto the body's range."""
+    key = safe(pd, "FullName") or safe(pd, "Name")
+    if key in cache:
+        return cache[key]
+    from solid_edge_mcp import render
+
+    tris, edges = [], []
+    bodies = [m.Body for _, m in items(pd.Models)] if safe(pd, "Models") is not None else []
+    if bodies:
+        # a path that doesn't exist yet (an existing file makes Solid Edge ask "overwrite?" in a modal dialog), and
+        # alerts off as a second guard
+        tmpdir = tempfile.mkdtemp(prefix="se_mcp_")
+        tmp = os.path.join(tmpdir, "model.stl")
+        try:
+            with quiet(pd.Application):
+                pd.SaveCopyAs(tmp)
+            raw = render.read_stl(Path(tmp).read_bytes())
+        finally:
+            with contextlib.suppress(OSError):
+                os.remove(tmp)
+            with contextlib.suppress(OSError):
+                os.rmdir(tmpdir)
+        lo, hi = [1e30] * 3, [-1e30] * 3
+        for b in bodies:
+            with contextlib.suppress(Exception):
+                mn, mx = b.GetRange()
+                lo = [min(x, y) for x, y in zip(lo, mn)]
+                hi = [max(x, y) for x, y in zip(hi, mx)]
+        if raw and hi[0] > lo[0]:
+            (sl, sh) = render.bounds([p for t in raw for p in t])
+            ext = [h - l for h, l in zip(hi, lo)]
+            sext = [h - l for h, l in zip(sh, sl)]
+            k = max(range(3), key=lambda i: ext[i])
+            sc = ext[k] / sext[k] if sext[k] else 1.0
+            off = [lo[i] - sl[i] * sc for i in range(3)]
+            tris = [tuple(tuple(p[i] * sc + off[i] for i in range(3)) for p in t) for t in raw]
+            tol = max(1e-6, math.dist(lo, hi) / 1500)
+            for b in bodies:
+                for _, e in items(b.Edges(1)):
+                    with contextlib.suppress(Exception):
+                        n, pts, _ = e.GetStrokeData(tol, 0, [0.0], [0.0])
+                        edges.append([tuple(pts[3 * i:3 * i + 3]) for i in range(n)])
+    cache[key] = (tris, edges)
+    return cache[key]
+
+
+def _xf(chain, p):
+    for m in reversed(chain):  # innermost occurrence first
+        p = (p[0] * m[0] + p[1] * m[4] + p[2] * m[8] + m[12], p[0] * m[1] + p[1] * m[5] + p[2] * m[9] + m[13],
+             p[0] * m[2] + p[1] * m[6] + p[2] * m[10] + m[14])
+    return p
+
+
+def _model_scene(d):
+    """meshes [(triangles, rgb)] and edges for a part or a (nested) assembly, in model coordinates."""
+    from solid_edge_mcp import render
+
+    cache, colors, meshes, edges, note = {}, {}, [], [], {"parts": 0}
+
+    def color(key):
+        return colors.setdefault(key, render.PALETTE[len(colors) % len(render.PALETTE)])
+
+    def walk(asm, chain):
+        for _, o in items(asm.Occurrences):
+            if note["parts"] >= MAX_RENDER_PARTS:
+                note["truncated"] = True
+                return
+            if safe(o, "Visible") is False:
+                continue
+            od = safe(o, "OccurrenceDocument")
+            if od is None:
+                continue
+            m = list(o.GetMatrix())
+            if safe(od, "Type") in ASSEMBLY_LIKE:
+                walk(od, chain + [m])
+            elif safe(od, "Type") in PART_LIKE:
+                tris, eds = _part_geometry(od, cache)
+                c = chain + [m]
+                meshes.append(([tuple(_xf(c, p) for p in t) for t in tris], color(safe(od, "FullName"))))
+                edges.extend([_xf(c, p) for p in pl] for pl in eds)
+                note["parts"] += 1
+
+    t = safe(d, "Type")
+    if t in PART_LIKE:
+        tris, eds = _part_geometry(d, cache)
+        meshes.append((tris, render.PALETTE[0]))
+        edges.extend(eds)
+    elif t in ASSEMBLY_LIKE:
+        walk(d, [])
+    else:
+        raise ValueError(f"{safe(d, 'Name')}: model screenshots need a part or an assembly")
+    if not any(m[0] for m in meshes):
+        raise ValueError(f"{safe(d, 'Name')} has no geometry to show yet")
+    return meshes, edges, note
+
+
+def _model_screenshot(d, view: str, max_size: int, reason: str) -> tuple[bytes, dict]:
+    from solid_edge_mcp import render
+
+    v = (view or "iso").lower()
+    meta_view = v
+    if v == "current":
+        v, meta_view = "iso", "iso (the current camera can't be read while Solid Edge is minimized)"
+    if v not in render.VIEWS:
+        raise ValueError(f"view must be current or one of {sorted(render.VIEWS)}")
+    t = time.time()
+    meshes, edges, note = _model_scene(d)
+    png = render.render(meshes, edges, v, max(256, min(int(max_size), 2048)))
+    png = _crop_and_scale(png, max(128, min(int(max_size), 2048)))
+    meta = {"document": safe(d, "Name"), "view": meta_view, "renderer": "model", "reason": reason,
+            "triangles": sum(len(m[0]) for m in meshes), "seconds": round(time.time() - t, 2), "bytes": len(png)}
+    if safe(d, "Type") in ASSEMBLY_LIKE:
+        meta["parts_drawn"] = note["parts"]
+        if note.get("truncated"):
+            meta["note"] = f"only the first {MAX_RENDER_PARTS} part occurrences were drawn"
+    return png, meta
+
+
 def screenshot(app, document=None, view: str = "current", fit: bool = True, max_size: int = 1024,
-               restore_view: bool = True, save_to: str | None = None, sheet=None) -> tuple[bytes, dict]:
+               restore_view: bool = True, save_to: str | None = None, sheet=None,
+               renderer: str = "auto") -> tuple[bytes, dict]:
+    """renderer: "window" = Solid Edge's own viewport image (needs the window on screen); "model" = offscreen
+    render of the exported geometry (works while minimized; flat shading + edges); "auto" = window, falling back to
+    model when Solid Edge is minimized."""
+    if renderer not in ("auto", "window", "model"):
+        raise ValueError("renderer must be auto, window or model")
     d = resolve_document(app, document)
+    if safe(d, "Type") == 2:
+        active = safe(app, "ActiveDocument")
+        if active is None or safe(active, "FullName") != safe(d, "FullName") or safe(active, "Name") != safe(d, "Name"):
+            d.Activate()
+        png, meta = _draft_screenshot(d, app.ActiveWindow, fit, max_size, save_to, sheet)
+        return png, meta
+    if renderer == "model":
+        png, meta = _model_screenshot(d, view, max_size, "requested")
+        _save_png(png, meta, save_to)
+        return png, meta
     active = safe(app, "ActiveDocument")
     if active is None or safe(active, "FullName") != safe(d, "FullName") or safe(active, "Name") != safe(d, "Name"):
         d.Activate()
     win = app.ActiveWindow
-    if safe(d, "Type") == 2:
-        return _draft_screenshot(d, win, fit, max_size, save_to, sheet)
     v = safe(win, "View")
     if v is None:
         raise ValueError(f"{safe(d, 'Name')} has no model view to capture")
     cam = None
-    if restore_view:
-        try:
-            cam = v.GetCamera()
-        except Exception:  # noqa: BLE001
-            cam = None
+    with contextlib.suppress(Exception):
+        cam = tuple(v.GetCamera())
+    live = cam is not None and any(abs(c) > 0 for c in cam[:9])
+    if not live and renderer == "auto":
+        # no live viewport (minimized): don't touch the user's view at all
+        png, meta = _model_screenshot(d, view, max_size, "Solid Edge is minimized")
+        _save_png(png, meta, save_to)
+        return png, meta
     try:
         if view and view.lower() != "current":
             name = NAMED_VIEWS.get(view.lower())
@@ -213,11 +357,17 @@ def screenshot(app, document=None, view: str = "current", fit: bool = True, max_
             with contextlib.suppress(OSError):
                 os.remove(tmp)
     finally:
-        if cam is not None:
+        if restore_view and live:  # never "restore" an all-zero camera: SetCamera accepts it and wrecks the view
             with contextlib.suppress(Exception):
                 v.SetCamera(*cam)
-    png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)))
-    meta = {"document": safe(d, "Name"), "view": view, "bytes": len(png)}
+    from PIL import Image
+
+    w, h = Image.open(io.BytesIO(raw)).size
+    if renderer == "auto" and (w < TINY[0] or h < TINY[1]):
+        png, meta = _model_screenshot(d, view, max_size, f"the Solid Edge window is too small ({w}x{h})")
+    else:
+        png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)))
+        meta = {"document": safe(d, "Name"), "view": view, "renderer": "window", "bytes": len(png)}
     _save_png(png, meta, save_to)
     return png, meta
 

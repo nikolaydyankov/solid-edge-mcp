@@ -24,6 +24,8 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   (`se_list_faces`) in `se_extrude` / `se_revolve` / `se_hole` / `se_mirror` (and `se_pattern` for faces parallel
   to a base plane); associative face planes, model coordinates kept on axis-aligned faces, a defined frame on
   inclined faces, cuts default into the body. Test: `tests/test_faces.py`.
+- [x] **v0.6.1 Screenshots while minimized** — `se_screenshot` renders parts and assemblies itself (STL export +
+  B-rep edges, Pillow depth buffer) when Solid Edge has no live viewport; `renderer` forces either route.
 
 ## Next
 
@@ -56,9 +58,8 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   then suggests a base plane + offset.
 - `se_pattern` / `se_mirror` can't copy a hole made from several positions (Solid Edge merges the extra positions
   into the hole as a user-defined pattern). Patterns on inclined faces are not supported.
-- Part/assembly screenshots come out tiny (window size) while Solid Edge is minimized; `View.SaveAsImage` with an
-  explicit width/height renders only the triad. Draft screenshots are fine (PDF route). Possible fix: render an
-  exported image or STL ourselves, or temporarily restore the window if the user agrees.
+- Offscreen model screenshots (Solid Edge minimized) are flat-shaded, without materials, colours from the file or
+  reference geometry; curved faces are as fine as the STL export. Assemblies render up to 300 parts.
 - Holes: no inch thread tables tested, no hole callouts on drawings yet, no from-to / through-next extents.
 - `CheckInterference` unusable from pywin32.
 - Never run makepy/gencache for Solid Edge type libraries on this machine (it changes COM call behaviour); the
@@ -77,13 +78,12 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    changed by editing a sketch dimension later; only feature extents are editable. Add driving dimensions (and
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
-5. **Weak visual feedback.** Part/assembly screenshots are tiny while Solid Edge is minimized, so Claude can't
-   reliably see what it built. Fixing this is a priority, not a nicety.
+5. ~~**Weak visual feedback.**~~ Done in v0.6.1: screenshots work while Solid Edge is minimized.
 6. **Tool count is growing (49).** Every tool description costs context on every request. Merge related tools
    (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
    for the long tail.
 7. **No single test run.** The tests are separate live scripts that need Solid Edge running. Add one command that
    runs all of them, to catch regressions as the server grows.
 
-Suggested order: sketching on faces (v0.6) → a screenshot that works while minimized → sketch dimensions and
+Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → sketch dimensions and
 constraints → read-only tests against real files. Drawing content (v0.7) and interference checks (v0.8) can follow.

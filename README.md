@@ -27,7 +27,7 @@ export), document lifecycle, screenshots and a Python escape hatch.
 | `se_api_search` | Search the 2026 COM API: types, members, enum values |
 | `se_api_describe` | Signature + enum values + SDK remarks and VB.NET/C# example for a type/member/enum |
 | `se_list_edges` | Body/feature edges with ids, geometry, end points, circle centers; filters for picking edges |
-| `se_screenshot` | Image of the model window (named view, fit, cropped; the user's camera is restored) or of a draft sheet |
+| `se_screenshot` | Image of a part/assembly (named view, cropped) or a draft sheet. Captures Solid Edge's viewport (the user's camera is restored), or, while Solid Edge is minimized, renders the model offscreen; works either way |
 
 ### Documents
 
@@ -145,6 +145,8 @@ screenshot and STEP export go (default `%TEMP%`).
 * [`model_ops.py`](src/solid_edge_mcp/model_ops.py) — sketches (base planes and model faces, with a coordinate
   map for face planes), features, edges, variables (with rollback).
 * [`doc_ops.py`](src/solid_edge_mcp/doc_ops.py) — document lifecycle, screenshots, `se_run_python`.
+* [`render.py`](src/solid_edge_mcp/render.py) — offscreen renderer for part/assembly screenshots while Solid Edge
+  is minimized: STL export + B-rep edges, drawn with Pillow (depth buffer, hidden edges removed).
 * [`feature_ops.py`](src/solid_edge_mcp/feature_ops.py) — holes (hole data, threads, auto direction), patterns
   and mirror copies, each checked and rolled back on failure.
 * [`asm_ops.py`](src/solid_edge_mcp/asm_ops.py) — occurrences, faces in assembly coordinates, relations.

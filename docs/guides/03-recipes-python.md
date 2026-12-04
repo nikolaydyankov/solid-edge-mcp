@@ -314,6 +314,27 @@ d3.Value; d3.Range()            # model meters; box on the sheet incl. extension
 * Sheets: working sheets are `draft.Sections.WorkingSection.Sheets` (`draft.Sheets` also lists backgrounds and
   per-view sheets); `draft.Sheets.AddSheet(name, 0)` (igWorkingSection), `sheet.Activate()`.
 
+## Model images while minimized ✅
+
+`View.SaveAsImage(path)` draws only what the window shows: while Solid Edge is minimized it returns a window-size
+(tiny) image, and with an explicit width/height it renders only the triad. So `se_screenshot` (renderer `auto`)
+renders the model itself when the viewport is not live:
+
+* **Detecting it.** `View.GetCamera()` returns all zeros when there is no live viewport. Never pass that back to
+  `SetCamera` (it succeeds and leaves a broken view); only restore a non-zero camera.
+* **Triangles.** `Body.GetFacetData` fails with E_INVALIDARG for every argument layout tried from pywin32. A part's
+  `SaveCopyAs("x.stl")` works: binary STL, in **inches** whatever the document units, so scale and offset it onto
+  `Body.GetRange` (meters). Assemblies: export each part once and place it with the occurrence matrices
+  (`Occurrence.GetMatrix`, column-major, applied innermost first; skip `Visible == False`).
+* **Edges.** `Edge.GetStrokeData(tol, 0, [0.0], [0.0])` returns `(count, flat_points, params)` in meters: the true
+  B-rep edges, drawn over the triangles where they aren't hidden.
+* **Overwrite dialog.** `SaveCopyAs` onto an existing file pops "This file exists. Do you want to overwrite it?"
+  and blocks COM until someone answers it. Export to a path that doesn't exist yet (`tempfile.mkdtemp()` +
+  a file name), with `app.DisplayAlerts = False` around the call.
+* **Drawing.** Pure Pillow (no numpy): each triangle's depth plane is evaluated over its bounding box with
+  `ImageMath.lambda_eval` on x/y ramp images, so a per-pixel depth buffer costs C speed. A painter's algorithm
+  (sort by depth) is not enough: parts that touch or cross (a pin head on a plate) come out jagged.
+
 ## Selection & UI
 
 ```python

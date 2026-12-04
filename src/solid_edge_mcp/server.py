@@ -53,7 +53,7 @@ Safety: the user's own open documents may hold unsaved work. Create new document
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.0")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.1")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)
@@ -571,11 +571,16 @@ def se_screenshot(document: str | None = None,
                   view: Literal["current", "iso", "top", "front", "right", "left", "back", "bottom", "dimetric",
                                 "trimetric"] = "iso",
                   fit: bool = True, max_size: int = 1024, save_to: str | None = None,
-                  sheet: SheetRef = None) -> list[Image | TextContent]:
-    """Image of a document window (activates that document), cropped. Parts/assemblies: named view, the user's
-    camera is restored afterwards. Drafts: the whole sheet (sheet selects/activates a sheet; view is ignored).
-    save_to (absolute .png path) also writes the image to disk."""
-    png, meta = _call(lambda app: doc_ops.screenshot(app, document, view, fit, max_size, True, save_to, sheet))
+                  sheet: SheetRef = None,
+                  renderer: Literal["auto", "window", "model"] = "auto") -> list[Image | TextContent]:
+    """Image of a document, cropped. Parts/assemblies: renderer "window" captures Solid Edge's viewport in a named
+    view (activates the document; the user's camera is restored afterwards); "model" draws the exported geometry
+    offscreen (flat shading + true edges, one colour per part file; works while Solid Edge is minimized and never
+    touches the window); "auto" uses the window and falls back to "model" when Solid Edge is minimized. Drafts: the
+    whole sheet (sheet selects/activates a sheet; view is ignored). save_to (absolute .png path) also writes the
+    image to disk. The text part says which renderer was used."""
+    png, meta = _call(lambda app: doc_ops.screenshot(app, document, view, fit, max_size, True, save_to, sheet,
+                                                     renderer))
     return [Image(data=png, format="png"), TextContent(type="text", text=json.dumps(meta))]
 
 
