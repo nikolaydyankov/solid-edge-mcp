@@ -287,8 +287,46 @@ print(mate.Status, mate.DetailedStatus)          # Relation3dStatusConstants: 1 
   `((params), (xyz))` tuples (take the last element). `GetNormal` is the **outward** normal (hole walls point into
   the hole). `face.Geometry` is a `Plane`/`Cylinder`/`Cone`…; `Cylinder.GetAxisVector()`, `GetBasePoint()`, `Radius`.
 * The constraining points of `AddPlanar` are only hints; any point on/near the face works.
-* `AssemblyDocument.CheckInterference` ⚠️ fails with DISP_E_TYPEMISMATCH from pywin32 (late and early bound, every
-  argument combination tried); unresolved.
+* Parts inside subassemblies: `occ.GetMatrix()` is relative to the occurrence's own (sub)assembly (multiply up the
+  chain; `SubOccurrence.GetMatrix()` is already top-level). References nest:
+  `asm.CreateReference(sub_occ, sub_occ.OccurrenceDocument.CreateReference(part_occ_in_sub, face))` works in
+  `AddPlanar` etc. (`CreateReference2` gives E_NOINTERFACE; `SubOccurrence.CreateTopologyReference` with a
+  `Face.GetReferenceKey` key also works but needs raw Invoke).
+* `Relations3d.AddAngular(r1, r2, False, False, measure_ref, None, radians, True, True, ccw)` needs a measure
+  element (a plane perpendicular to both; `None` → E_INVALIDARG); `AngularRelation3d.Angle` is writable.
+  `AddTangent(r_face, r_cyl, p1, p2, offset_m, half_space_positive)`; `TangentRelation3d.Offset` writable.
+* `AssemblyPatterns.CreateEx(name, [occ], asm.CreateReference(plate, part_pattern),
+  asm.CreateReference(plate, hole_feature))` copies occurrences to every instance of a part's feature pattern;
+  `CreateDuplicateEx(name, n, [occ], from_occ, m, [to_occs])` copies onto other occurrences of the same part;
+  `AssemblyPatterns.Delete(name)` removes the pattern and its copies. No rectangular/circular occurrence patterns.
+
+### CheckInterference ✅ (raw Invoke only)
+
+pywin32's own argument conversion (late or early bound) gives DISP_E_TYPEMISMATCH / E_INVALIDARG. Calling
+`IDispatch.Invoke` directly with VARIANTs of the exact type works:
+
+```python
+import pythoncom as V
+from win32com.client import VARIANT
+arr = lambda objs, byref=True: VARIANT((V.VT_BYREF if byref else 0) | V.VT_ARRAY | V.VT_DISPATCH,
+                                       tuple(o._oleobj_ for o in objs))
+nf = VARIANT(V.VT_ERROR, -2147352572)                        # omitted optional argument
+status = VARIANT(V.VT_BYREF | V.VT_I4, 0)
+num = VARIANT(V.VT_BYREF | V.VT_VARIANT, 0)                 # must hold 0, not None (VT_NULL -> E_INVALIDARG)
+parts1, parts2 = arr([]), arr([])                           # typed empty arrays, filled with the pairs
+empty = lambda: VARIANT(V.VT_BYREF | V.VT_VARIANT, V.Empty)
+ole = asm._oleobj_
+ole.Invoke(ole.GetIDsOfNames("CheckInterference"), 0, V.DISPATCH_METHOD, True,
+           1, arr([pin]), status, 2,                        # Set1 vs all others (InterferenceComparisonConstants)
+           nf, nf, False, report_path, 15,                  # report: part names, CGs, interference CG + volume
+           num, parts1, parts2, empty(), empty(), False)
+print(status.value, num.value, [x for x in parts1.value])   # 2 = confirmed; pairs set1[i] / other[i]
+```
+
+The text report (ReportType 15) lists per pair the parts, "Interference Volume 785.398 mm^3" and its location. The
+win32com dynamic wrapper (`asm.CheckInterference(...)`) ignores VARIANT wrappers because it applies the type
+library's types; only raw `Invoke` keeps them. The same trick reads `[in,out] SAFEARRAY(Object)*` outputs such as
+`Pattern.GetInputFeatures` and `AssemblyPattern.GetOccurrences`.
 * **makepy caveat:** generating a gen_py module (`gencache.EnsureModule`) for a Solid Edge library makes
   `win32com.client.GetActiveObject` return early-bound wrappers with different out-parameter handling
   (`GetMatrix()` then requires an argument). The server always uses `win32com.client.dynamic.Dispatch`.

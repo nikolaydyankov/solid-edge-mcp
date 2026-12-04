@@ -40,6 +40,12 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   model dimensions (kind `model`), detail views created independent so they can be dimensioned, file properties
   for title blocks (`se_set_properties`), parts lists with balloons laid out around the view (`se_parts_list`).
   Test: `tests/test_drawing_content.py`.
+- [x] **v0.8 Assemblies, continued** — `se_check_interference` (whole assembly, one set against the others /
+  the visible ones / a list / itself; interfering pairs with volume and centre from Solid Edge's report),
+  `se_add_relation` kinds `angle` (measure plane picked automatically) and `tangent`, parts inside subassemblies
+  addressed by path (`sub.asm:1/plate.par:1`) in `se_list_faces` and `se_add_relation`, `se_assembly_pattern`
+  (follow a part's feature pattern, duplicate onto other occurrences, list, delete). Test:
+  `tests/test_assembly_advanced.py`.
 
 ## Next
 
@@ -48,12 +54,11 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 - [ ] Parts list options: saved settings / column choice, item renumbering, balloons on other views.
 - [ ] Section views: revolved/aligned sections, broken-out sections, section-only views.
 
-### v0.8 Assemblies, continued
-- [ ] Interference check (`CheckInterference` fails from pywin32 with a type mismatch; try other variant layouts or
-  `AnalyzeInterference`-style APIs).
-- [ ] Angle and tangent relations.
-- [ ] Faces of occurrences inside subassemblies.
-- [ ] Patterns of occurrences.
+### v0.8.x Assemblies, continued
+- [ ] Clearance / minimum distance between occurrences (`AssemblyDocument.MinimumDistance`).
+- [ ] Interference sets containing parts inside subassemblies (sets take top-level occurrences today).
+- [ ] Patterns along a curve; relations moving a part inside a subassembly (adjustable/flexible subassemblies).
+- [ ] Gear, cam, centre-plane and rigid-set relations.
 
 ### Later
 - [ ] Sheet metal (tab, flange, bend, flat pattern + DXF).
@@ -84,7 +89,13 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   (assumed to be the active one) and use the template's default columns. Detail views are independent (a
   dependent detail view exposes no geometry to dimension). Centre marks/lines can be added but not listed or
   deleted individually.
-- `CheckInterference` unusable from pywin32.
+- Interference: the volume and centre per pair come from parsing Solid Edge's text report (English UI, display
+  precision); without them the pairs are still returned. Sets take top-level occurrences only.
+- Relations into subassemblies: occurrence2's top-level occurrence moves as a whole; parts inside a subassembly
+  can't be repositioned from the top level. Angle relations always measure counter-clockwise about the measure
+  plane (`flip` reverses).
+- Assembly patterns: no rectangular/circular patterns of occurrences without a part feature pattern (the API has
+  none); the copies follow the pattern associatively.
 - Never run makepy/gencache for Solid Edge type libraries on this machine (it changes COM call behaviour); the
   server forces late binding regardless.
 
@@ -104,12 +115,13 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
 5. ~~**Weak visual feedback.**~~ Done in v0.6.1: screenshots work while Solid Edge is minimized.
-6. **Tool count is growing (51 after v0.7; section views, centre marks and model dimensions went into existing
-   tools).** Every tool description costs context on every request. Merge related tools
+6. **Tool count is growing (53 after v0.8; section views, centre marks, model dimensions, angle/tangent
+   relations and subassembly paths went into existing tools).** Every tool description costs context on every request. Merge related tools
    (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
    for the long tail.
-7. **No single test run.** The tests are separate live scripts that need Solid Edge running. Add one command that
+7. ~~**No single test run.**~~ Done: `tests/run_all.py` runs every live suite (own process, logs, summary, leftover
+   check). Originally: the tests are separate live scripts that need Solid Edge running. Add one command that
    runs all of them, to catch regressions as the server grows.
 
 Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → ~~sketch dimensions and
-constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~. Interference checks (v0.8) can follow.
+constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~ → ~~assemblies continued (v0.8)~~.

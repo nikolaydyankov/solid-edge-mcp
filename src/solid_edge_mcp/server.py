@@ -40,9 +40,12 @@ Modelling (part documents, ordered features):
 
 Assemblies:
 - se_place_part adds a part file; se_list_faces gives face ids (with normals/axes in assembly coordinates);
-  se_add_relation mates/aligns planar faces or reference planes, or aligns cylinder axes. occurrence1 is the
-  reference, occurrence2 moves (its ground is removed automatically). Rotations are degrees about the fixed
-  assembly X, then Y, then Z axes.
+  se_add_relation mates/aligns planar faces or reference planes, aligns cylinder axes, sets angles or makes faces
+  tangent. occurrence1 is the reference, occurrence2 moves (its ground is removed automatically). Parts inside
+  subassemblies are addressed by path "sub.asm:1/plate.par:1". Rotations are degrees about the fixed assembly X,
+  then Y, then Z axes.
+- se_check_interference finds parts sharing space (pairs, volumes); se_assembly_pattern copies occurrences along
+  a part's feature pattern or onto other occurrences of a part.
 
 Drafts (drawings):
 - se_create_drawing makes a new draft of a saved part/assembly with standard views laid out and scaled to fit the
@@ -57,7 +60,7 @@ Safety: the user's own open documents may hold unsaved work. Create new document
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.7.0")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.8.0")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)
@@ -400,6 +403,8 @@ def se_suppress_feature(name: str, suppress: bool = True, document: str | None =
 # ---------------------------------------------------------------- assemblies
 Occ = Annotated[str, Field(description='occurrence name as listed by se_assembly_occurrences (e.g. "pin.par:2"), '
                                        'a file name ("pin" = its first occurrence) or a 1-based index')]
+OccPath = Annotated[str, Field(description='occurrence name (e.g. "pin.par:2"), file name or 1-based index; a part '
+                                           'inside a subassembly is a path "sub.asm:1/plate.par:1"')]
 Element = Annotated[dict[str, Any] | str, Field(description='{"face": <id from se_list_faces>} or {"plane": '
                                                             '"top|front|right|<ref plane name>"}; also "face:12", '
                                                             '"plane:top"')]
@@ -435,11 +440,12 @@ def se_delete_occurrence(occurrence: Occ, document: str | None = None) -> dict[s
 
 
 @mcp.tool(annotations=RO)
-def se_list_faces(document: str | None = None, occurrence: Occ | None = None,
+def se_list_faces(document: str | None = None, occurrence: OccPath | None = None,
                   geometry: Literal["plane", "cylinder", "cone", "sphere", "torus", "bsplinesurface"] | None = None,
                   normal: Vec3 = None, radius: float | None = None, units: Units = "mm",
                   limit: int = 200) -> dict[str, Any]:
-    """Faces of a part, or of an assembly occurrence (then in assembly coordinates): id, geometry, area, center,
+    """Faces of a part, or of an assembly occurrence (then in top-level assembly coordinates; parts inside
+    subassemblies by path "sub.asm:1/plate.par:1"): id, geometry, area, center,
     outward normal + plane offset for planes, axis/radius for cylinders and cones. Filter by geometry, outward
     normal direction (e.g. [0,0,1] = faces pointing +Z) or radius. In a part, a planar face id can be used as a
     sketch plane: plane "face:<id>" in se_extrude / se_revolve / se_hole / se_mirror."""
@@ -456,16 +462,54 @@ def se_list_relations(document: str | None = None, occurrence: Occ | None = None
 
 
 @mcp.tool(annotations=WRITE)
-def se_add_relation(kind: Literal["mate", "align", "axial"], occurrence1: Occ, element1: Element,
-                    occurrence2: Occ, element2: Element, offset: float = 0.0, flip: bool = False,
+def se_add_relation(kind: Literal["mate", "align", "axial", "angle", "tangent"], occurrence1: OccPath,
+                    element1: Element, occurrence2: OccPath, element2: Element, offset: float = 0.0,
+                    flip: bool = False, angle_deg: float | None = None, measure_element: Element | None = None,
                     unground_second: bool = True, document: str | None = None,
                     units: Units = "mm") -> dict[str, Any]:
     """Add an assembly relation. mate: planar faces/planes face each other (offset = gap); align: coplanar, same
-    direction; axial: cylinder/cone axes coincide (flip reverses the axis direction). occurrence1 is the reference,
-    occurrence2 moves; its ground is removed first unless unground_second=false. Unsolvable relations are removed
-    again and reported."""
+    direction; axial: cylinder/cone axes coincide (flip reverses the axis direction); angle: angle_deg between two
+    planar faces/planes, measured about measure_element (a plane on occurrence1 perpendicular to both; default: the
+    fitting base plane), flip measures the other way round; tangent: a cylinder/cone/sphere face touches a face
+    (offset = gap, flip = other side). occurrence1 is the reference (keep it grounded), occurrence2 moves; its ground
+    is removed first unless unground_second=false. Faces of parts inside subassemblies are addressed by path
+    ("sub.asm:1/plate.par:1"); the top-level occurrence of occurrence2's path is what moves. Unsolvable relations
+    are removed again and reported."""
     return _call(lambda app: asm_ops.add_relation(app, document, kind, occurrence1, element1, occurrence2, element2,
-                                                  offset, flip, unground_second, units))
+                                                  offset, flip, unground_second, angle_deg, measure_element, units))
+
+
+@mcp.tool(annotations=RO)
+def se_check_interference(occurrences: list[str] | None = None,
+                          against: Annotated[Literal["others", "visible", "itself"] | list[str], Field(
+                              description='"others" (every other occurrence), "visible" (other visible ones), '
+                                          '"itself" (only among the given occurrences) or a list of occurrence '
+                                          'names')] = "others",
+                          ignore_threads: bool = False, document: str | None = None,
+                          units: Units = "mm") -> dict[str, Any]:
+    """Check an assembly for interference (parts sharing space). Without occurrences the whole assembly is checked
+    (every top-level occurrence against every other; a subassembly counts as one). Returns the status, the
+    interfering pairs and, for each pair, the interference volume and its centre. Changes nothing."""
+    return _call(lambda app: asm_ops.check_interference(app, document, occurrences, against, ignore_threads, units))
+
+
+@mcp.tool(annotations=WRITE)
+def se_assembly_pattern(action: Literal["list", "create", "delete"] = "list", name: str | None = None,
+                        occurrences: list[str] | None = None, kind: Literal["feature", "duplicate"] = "feature",
+                        pattern_occurrence: OccPath | None = None, feature_pattern: str | None = None,
+                        reference_feature: str | None = None, from_occurrence: Occ | None = None,
+                        to_occurrences: list[str] | None = None, document: str | None = None,
+                        units: Units = "mm") -> dict[str, Any]:
+    """List, create or delete assembly patterns (associative copies of occurrences). kind "feature": copy the
+    source occurrences to every instance of a part's feature pattern (e.g. a pin placed in the first hole of a hole
+    pattern made with se_pattern): pattern_occurrence = the part occurrence holding the pattern, feature_pattern =
+    its name (default: the part's only pattern), reference_feature = the patterned feature the sources sit on
+    (default: the pattern's first input feature). kind "duplicate": copy the sources, as positioned relative to
+    from_occurrence, onto each of to_occurrences (other occurrences of the same part). Delete removes the pattern
+    and its copies."""
+    return _call(lambda app: asm_ops.assembly_pattern(app, document, action, name, occurrences, kind,
+                                                      pattern_occurrence, feature_pattern, reference_feature,
+                                                      from_occurrence, to_occurrences, units))
 
 
 @mcp.tool(annotations=DESTRUCTIVE)

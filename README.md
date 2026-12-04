@@ -3,9 +3,10 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.7.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
+Status: **v0.8.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
 extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, variables), assemblies (place, move, ground,
-mate/align/axial relations), drawings (auto-scaled standard views, detail and section views, dimensions, centre
+mate/align/axial/angle/tangent relations, also to parts inside subassemblies, interference checks, assembly
+patterns), drawings (auto-scaled standard views, detail and section views, dimensions, centre
 marks, parts lists with balloons, title-block properties, sheets, PDF/DXF export), document lifecycle,
 screenshots and a Python escape hatch.
 
@@ -62,9 +63,11 @@ screenshots and a Python escape hatch.
 | `se_place_part` | Place a part/subassembly file at a position and rotation (first one grounded) |
 | `se_move_occurrence` | Absolute position/rotation, or relative translation |
 | `se_ground_occurrence`, `se_delete_occurrence` | Ground/unground; remove an occurrence |
-| `se_list_faces` | Faces of a part or occurrence with ids, outward normals, plane offsets, cylinder axes/radii (assembly coordinates for occurrences); filter by geometry, normal, radius |
-| `se_add_relation` | Mate / align planar faces or reference planes (with offset), axial-align cylinders; the second occurrence moves and is ungrounded; unsolvable relations are rolled back |
-| `se_list_relations`, `se_delete_relation` | Relations with occurrences, offsets and solve status; delete by index |
+| `se_list_faces` | Faces of a part or occurrence with ids, outward normals, plane offsets, cylinder axes/radii (assembly coordinates for occurrences; parts inside subassemblies by path `sub.asm:1/plate.par:1`); filter by geometry, normal, radius |
+| `se_add_relation` | Mate / align planar faces or reference planes (with offset), axial-align cylinders, angle between planes, tangent (cylinder on a face); elements may be on parts inside subassemblies; the second occurrence moves and is ungrounded; unsolvable relations are rolled back |
+| `se_list_relations`, `se_delete_relation` | Relations with occurrences, offsets, angles and solve status; delete by index |
+| `se_check_interference` | Whole assembly, or occurrences against the others / the visible ones / a list / each other: status, interfering pairs, interference volume and centre |
+| `se_assembly_pattern` | Copy occurrences along a part's feature pattern (pins into every hole) or onto other occurrences of a part; list; delete with its copies |
 
 ### Drawings
 
@@ -123,7 +126,16 @@ For other clients, run `D:\solid-edge-mcp\.venv\Scripts\python.exe -m solid_edge
 
 ## Testing
 
-With Solid Edge running and a part open:
+With Solid Edge running and a part open, run every suite with one command:
+
+```powershell
+.\.venv\Scripts\python tests\run_all.py              # all suites over stdio, ~4 min; summary + failing checks
+.\.venv\Scripts\python tests\run_all.py --only draft,drawing_content   # a subset (--skip, --list, --failfast)
+```
+
+Each suite runs in its own process with a log under `%TEMP%\se_mcp_test_logs`; the runner checks between suites
+that Solid Edge still responds and that nothing was left open, and exits with the number of suites that failed.
+Or run a suite on its own:
 
 ```powershell
 .\.venv\Scripts\python tests\test_live.py               # read-only tools, in-process MCP client
@@ -134,6 +146,7 @@ With Solid Edge running and a part open:
 .\.venv\Scripts\python tests\test_sketch_dims.py --stdio # named sketch dimensions, resized via se_set_variable
 .\.venv\Scripts\python tests\test_real_files.py --stdio # read-only tools on 17 Siemens training files (see its docstring)
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
+.\.venv\Scripts\python tests\test_assembly_advanced.py --stdio # interference, patterns, subassembly faces, angle/tangent
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 .\.venv\Scripts\python tests\test_drawing_content.py --stdio # sections, centre marks, detail dims, properties, parts list
 ```

@@ -71,4 +71,4 @@ Next: see [`roadmap.md`](../../roadmap.md).
   renders a temporary PDF export of the draft (one page per working sheet) with pypdfium2 instead.
 * Draft dimensions attach to `DVLine2d.Reference` (not the DV element); see the recipes guide for placement.
 
-Still open: `AssemblyDocument.CheckInterference` (type mismatch from pywin32), event sinks (`DocumentEvents`, `ApplicationEvents`) for change notifications.
+`AssemblyDocument.CheckInterference` works through raw `IDispatch.Invoke` (v0.8, see the recipes). Still open: event sinks (`DocumentEvents`, `ApplicationEvents`) for change notifications.
