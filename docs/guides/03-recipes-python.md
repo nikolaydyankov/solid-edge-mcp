@@ -1,8 +1,8 @@
 # Recipes (Python ports of SDK samples)
 
 Python translations of the VB/C# samples in the SDK help ([`../sdk-2022/`](../sdk-2022/)) and the community repos
-([`../community/`](../community/)). **⚠️ None of these have been run yet** — they are a starting point for the MCP
-server's tool implementations and will be verified (and this note updated) as each tool is built.
+([`../community/`](../community/)). Sections marked ✅ were verified live on Solid Edge 2026 and are what
+[`src/solid_edge_mcp/model_ops.py`](../../src/solid_edge_mcp/model_ops.py) does; the rest (⚠️) are untested ports.
 
 All lengths are meters, all angles radians. Constants are given as literal values with their names in comments
 (look them up in [`SolidEdgeConstants/enums.md`](../api-reference/SolidEdgeConstants/enums.md)).
@@ -24,7 +24,7 @@ doc    = app.Documents.Open(r"C:\data\bracket.par")
 
 doc.Save()
 doc.SaveAs(r"C:\data\bracket_copy.par")
-doc.SaveAs(r"C:\out\bracket.stp")            # export picks translator by extension (.stp .igs .x_t .jt .stl .pdf .dxf .dwg)
+doc.SaveCopyAs(r"C:\out\bracket.stp")        # ✅ export by extension (.stp .x_t .stl verified); doc keeps its name
 doc.Close(False)                              # SaveChanges=False
 ```
 
@@ -32,7 +32,7 @@ Document type of whatever is active: `app.ActiveDocumentType` (1 part, 2 draft, 
 Reading files without opening Solid Edge's UI: `SolidEdge.FileProperties` (properties) or `RevisionManager.Application`
 (links/where-used) — see the [`RevisionManager`](../api-reference/RevisionManager/README.md) reference.
 
-## Sketch a profile and extrude the base feature
+## Sketch a profile and extrude the base feature ✅
 
 From the SDK `Models.AddFiniteExtrudedProtrusion` sample:
 
@@ -53,14 +53,26 @@ for a, b in ((l1, l2), (l2, l3), (l3, l4), (l4, l1)):
 status = profile.End(1)                                       # ProfileValidationType igProfileClosed
 assert status == 0, "profile not closed"
 
-profiles = VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_DISPATCH, [profile])
-model = doc.Models.AddFiniteExtrudedProtrusion(1, profiles, 2, 0.020)   # 2 = igRight, 20 mm
+model = doc.Models.AddFiniteExtrudedProtrusion(1, [profile], 2, 0.020)   # plain list! 2 = igRight (+normal), 20 mm
 profile.Visible = False
 ```
 
+Verified details:
+* Pass object arrays as a **plain Python list**; `VARIANT(VT_ARRAY|VT_DISPATCH, …)` raises in pywin32.
+* Sketch (u, v) axes: Top → (X, Y), Right → (Y, Z), Front → (X, Z); `profile.Convert2DCoordinate(u, v)` returns
+  the 3D point. "Normal" = u × v: Top +Z, Right +X, **Front −Y**. `igRight`(2) extrudes along it, `igLeft`(1)
+  against it, `igSymmetric`(3) both ways with the distance as total.
+* Holes inside an outer loop need `profile.End(igProfileClosed | igProfileAllowNested)` (1 | 8192); with only
+  `igProfileClosed` End returns −113 and the feature has no body. Solid Edge then splits the loops into separate
+  profiles of the same `ProfileSet` — hide all of them, not just the one you created.
+* A profile used by a feature is deleted with it; never reuse one profile for a second attempt.
+* `Model.Body` proxies go stale after any recompute — re-read `doc.Models.Item(1).Body` each time.
+* A geometrically impossible feature is usually **created with `Status == igFeatureFailed`** (1216476311) instead
+  of raising; check `feature.Status == igFeatureOK` (1216476310) and `feature.Delete()` if not.
+
 Circles: `profile.Circles2d.AddByCenterRadius(x, y, r)`. Arcs: `profile.Arcs2d.AddByCenterStartEnd(cx, cy, sx, sy, ex, ey)`.
 
-## Add features to an existing model
+## Add features to an existing model ✅
 
 ```python
 model = doc.Models.Item(1)
@@ -69,15 +81,22 @@ plane = doc.RefPlanes.AddParallelByDistance(doc.RefPlanes.Item(1), 0.020, 2)   #
 prof = doc.ProfileSets.Add().Profiles.Add(plane)
 prof.Circles2d.AddByCenterRadius(0.05, 0.025, 0.008)
 prof.End(1)
-cut = model.ExtrudedCutouts.AddThroughAll(prof, 1, 2)   # ProfileSide (igLeft=1/igRight=2: material side), ProfilePlaneSide
+cut = model.ExtrudedCutouts.AddThroughAll(prof, 1, 1)   # ProfileSide, ProfilePlaneSide igLeft = down (-normal); both ways: igBoth=6
 # second protrusion on top of the base
 boss = model.ExtrudedProtrusions.AddFinite(prof, 2, 2, 0.010)
 ```
 
-Rounds/chamfers take edges: `model.Rounds.Add(NumberOfEdgeSets, EdgeSetArray, RadiusArray, …)` — edges come from
-`feature.Edges(igQueryAll)` or `model.Body.Edges(...)`. See [`Rounds`](../sdk-2022/reference/SolidEdgePart/Rounds.md).
+Revolve: draw the axis line in the same profile, `axis = prof.SetAxisOfRevolution(line)`, `End(1 | 8192 | 16)`
+(16 = igProfileRefAxisRequired), then `model.RevolvedProtrusions.AddFinite(prof, axis, 2, 2, math.radians(360))`
+(Profile, RefAxis, ProfileSide, ProfilePlaneSide, Angle) or `RevolvedCutouts.AddFinite(...)`; base feature:
+`doc.Models.AddFiniteRevolvedProtrusion(1, [prof], axis, 2, angle)`.
 
-## Variables (dimensions & user variables)
+Rounds/chamfers: pass a flat list of edges, one radius per edge —
+`model.Rounds.Add(len(edges), edges, [0.003] * len(edges))`, `model.Chamfers.AddEqualSetback(len(edges), edges, 0.001)`.
+Edges come from `model.Body.Edges(1)` (igQueryAll) or `feature.Edges(1)`; `edge.GetEndPoints()`, `edge.GetRange()`
+and `edge.Geometry` (a `Line`/`Circle`/… with `Radius`, `GetCenterPoint()`) identify them.
+
+## Variables (dimensions & user variables) ✅
 
 ```python
 vars_ = doc.Variables
@@ -85,6 +104,7 @@ for v in vars_.Query("*"):                        # VariableList
     print(v.DisplayName, v.Value, v.Formula)
 vars_.Add("Thickness", "5 mm")                     # formula text is in display units; Value is in meters
 vars_.Edit("Thickness", "8 mm")
+vars_.Edit("ExtrudedProtrusion_1_FiniteDepth", "Thickness*2")   # dimensions work too; the model recomputes
 ```
 
 `Query(pattern, NamedBy, VarType, CaseInsensitive)` — `VarType` filters dimensions vs. variables
@@ -130,31 +150,104 @@ for i in range(1, faces.Count + 1):
     print(f.Area, f.Type)        # Type: GNTTypePropertyConstants
 ```
 
-## Assemblies
+## Assemblies ✅
 
 ```python
 asm = app.Documents.Add("SolidEdge.AssemblyDocument")
-occ1 = asm.Occurrences.AddByFilename(r"C:\data\base.par")
-occ2 = asm.Occurrences.AddWithTransform(r"C:\data\pin.par", 0.05, 0.0, 0.02, 0.0, 0.0, math.pi/2)
-for i in range(1, asm.Occurrences.Count + 1):
-    o = asm.Occurrences.Item(i)
-    print(o.Name, o.OccurrenceFileName, o.GetTransform())
+plate = asm.Occurrences.AddByFilename(r"C:\data\plate.par")                     # grounded automatically
+pin = asm.Occurrences.AddWithTransform(r"C:\data\pin.par", 0.05, 0.0, 0.02,    # also grounded automatically
+                                       0.0, 0.0, math.pi / 2)
+x, y, z, ax, ay, az = pin.GetTransform()
+m = pin.GetMatrix()        # 16 doubles, row-major: rows 0-2 = part X/Y/Z axes in assembly coords, [12:15] = origin
+pin.PutTransform(0.1, 0.2, 0.3, ax, ay, az)   # works grounded or not; angles: about fixed X, then Y, then Z
 ```
 
-Mates use `asm.Relations3d.AddPlanar / AddAxial / AddGround` with topology references built by
-`occ.CreateTopologyReference(face)` — see [`Relations3d`](../sdk-2022/reference/SolidEdgeAssembly/Relations3d.md).
+* `pin.Move(dx, dy, dz)` raises E_FAIL on an **ungrounded** occurrence; use `GetTransform` + `PutTransform`.
+* Every placed occurrence gets a `GroundRelation3d`; delete it (`occ.Relations3d.Item(i).Delete()` where
+  `Type == igGroundRelation3d`) before mating the part, or the relation over-constrains it.
 
-## Drafts
+### Relations (mates)
 
 ```python
-draft = app.Documents.Add("SolidEdge.DraftDocument")
-sheet = draft.ActiveSheet
-link = draft.ModelLinks.Add(r"C:\data\bracket.par")
-# AddPartView(ModelLink, ViewOrientationConstants, Scale, x, y, PartDrawingViewTypeConstants)
-front = sheet.DrawingViews.AddPartView(link, 4, 1.0, 0.10, 0.15, 0)     # igFrontView=4, sePartDesignedView=0
-top = sheet.DrawingViews.AddByFold(front, 1, 0.10, 0.25)                 # igFoldUp=1 (FoldTypeConstants)
-draft.SaveAs(r"C:\out\bracket.pdf")
+def face_by_id(occ, fid):                      # Face.ID is stable while the part's topology is unchanged
+    faces = occ.OccurrenceDocument.Models.Item(1).Body.Faces(1)
+    return next(faces.Item(i) for i in range(1, faces.Count + 1) if faces.Item(i).ID == fid)
+
+top = asm.CreateReference(plate, face_by_id(plate, 26))
+under = asm.CreateReference(pin, face_by_id(pin, 70))
+mate = asm.Relations3d.AddPlanar(top, under, True, [0.06, 0.04, 0.01], [0, 0, 0.03])  # True = mate (faces opposed)
+mate.Offset = 0.002                              # gap; the relation's NormalsAligned property then reads False
+axial = asm.Relations3d.AddAxial(asm.CreateReference(plate, hole_face), asm.CreateReference(pin, shank_face), True)
+ref = asm.CreateReference(pin, pin.OccurrenceDocument.RefPlanes.Item(1))           # reference planes work too
+print(mate.Status, mate.DetailedStatus)          # Relation3dStatusConstants: 1 = solved
 ```
+
+* Face data: `face.GetParamRange()`, `face.GetPointAtParam(1, mid)` and `face.GetNormal(1, mid)` return
+  `((params), (xyz))` tuples (take the last element). `GetNormal` is the **outward** normal (hole walls point into
+  the hole). `face.Geometry` is a `Plane`/`Cylinder`/`Cone`…; `Cylinder.GetAxisVector()`, `GetBasePoint()`, `Radius`.
+* The constraining points of `AddPlanar` are only hints; any point on/near the face works.
+* `AssemblyDocument.CheckInterference` ⚠️ fails with DISP_E_TYPEMISMATCH from pywin32 (late and early bound, every
+  argument combination tried); unresolved.
+* **makepy caveat:** generating a gen_py module (`gencache.EnsureModule`) for a Solid Edge library makes
+  `win32com.client.GetActiveObject` return early-bound wrappers with different out-parameter handling
+  (`GetMatrix()` then requires an argument). The server always uses `win32com.client.dynamic.Dispatch`.
+* Closing a modified assembly can raise a modal **"Save Configuration"** dialog that blocks COM; set
+  `app.DisplayAlerts = False` around `Close`.
+
+## Drafts ✅
+
+```python
+draft = app.Documents.Add("SolidEdge.DraftDocument")      # default template: ISO, A2 wide, first-angle
+sheet = draft.ActiveSheet
+sheet.SheetSetup.SheetSizeOption = 31                       # igIsoA3Wide (PaperSizeConstants)
+sheet.Background = draft.Sections.BackgroundSection.Sheets.Item("A3-Sheet")   # matching border/title block
+link = draft.ModelLinks.Add(r"C:\data\plate.par")
+dvs = sheet.DrawingViews
+# AddPartView(ModelLink, ViewOrientationConstants, Scale, x, y, PartDrawingViewTypeConstants)
+front = dvs.AddPartView(link, 4, 1.0, 0.20, 0.20, 0)       # igFrontView=4, sePartDesignedView=0
+# assemblies: dvs.AddAssemblyView(link, orient, scale, x, y, 0); sheet metal: AddSheetMetalView(...)
+below = dvs.AddByFold(front, 2, 0.20, 0.12)                # igFoldDown=2 -> TOP view in first-angle
+iso = dvs.AddPartView(link, 9, 1.0, 0.33, 0.12, 0)         # igTopFrontRightView
+detail = dvs.AddDetailView(below, cx, cy, 0.012, 2.0, 0.33, 0.25, False)   # envelope center/radius on the sheet
+front.ScaleFactor = 0.5          # folded children follow; pictorial/detail views keep their own scale
+front.SetOrigin(0.15, 0.20)      # view-box center; folded views stay aligned (moving one moves the other)
+front.ViewOrientation()          # (view vector xyz, local X xyz, ViewOrientationConstants)
+front.Update(); front.IsUpToDate; front.RetrieveDimensions()   # pull model dimensions into the view
+draft.SaveCopyAs(r"C:\out\plate.pdf")                     # also .dxf / .dwg (one PDF page per working sheet)
+```
+
+* **Coordinates.** Sheet coordinates are meters from the sheet's lower-left corner. `DrawingView.Range()` is the
+  view box on the sheet (≈6.35 mm padding on every side); `GetOrigin`/`SetOrigin` is its center (detail views:
+  origin ≠ box center, but moves 1:1). DV geometry (`DVLines2d`, `DVCircles2d`, `DVArcs2d`) is in **model units in
+  view space** (1:1, centered); `view.ViewToSheet(x, y)` gives sheet coordinates.
+  `GraphicMemberEdgeTypeConstants`: 1 model edge, 2 silhouette.
+* **Projection.** `AddByFold` follows the template's standard: in the default ISO (first-angle) template,
+  folding *up* from a front view yields the bottom view. The server folds, checks `ViewOrientation()`, and refolds
+  the other way if needed.
+* **Dimensions** go on `sheet.Dimensions` and must reference `element.Reference`:
+
+```python
+dims = sheet.Dimensions
+d1 = dims.AddLength(line.Reference)
+d2 = dims.AddCircularDiameter(circle.Reference)            # AddRadius, AddRadialDiameter (fails on circles)
+x1, y1 = view.ViewToSheet(*line.GetStartPoint())           # pick points are SHEET coordinates
+x2, y2 = view.ViewToSheet(*circle.GetCenterPoint())
+d3 = dims.AddDistanceBetweenObjects(line.Reference, x1, y1, 0, False, circle.Reference, x2, y2, 0, True)
+d3.SetOrientation(1)            # DimensionOrientationConstants: force vertical measurement (see caveat)
+d3.TrackDistance = 0.01         # offset of the dimension line from the FIRST element's start point (+x / +y)
+d3.Value; d3.Range()            # model meters; box on the sheet incl. extension lines
+```
+
+  Passing the DV element itself (no `.Reference`) attaches the dimension at the view-space coordinates, i.e. near
+  the sheet origin. Solid Edge picks the measuring axis from the pick points: two horizontal lines of different
+  length picked at their ends can come out as the *horizontal* offset between the ends. `SetOrientation` fixes
+  that, but applied to a dimension that was already right it can zero it, so the server checks `Value` against
+  the expected distance and only then tries `SetOrientation(1)` / `(0)` on fresh copies.
+* **Images.** `SheetWindow.FitEx(4)` (igFitSheet) + `SaveAsImage(path, w, h)` works only while the Solid Edge
+  window is not minimized (blank image otherwise). `SaveCopyAs("x.png")` on a draft writes a native .dft under
+  that name. The server renders the PDF export with pypdfium2 instead.
+* Sheets: working sheets are `draft.Sections.WorkingSection.Sheets` (`draft.Sheets` also lists backgrounds and
+  per-view sheets); `draft.Sheets.AddSheet(name, 0)` (igWorkingSection), `sheet.Activate()`.
 
 ## Selection & UI
 

@@ -132,6 +132,12 @@ def unwrap_code_tables(node, store):
             th = table.find("th")
             if th:
                 title = re.sub(r"\s*Copy Code\s*$", "", th.get_text(" ", strip=True)).strip()
+        if not title:
+            tab = pre.find_parent(class_=re.compile(r"(i-filtered-content|FilteredContent)"))
+            if tab is not None:
+                title = {"CS": "C#", "VB.NET": "Visual Basic", "CPP": "C++"}.get(
+                    " ".join(tab.get("class", [])).split("-")[-1], "")
+                title = f"Example ({title})" if title else ""
         lang = code_lang(title, code)
         key = f"XXCODEBLOCK{len(store)}XX"
         store[key] = (f"**{title}**\n\n" if title else "") + f"```{lang}\n{code}\n```"
@@ -141,7 +147,7 @@ def unwrap_code_tables(node, store):
 def md(node):
     if node is None:
         return ""
-    for pop in node.select(".PopupContent, script, style"):
+    for pop in node.select(".PopupContent, .i-popup-content, script, style"):
         pop.decompose()
     store = {}
     unwrap_code_tables(node, store)
@@ -177,14 +183,14 @@ def fix_links(text):
 
 
 def section(soup, name):
-    return soup.find(id=f"{name}SectionContent")
+    return soup.find(id=f"{name}SectionContent") or soup.find(id=f"i-{name}-section-content")
 
 
 def vb_syntax(soup):
     sec = section(soup, "syntax")
     if sec is None:
         return ""
-    vb = sec.find(class_=re.compile(r"FilteredContentVisual"))
+    vb = sec.find(class_=re.compile(r"FilteredContentVisual|i-filtered-content-VB"))
     target = vb or sec
     for br in target.find_all("br"):
         br.replace_with("\n")
@@ -216,13 +222,14 @@ def examples(soup):
     if sec is None:
         return ""
     for ul in sec.select("ul"):  # language tab headers ("Example (Visual Basic)")
-        if ul.find("a", href=re.compile("^#TabContent")):
+        if ul.find("a", href=re.compile("^#(i-tab-content|TabContent)")):
             ul.decompose()
     return md(sec)
 
 
 def page_title(soup):
-    t = soup.find(id="PageTitleText") or soup.find(id="PageTitle") or soup.title
+    t = (soup.find(id="PageTitleText") or soup.find(class_="i-page-title-text") or soup.find(id="PageTitle")
+         or soup.title)
     return re.sub(r"\s+", " ", t.get_text(" ")).strip() if t else ""
 
 
@@ -270,8 +277,10 @@ def convert():
             member = "~".join(parts[2:])
             ref[(lib, typ)][member] = convert_reference(fn, soup)
         else:
-            body = soup.find(id="BodyContent") or soup.body
-            for el in body.select("#BeforeHeaderContent, #HeaderContent, #FooterContent, .BreadcrumbsContainer, #ToggleAllSectionsLink"):
+            body = soup.find(id="BodyContent") or soup.find(id="i-body-content") or soup.body
+            for el in body.select("#BeforeHeaderContent, #HeaderContent, #FooterContent, .BreadcrumbsContainer, "
+                                  "#ToggleAllSectionsLink, #i-before-header-content, #i-header-content, "
+                                  "#i-footer-content, .i-breadcrumbs-container, .i-collapse-all, .i-expand-all"):
                 el.decompose()
             text = fix_links(md(body))
             if len(text) < 40:
@@ -292,10 +301,33 @@ def convert():
         libs[lib].append((typ, len(members)))
     for lib, types in libs.items():
         with open(os.path.join(OUT, "reference", lib, "README.md"), "w", encoding="utf-8") as f:
-            f.write(f"# {lib} (SDK help, Solid Edge ST{VER[-1]})\n\n")
+            label = f"Solid Edge {VER}" if len(VER) == 4 else f"Solid Edge ST{VER[-1]}"
+            f.write(f"# {lib} ({label} SDK help)\n\n")
             for typ, n in sorted(types):
-                f.write(f"- [{typ}]({typ}.md) ({n - 1} member pages)\n")
+                extra = f" ({n - 1} members)" if n > 1 else ""
+                f.write(f"- [{typ}]({typ}.md){extra}\n")
+    write_index(libs, guide_dir)
     print(f"guide pages: {nguide}, reference types: {len(ref)}, libs: {sorted(libs)}")
+
+
+def write_index(libs, guide_dir):
+    guides = sorted(f[:-3] for f in os.listdir(guide_dir) if f.endswith(".md"))
+    whatsnew = [g for g in guides if re.search(r"WhatsNew$", g)]
+    readmes = [g for g in guides if re.search(r"Readme$", g)]
+    other = [g for g in guides if g not in whatsnew and g not in readmes]
+    label = f"Solid Edge {VER}" if len(VER) == 4 else f"Solid Edge ST{VER[-1]}"
+    L = [f"# {label} SDK help (Markdown mirror)", "",
+         f"Converted from {BASE} by `tools/crawl_sdk.py`. Reference pages merge each type's page with all of its "
+         "member pages (description, VB syntax, parameters, remarks, VB.NET/C# examples); members are anchored as "
+         "`Type.md#membername` (lower case).", "",
+         "## Programmer's Guide", "", "Start with [ProgrammersGuide](guide/ProgrammersGuide.md).", ""]
+    L += [f"- [{g}](guide/{urllib.parse.quote(g)}.md)" for g in other]
+    L += ["", "## What's New (API changes per release)", ""]
+    L += [f"- [{g}](guide/{g}.md)" for g in whatsnew]
+    L += ["", "## Reference", "", "| Library | Types |", "|---|---|"]
+    L += [f"| [{lib}](reference/{lib}/README.md) | {len(t)} |" for lib, t in sorted(libs.items())]
+    with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
 
 
 if __name__ == "__main__":

@@ -22,6 +22,11 @@ app = win32com.client.Dispatch("SolidEdge.Application")
 app.Visible = True
 ```
 
+Late binding (`GetActiveObject`/`Dispatch`, no makepy) is enough for most work ✅: pywin32 reads each object's type
+info, so out-parameters come back as tuples, and `obj._oleobj_.GetTypeInfo().GetDocumentation(-1)[0]` gives the
+COM interface name (`PartDocument`, `ExtrudedProtrusion`, `Body`…). The `Type` property returns an `ObjectType` /
+`FeatureTypeConstants` code that maps back to a name through the constants library.
+
 `Documents.Item(i)` and every other collection are **1-based**. Iterating a collection with `for x in coll`
 uses `_NewEnum` and works for most collections ⚠️; `for i in range(1, coll.Count + 1): coll.Item(i)` always works.
 
@@ -65,7 +70,7 @@ The API always uses SI "database units": **meters, radians, kilograms**. 25 mm �
 Convert user input with `doc.UnitsOfMeasure.ParseUnit(UnitTypeConstants.igUnitDistance (=1), "25 mm")`, and format
 with `FormatUnit(1, 0.025)`.
 
-## Out parameters and arrays ⚠️
+## Out parameters and arrays (out-params ✅, object arrays ⚠️)
 
 The type library marks by-reference outputs (`[out]` in [`api-reference`](../api-reference/README.md)). pywin32 returns
 them as a tuple instead of mutating arguments; pass placeholders for `[in,out]` arrays:
@@ -75,7 +80,7 @@ them as a tuple instead of mutating arguments; pass placeholders for `[in,out]` 
 x, y, z, ax, ay, az = occ.GetTransform()
 
 # Body.GetRange(MinRangePoint[3], MaxRangePoint[3]) – in/out SAFEARRAY(Double)
-mn, mx = body.GetRange([0.0]*3, [0.0]*3)
+mn, mx = body.GetRange()          # ✅ late binding (plain Dispatch) returns ((x,y,z), (x,y,z)); placeholders optional
 
 # Model.ComputePhysicalProperties(Density, Accuracy, …11 outputs…)
 res = model.ComputePhysicalProperties(7850.0, 0.99, ...)  # check arity against the reference page
@@ -93,12 +98,13 @@ model = doc.Models.AddFiniteExtrudedProtrusion(1, profiles, 3, 0.05)   # 3 = igS
 Prefer single-object overloads when they exist (e.g. `ExtrudedProtrusions.AddFinite(Profile, ProfileSide,
 ProfilePlaneSide, Depth)`) to sidestep array marshalling.
 
-## Parameterised properties ⚠️
+## Parameterised properties ✅
 
 Some properties take arguments, e.g. `Body.Faces(FaceType)`, `Body.Edges(EdgeType)`. In pywin32 call them like
-methods: `body.Faces(constants.igQueryAll)`. With makepy wrappers some appear as `GetFaces(...)`.
+methods: `body.Faces(1)` (igQueryAll) works with late binding; plain `body.Faces` gives a bound method, not a
+collection. With makepy wrappers some appear as `GetFaces(...)`.
 
-## Threading: COM apartments ⚠️ (important for the MCP server)
+## Threading: COM apartments ✅ (important for the MCP server)
 
 * Solid Edge is an out-of-process STA server. The thread that obtains the `Application` pointer owns it.
   Call `pythoncom.CoInitialize()` in that thread, and make **every** COM call from that same thread
@@ -106,12 +112,13 @@ methods: `body.Faces(constants.igQueryAll)`. With makepy wrappers some appear as
 * To use an object from another thread you must marshal it
   (`pythoncom.CoMarshalInterThreadInterfaceInStream` / `CoGetInterfaceAndReleaseStream`).
 
-## "Application is busy" / "Call was rejected by callee" ⚠️
+## "Application is busy" / "Call was rejected by callee" ✅
 
 When Solid Edge is busy (recomputing, modal dialog open, user mid-command) calls fail with
 `RPC_E_CALL_REJECTED` (0x80010001, `-2147418111`) or `RPC_E_SERVERCALL_RETRYLATER` (0x8001010A).
 The SDK's answer is an `IMessageFilter` (see [`sdk-2022/guide/OleMessageFilterUsage.md`](../sdk-2022/guide/OleMessageFilterUsage.md)).
-In Python either register one with `pythoncom.CoRegisterMessageFilter` or wrap calls in a retry loop with backoff.
+pywin32 does **not** wrap `IMessageFilter`/`CoRegisterMessageFilter`; the server implements one with ctypes in
+[`src/solid_edge_mcp/message_filter.py`](../../src/solid_edge_mcp/message_filter.py), registered on its STA worker thread.
 
 ## Performance switches ⚠️ (documented on `Application`)
 

@@ -38,11 +38,35 @@ Implications of the API research for the server design. Not a spec yet — a che
 * Wrap batch edits in `DelayCompute`/`ScreenUpdating` toggles with `try/finally` restore.
 * Prefer creating new documents for generated geometry; return the document name so the user can find it.
 
-## Open questions to verify against the live app
+## Status (v0.4)
 
-* SAFEARRAY(Object) marshalling for `Models.AddFiniteExtrudedProtrusion` & friends from pywin32.
-* Whether late binding (`Dispatch`) returns out-parameters correctly for objects typed `Object`, or whether
-  makepy + `CastTo` is required.
-* Fastest way to get a viewport image for the model (for visual feedback to the LLM).
-* Event sinks (`DocumentEvents`, `ApplicationEvents`) — useful for change notifications, but need a message pump on
-  the STA thread.
+Done: session/document lifecycle, inspection, API search/describe, part modelling (`se_extrude`, `se_revolve`,
+`se_round`, `se_chamfer`, `se_set_variable`, delete/suppress), `se_list_edges`, `se_screenshot`, `se_run_python`,
+assemblies (`se_place_part`, `se_move_occurrence`, `se_ground_occurrence`, `se_delete_occurrence`,
+`se_list_faces`, `se_add_relation` mate/align/axial, `se_list_relations`, `se_delete_relation`),
+drafts (`se_create_drawing` with auto-scaled standard views, `se_drawing_info`, `se_add_drawing_view` base /
+projected / detail, `se_edit_drawing_view`, `se_delete_drawing_view`, `se_update_drawing_views`,
+`se_list_view_geometry`, `se_add_dimension`, `se_delete_dimension`, `se_sheet`; PDF/DXF/DWG via `se_export`).
+The generic `se_get/se_call/se_set` layer was replaced by `se_inspect` (read) + `se_run_python` (write).
+
+Next: section views (cutting planes), parts lists / balloons, title-block properties, interference check,
+angular/tangent relations, faces of occurrences inside subassemblies, holes (`Holes` + `HoleData`), patterns,
+sheet metal, sketching on faces.
+
+## Answered questions (verified live)
+
+* SAFEARRAY(Object) parameters (`ProfileArray`, `EdgeSetArray`): pass a **plain Python list** of COM objects.
+  `VARIANT(VT_ARRAY|VT_DISPATCH, …)` fails ("Objects for SAFEARRAYS must be sequences").
+* Late binding returns out-parameters as tuples; no makepy/`CastTo` needed so far.
+* Viewport image: `Window.View.SaveAsImage(path)` at window size (~0.15 s), then crop to the model with Pillow.
+  `View.ApplyNamedView("Iso"|"Top"|"Front"|"Right"|…)` + `Fit()`; `GetCamera()`/`SetCamera(*cam)` restores the view.
+* `Document.Undo()` fails over COM (E_UNEXPECTED), hence the per-call rollback by deleting created objects.
+
+* Assembly relations: `CreateReference(occurrence, face_or_refplane)` + `Relations3d.AddPlanar/AddAxial`;
+  occurrences are grounded on placement (see the recipes guide).
+
+* Draft sheet images: `SheetWindow.SaveAsImage` renders blank while Solid Edge is minimized, so `se_screenshot`
+  renders a temporary PDF export of the draft (one page per working sheet) with pypdfium2 instead.
+* Draft dimensions attach to `DVLine2d.Reference` (not the DV element); see the recipes guide for placement.
+
+Still open: `AssemblyDocument.CheckInterference` (type mismatch from pywin32), event sinks (`DocumentEvents`, `ApplicationEvents`) for change notifications.

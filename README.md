@@ -1,10 +1,143 @@
-# solid-edge-mcp
+# Solid Edge MCP server
 
-An MCP server for driving **Siemens Solid Edge** through its COM API.
+An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
+Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
+
+Status: **v0.4.** Inspection, API documentation, part modelling (sketch + extrude/revolve, rounds, chamfers,
+variables), assemblies (place, move, ground, mate/align/axial relations), drawings (auto-scaled standard views,
+detail views, dimensions, sheets, PDF/DXF export), document lifecycle, screenshots and a Python escape hatch.
+
+## Tools
+
+### Inspect (read-only)
+
+| Tool | What it does |
+|---|---|
+| `se_status` | Version, active environment, open documents |
+| `se_connect` | Connect; `start=true` launches Solid Edge if needed |
+| `se_document_info` | Type, path, dirty flag, counts (features/volume, occurrences, sheets…) |
+| `se_feature_tree` | Part/sheet-metal features in PathFinder order with type, status, suppression, ordered/sync |
+| `se_variables` | Variable table (dimensions + user variables) with SI and display values, formulas |
+| `se_properties` | File properties by property set |
+| `se_part_geometry` | Per body: bounding box, size, volume, face/edge counts, stored physical properties |
+| `se_assembly_occurrences` | Component tree with files, transforms, BOM flags |
+| `se_selection` | Current selection |
+| `se_inspect` | Read-only object explorer over any dotted path (`ActiveDocument.Models.Item(1).Body`) |
+| `se_api_search` | Search the 2026 COM API: types, members, enum values |
+| `se_api_describe` | Signature + enum values + SDK remarks and VB.NET/C# example for a type/member/enum |
+| `se_list_edges` | Body/feature edges with ids, geometry, end points, circle centers; filters for picking edges |
+| `se_screenshot` | Image of the model window (named view, fit, cropped; the user's camera is restored) or of a draft sheet |
+
+### Documents
+
+| Tool | What it does |
+|---|---|
+| `se_new_document` | New part / sheet metal / assembly / draft (optionally from a template) |
+| `se_open_document`, `se_activate_document` | Open a file; bring a document to the front |
+| `se_save_document` | Save, or Save As to a native path (won't overwrite without `overwrite=true`) |
+| `se_export` | Copy to STEP, IGES, Parasolid, JT, STL, 3MF, PDF, DXF/DWG, images… (by extension) |
+| `se_close_document` | Close; refuses unsaved changes unless `save` or `discard_changes` is given |
+
+### Part modelling
+
+| Tool | What it does |
+|---|---|
+| `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all |
+| `se_revolve` | Same shapes revolved about an axis line in the sketch, add or cut |
+| `se_round`, `se_chamfer` | Fillet / equal-setback chamfer on edges chosen by id or filter (feature, geometry, axis direction, box) |
+| `se_set_variable` | Edit a dimension or variable with a formula (`"25 mm"`, `"Width/2"`), or create a user variable |
+| `se_delete_feature`, `se_suppress_feature` | Delete or (un)suppress features |
+| `se_run_python` | Run Python on the COM thread with `app`/`doc` bound, for anything not covered above |
+
+### Assemblies
+
+| Tool | What it does |
+|---|---|
+| `se_place_part` | Place a part/subassembly file at a position and rotation (first one grounded) |
+| `se_move_occurrence` | Absolute position/rotation, or relative translation |
+| `se_ground_occurrence`, `se_delete_occurrence` | Ground/unground; remove an occurrence |
+| `se_list_faces` | Faces of a part or occurrence with ids, outward normals, plane offsets, cylinder axes/radii (assembly coordinates for occurrences); filter by geometry, normal, radius |
+| `se_add_relation` | Mate / align planar faces or reference planes (with offset), axial-align cylinders; the second occurrence moves and is ungrounded; unsolvable relations are rolled back |
+| `se_list_relations`, `se_delete_relation` | Relations with occurrences, offsets and solve status; delete by index |
+
+### Drawings
+
+| Tool | What it does |
+|---|---|
+| `se_create_drawing` | New draft of a saved part/assembly: standard views (default front, top, right, iso) projected for the template's standard, laid out clear of the title block, at the largest ISO scale that fits |
+| `se_drawing_info` | Sheets (size, background), views (orientation, scale, position/box in paper mm, model) and dimensions |
+| `se_add_drawing_view` | Base view (model + orientation), projected view (parent + orientation/fold), or detail view (parent + center + radius); placed in free space |
+| `se_edit_drawing_view`, `se_delete_drawing_view` | Move, rescale (projected children follow), caption; delete |
+| `se_update_drawing_views` | Update out-of-date views after model changes |
+| `se_list_view_geometry` | A view's lines/circles/arcs with ids, sheet positions and model sizes |
+| `se_add_dimension`, `se_delete_dimension` | Overall width/height, length, diameter, radius, distance (horizontal/vertical/aligned), placed outside the view |
+| `se_sheet` | Add, resize, rename or activate sheets (applies the matching title-block background) |
+
+Export drawings with `se_export` to `.pdf`, `.dxf` or `.dwg`.
+
+Modelling tools take lengths in `units` (default mm) and angles in degrees. Each feature call is atomic: if Solid
+Edge rejects the profile or the feature comes out failed (e.g. a cut that misses the body), everything the call
+created is deleted again and the reason is returned.
+
+`document` arguments take a name (`"Part2"`, `"bracket.par"`), full path or 1-based index; default is the
+active document. Values are SI (meters, radians, kg) with formatted display-unit strings alongside.
 
 ## Contents
 
-- [`docs/`](docs/README.md): research and reference material for the server: object model guides, Python/COM recipes, design notes, generated API reference, and community samples.
+- [`src/solid_edge_mcp/`](src/solid_edge_mcp/): the server.
+- [`docs/`](docs/README.md): research and reference material for the server: object model guides, Python/COM
+  recipes, design notes, generated API reference, and community samples.
 - [`tools/`](tools/): scripts that generate the reference docs (`dump_typelibs.py`, `crawl_sdk.py`).
+- [`tests/`](tests/): live tests (read-only smoke test, and modelling, assembly and drawing tests on scratch
+  documents).
 
-The mirrored Siemens SDK help (`docs/sdk-2022/`, `docs/sdk-107/`) is not committed. See [docs/SOURCES.md](docs/SOURCES.md) for how to regenerate it locally.
+The mirrored Siemens SDK help (`docs/sdk-2022/`) is not committed. See [docs/SOURCES.md](docs/SOURCES.md) for how
+to regenerate it locally. Without it the server still works; `se_api_describe` then returns type-library
+signatures only, without remarks and examples.
+
+## Setup
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e .
+.\.venv\Scripts\python tools\crawl_sdk.py both 2022 "$env:TEMP\se_sdk_2022"   # optional: SDK help mirror (~30 min)
+```
+
+Claude Code picks the server up from [`.mcp.json`](.mcp.json) in this folder (approve it when prompted).
+For other clients, run `D:\solid-edge-mcp\.venv\Scripts\python.exe -m solid_edge_mcp` over stdio.
+
+## Testing
+
+With Solid Edge running and a part open:
+
+```powershell
+.\.venv\Scripts\python tests\test_live.py               # read-only tools, in-process MCP client
+.\.venv\Scripts\python tests\test_live.py --stdio       # same, launching the server as a subprocess
+.\.venv\Scripts\python tests\test_modeling.py --stdio   # builds a bracket in a NEW part, checks volumes, closes it
+.\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
+.\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
+```
+
+`test_modeling.py` never touches your open documents: `--keep` leaves its part open, and `--out DIR` sets where the
+screenshot and STEP export go (default `%TEMP%`).
+
+## Design
+
+* [`com_worker.py`](src/solid_edge_mcp/com_worker.py) — one STA thread owns the COM connection; tool calls are
+  queued to it (Solid Edge proxies can't be shared across threads). Reconnects if Solid Edge restarts.
+* [`message_filter.py`](src/solid_edge_mcp/message_filter.py) — an OLE `IMessageFilter` (ctypes) so calls that
+  Solid Edge rejects while busy are retried by COM instead of failing.
+* [`inspect_ops.py`](src/solid_edge_mcp/inspect_ops.py) — the read-only operations.
+* [`model_ops.py`](src/solid_edge_mcp/model_ops.py) — sketches, features, edges, variables (with rollback).
+* [`doc_ops.py`](src/solid_edge_mcp/doc_ops.py) — document lifecycle, screenshots, `se_run_python`.
+* [`asm_ops.py`](src/solid_edge_mcp/asm_ops.py) — occurrences, faces in assembly coordinates, relations.
+* [`draft_ops.py`](src/solid_edge_mcp/draft_ops.py) — drawings: view layout and auto-scale, projection detection,
+  view geometry, dimensions. Draft screenshots render a temporary PDF export (pypdfium2), so they work while
+  Solid Edge is minimized.
+* The COM connection is always late-bound (`win32com.client.dynamic`), so a makepy/gen_py cache on the machine
+  can't change how calls behave.
+* [`api_docs.py`](src/solid_edge_mcp/api_docs.py) — search/describe over [`docs/`](docs/README.md)
+  (type-library dump + SDK help mirror). Set `SE_MCP_DOCS` to relocate the docs folder.
+
+See [`docs/guides/04-mcp-design-notes.md`](docs/guides/04-mcp-design-notes.md) for the roadmap
+(section views, parts lists and holes/patterns next).
