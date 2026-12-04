@@ -280,7 +280,8 @@ def list_faces(app, document=None, occurrence=None, geometry=None, normal=None, 
                 break
     return {"source": src, "coordinates": "assembly" if m else "part", "count": len(out), "faces": out,
             "note": "face ids are Solid Edge Face.ID values (stable while the part's topology is unchanged); "
-                    "use them as {\"face\": id} in se_add_relation"}
+                    "use them as {\"face\": id} in se_add_relation, or in a part as plane \"face:<id>\" to "
+                    "sketch on a planar face"}
 
 
 # ---------------------------------------------------------------- relations

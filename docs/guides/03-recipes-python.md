@@ -96,6 +96,31 @@ Rounds/chamfers: pass a flat list of edges, one radius per edge —
 Edges come from `model.Body.Edges(1)` (igQueryAll) or `feature.Edges(1)`; `edge.GetEndPoints()`, `edge.GetRange()`
 and `edge.Geometry` (a `Line`/`Circle`/… with `Radius`, `GetCenterPoint()`) identify them.
 
+## Sketching on a model face ✅
+
+```python
+face = ...                                          # a planar Face from model.Body.Faces(1)
+pl = doc.RefPlanes.AddParallelByDistance(face, 0.0, 2)   # distance > 0 with igNormalSide (2) = away from the body
+o, n, u = pl.GetRootPoint(), pl.GetNormal(), pl.GetReferenceDirection()   # v = n x u
+prof = doc.ProfileSets.Add().Profiles.Add(pl)       # Profiles.Add(face) itself fails
+```
+
+* The plane's normal always points out of the body (whatever the side flag). Its origin is the face centre, and
+  its u axis is `GetReferenceDirection()` (identical to the profile's `Convert2DCoordinate` axes). On faces
+  parallel to a base plane the axes are the base plane's with one possibly flipped: bottom (X, -Y), left (-Y, Z),
+  back (-X, Z). On inclined faces they are rotated arbitrarily.
+* The plane is associative: change the depth of the feature under it and sketches on it follow.
+* **Mirrored axes flip loop winding**, and Solid Edge picks the material side of a closed profile from it: drawing
+  a slot with mapped coordinates on the back face cut everything *outside* the slot. Draw lines/arcs end -> start
+  on mirrored frames (circles are fine). The server does this in `model_ops._MappedProfile`.
+* **Unused face planes are fragile.** Solid Edge deletes a face plane that nothing uses at the next recompute,
+  and afterwards every new plane on that face comes out degenerate: origin (0,0,0), normal +Z, `Status` still OK.
+  `RefPlane.Delete()` on an unused face plane raises E_INVALIDARG, but deleting the profile set that uses it
+  removes the plane too. So create the plane right before the feature that uses it, and check `GetRootPoint`
+  / `GetNormal` before use.
+* Holes with several positions (seed hole + `UserDefinedPatterns.AddByProfiles`) can't be patterned or mirrored:
+  `AddByRectangularEx` / `MirrorCopies.Add` raise E_FAIL.
+
 ## Holes, patterns, mirror copies ✅
 
 ```python

@@ -3,9 +3,10 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.5.** Inspection, API documentation, part modelling (sketch + extrude/revolve, rounds, chamfers,
-holes, patterns, mirror copies, variables), assemblies (place, move, ground, mate/align/axial relations), drawings (auto-scaled standard views,
-detail views, dimensions, sheets, PDF/DXF export), document lifecycle, screenshots and a Python escape hatch.
+Status: **v0.6.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
+extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, variables), assemblies (place, move, ground,
+mate/align/axial relations), drawings (auto-scaled standard views, detail views, dimensions, sheets, PDF/DXF
+export), document lifecycle, screenshots and a Python escape hatch.
 
 ## Tools
 
@@ -78,6 +79,13 @@ detail views, dimensions, sheets, PDF/DXF export), document lifecycle, screensho
 
 Export drawings with `se_export` to `.pdf`, `.dxf` or `.dwg`.
 
+Sketch planes (`plane`): `top` / `front` / `right` (plus a parallel `offset`), a reference plane name, or a planar
+face of the body: `face:+z` is the outermost face pointing +Z (also `-z`, `+x`, `-x`, `+y`, `-y`), `face:<id>` a
+face from `se_list_faces`. On a face parallel to a base plane the sketch keeps model coordinates (top/bottom
+`[x, y]`, front/back `[x, z]`, left/right `[y, z]`); on an inclined face `u` runs horizontally along it and `v` up
+the slope, from the face centre. A face's normal points out of the body (cuts default into it), and the sketch
+stays attached to the face, so it follows later changes to the model.
+
 Modelling tools take lengths in `units` (default mm) and angles in degrees. Each feature call is atomic: if Solid
 Edge rejects the profile or the feature comes out failed (e.g. a cut that misses the body), everything the call
 created is deleted again and the reason is returned. `se_hole` and `se_pattern` check the result the same way (a
@@ -119,6 +127,7 @@ With Solid Edge running and a part open:
 .\.venv\Scripts\python tests\test_live.py --stdio       # same, launching the server as a subprocess
 .\.venv\Scripts\python tests\test_modeling.py --stdio   # builds a bracket in a NEW part, checks volumes, closes it
 .\.venv\Scripts\python tests\test_features.py --stdio   # holes, patterns, mirror on a NEW plate, exact volumes, closes it
+.\.venv\Scripts\python tests\test_faces.py --stdio      # features on all six faces + an inclined face, associativity
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 ```
@@ -133,7 +142,8 @@ screenshot and STEP export go (default `%TEMP%`).
 * [`message_filter.py`](src/solid_edge_mcp/message_filter.py) — an OLE `IMessageFilter` (ctypes) so calls that
   Solid Edge rejects while busy are retried by COM instead of failing.
 * [`inspect_ops.py`](src/solid_edge_mcp/inspect_ops.py) — the read-only operations.
-* [`model_ops.py`](src/solid_edge_mcp/model_ops.py) — sketches, features, edges, variables (with rollback).
+* [`model_ops.py`](src/solid_edge_mcp/model_ops.py) — sketches (base planes and model faces, with a coordinate
+  map for face planes), features, edges, variables (with rollback).
 * [`doc_ops.py`](src/solid_edge_mcp/doc_ops.py) — document lifecycle, screenshots, `se_run_python`.
 * [`feature_ops.py`](src/solid_edge_mcp/feature_ops.py) — holes (hole data, threads, auto direction), patterns
   and mirror copies, each checked and rolled back on failure.

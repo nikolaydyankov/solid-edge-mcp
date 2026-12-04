@@ -7,6 +7,8 @@ Conventions (verified live on Solid Edge 2026, see docs/guides/02-python-com-aut
   right/yz -> (Y, Z). The plane normal is u x v (top +Z, front -Y, right +X).
 * direction "normal" extrudes along that normal (igRight), "reverse" against it (igLeft), "symmetric" splits the
   distance evenly to both sides (distance is the total).
+* Sketches can also sit on planar body faces ("face:<id>" / "face:+z"); see sketch_plane. A face plane's normal
+  points out of the body.
 * Feature creation is atomic: if Solid Edge rejects the profile, raises, or creates the feature with a failed
   status, everything this call created (feature, profile, offset plane) is deleted again.
 """
@@ -122,8 +124,207 @@ def resolve_plane(d, plane: str | int):
     for _, p in items(d.RefPlanes):
         if (safe(p, "Name") or "").lower() == str(plane).lower():
             return p
-    raise ValueError(f"Unknown plane {plane!r}: use top/front/right (xy/xz/yz), a reference plane name or a "
-                     "1-based RefPlanes index")
+    if is_face_spec(plane):
+        raise ValueError("a face is not a reference plane here; use it as a sketch plane (se_extrude, se_hole, ...)")
+    raise ValueError(f"Unknown plane {plane!r}: use top/front/right (xy/xz/yz), face:<id> / face:+z, a reference "
+                     "plane name or a 1-based RefPlanes index")
+
+
+# ---------------------------------------------------------------- sketch planes on model faces
+# Verified live: a RefPlane on a planar face (RefPlanes.AddParallelByDistance(face, d, igNormalSide); profiles can't
+# be added on the face itself) has its normal pointing out of the body whatever the side flag, its origin
+# (GetRootPoint) at the face centre, its u axis = GetReferenceDirection and v = normal x u. For faces parallel to a
+# base plane the native axes are that base plane's with one possibly flipped (bottom (X, -Y), left (-Y, Z), back
+# (-X, Z)); on inclined faces they are rotated arbitrarily. To keep coordinates predictable:
+# * a face parallel to a base plane uses that base plane's (u, v) and origin, i.e. model coordinates: top/bottom
+#   (X, Y), front/back (X, Z), left/right (Y, Z);
+# * another face uses u = horizontal along the face (Z x normal), v = normal x u (up the slope), origin at the face
+#   centre.
+# _MappedProfile converts to the native axes. Face planes are associative (they follow the face when the model
+# changes). Solid Edge deletes an unused face plane on the next recompute, and after that new planes on the same
+# face come out degenerate (origin 0, normal +Z, status OK); RefPlane.Delete on an unused face plane fails, while
+# deleting the profile set that uses it takes the plane along. So a face plane is created right before the feature
+# that uses it, inside the same rollback, and checked before use.
+FACE_DIRS = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1),
+             "-z": (0, 0, -1)}
+# (u, v) axes of the base planes, verified live: top (X, Y), front (X, Z), right (Y, Z); keyed by the normal's axis
+BASE_AXES = {2: ((1, 0, 0), (0, 1, 0)), 1: ((1, 0, 0), (0, 0, 1)), 0: ((0, 1, 0), (0, 0, 1))}
+
+
+def is_face_spec(plane) -> bool:
+    return isinstance(plane, str) and plane.strip().lower().startswith("face:")
+
+
+def _dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def _unit(v):
+    n = math.sqrt(_dot(v, v))
+    return [c / n for c in v]
+
+
+def face_aligned_axis(n) -> int | None:
+    """0/1/2 if the normal is along X/Y/Z, else None."""
+    axis = max(range(3), key=lambda k: abs(n[k]))
+    return axis if abs(abs(n[axis]) - 1.0) < 1e-9 else None
+
+
+def find_face(d, spec: str):
+    """Planar body face for 'face:<id>' or 'face:+z' (the outermost planar face whose outward normal is +Z; ties go to
+    the largest face). Returns (face, info) with info = asm_ops face data (normal, point, id)."""
+    from solid_edge_mcp.asm_ops import _face_raw, _faces_of  # local: asm_ops imports this module
+
+    key = spec.strip()[5:].strip().lower()
+    if d.Models.Count == 0:
+        raise ValueError("The part has no body yet, so there are no faces to sketch on.")
+    faces = [(f, _face_raw(f)) for f in _faces_of(d)]
+    if key.lstrip("-").isdigit():
+        for f, info in faces:
+            if info["id"] == int(key):
+                if "_normal" not in info:
+                    raise ValueError(f"face {key} is a {info['geometry']}, not a plane; sketches need a planar face")
+                return f, info
+        raise ValueError(f"No face with id {key} on the body (ids come from se_list_faces and change when the "
+                         "topology changes)")
+    if key not in FACE_DIRS:
+        raise ValueError(f"face spec {spec!r}: use face:<id> (from se_list_faces) or face:+x/-x/+y/-y/+z/-z")
+    want = FACE_DIRS[key]
+    cands = [(f, i) for f, i in faces if "_normal" in i and _dot(i["_normal"], want) > 0.9999 and "_point" in i]
+    if not cands:
+        raise ValueError(f"No planar face points {key} on the body")
+    best = max(_dot(i["_point"], want) for _, i in cands)
+    top = [(f, i) for f, i in cands if _dot(i["_point"], want) > best - 1e-9]
+    return max(top, key=lambda fi: fi[1].get("area_m2") or 0.0)
+
+
+class FaceFrame:
+    """User sketch frame on a face plane (see the section comment) and its map to the plane's native 2D axes."""
+
+    def __init__(self, info: dict, pl, offset_m: float):
+        n = list(info["_normal"])
+        self.face_id, self.normal = info["id"], n
+        level = _dot(n, info["_point"]) + offset_m  # the sketch plane is n . x = level
+        o, N, U = list(pl.GetRootPoint()), list(pl.GetNormal()), list(pl.GetReferenceDirection())
+        if _dot(N, n) < 0.9999 or abs(_dot(o, n) - level) > 1e-7:
+            raise ValueError(f"Solid Edge returned a broken reference plane for face {info['id']} (this happens on a "
+                             "face whose earlier reference plane was deleted). Sketch on a base plane with an offset "
+                             "instead (e.g. plane \"top\", offset = the face height).")
+        V = _cross(N, U)
+        axis = face_aligned_axis(n)
+        self.aligned = axis is not None
+        if self.aligned:
+            Ub, Vb = BASE_AXES[axis]
+            origin = [c * level for c in n]  # the model origin projected onto the plane
+        else:
+            Ub = _unit(_cross((0.0, 0.0, 1.0), n))
+            Vb = _cross(n, Ub)
+            origin = o
+        self.origin, self.u_axis, self.v_axis = origin, list(Ub), list(Vb)
+        self.m = ((_dot(Ub, U), _dot(Vb, U)), (_dot(Ub, V), _dot(Vb, V)))
+        rel = [a - b for a, b in zip(origin, o)]
+        self.t = (_dot(rel, U), _dot(rel, V))
+        self.mirrored = self.m[0][0] * self.m[1][1] - self.m[0][1] * self.m[1][0] < 0
+
+    def map(self, a: float, b: float):
+        (m00, m01), (m10, m11) = self.m
+        return self.t[0] + m00 * a + m01 * b, self.t[1] + m10 * a + m11 * b
+
+
+class _Flipped:
+    """A line or arc drawn end -> start because the face frame is mirrored; keypoint indices are swapped back."""
+
+    def __init__(self, obj, swap: dict):
+        self.obj, self.swap = obj, swap
+
+
+def _native(o):
+    return o.obj if isinstance(o, _Flipped) else o
+
+
+class _Mapped2d:
+    def __init__(self, coll, fr: FaceFrame):
+        self._c, self._fr = coll, fr
+
+    # A mirrored frame reverses the winding of every loop, and Solid Edge decides which side of a closed profile is
+    # material from the winding (a slot cut on a mirrored face removed everything *outside* it). So on a mirrored
+    # frame lines and arcs are drawn backwards, which restores the winding they have on a base plane (circles keep
+    # their own orientation and need nothing).
+    def AddBy2Points(self, u1, v1, u2, v2):  # Lines2d
+        a, b = self._fr.map(u1, v1), self._fr.map(u2, v2)
+        if self._fr.mirrored:
+            return _Flipped(self._c.AddBy2Points(*b, *a), {LINE_START: LINE_END, LINE_END: LINE_START})
+        return self._c.AddBy2Points(*a, *b)
+
+    def AddByCenterRadius(self, u, v, r):  # Circles2d
+        return self._c.AddByCenterRadius(*self._fr.map(u, v), r)
+
+    def AddByCenterStartEnd(self, cu, cv, su, sv, eu, ev):  # Arcs2d: counter-clockwise from start to end
+        c, s, e = self._fr.map(cu, cv), self._fr.map(su, sv), self._fr.map(eu, ev)
+        if self._fr.mirrored:  # the same arc (counter-clockwise natively) runs from the mapped end to the start
+            return _Flipped(self._c.AddByCenterStartEnd(*c, *e, *s), {ARC_START: ARC_END, ARC_END: ARC_START})
+        return self._c.AddByCenterStartEnd(*c, *s, *e)
+
+    def Add(self, u, v):  # Holes2d
+        return self._c.Add(*self._fr.map(u, v))
+
+    def AddKeypoint(self, a, ia, b, ib):  # Relations2d
+        ia = a.swap.get(ia, ia) if isinstance(a, _Flipped) else ia
+        ib = b.swap.get(ib, ib) if isinstance(b, _Flipped) else ib
+        return self._c.AddKeypoint(_native(a), ia, _native(b), ib)
+
+
+class _MappedProfile:
+    """Drawing view of a profile on a face plane: takes user (u, v), draws in the plane's native axes."""
+
+    def __init__(self, pr, fr: FaceFrame):
+        self._pr, self._fr = pr, fr
+
+    def __getattr__(self, name):
+        if name in ("Lines2d", "Circles2d", "Arcs2d", "Holes2d", "Relations2d"):
+            return _Mapped2d(getattr(self._pr, name), self._fr)
+        return getattr(self._pr, name)
+
+    def Convert2DCoordinate(self, u, v):
+        return self._pr.Convert2DCoordinate(*self._fr.map(u, v))
+
+    def SetAxisOfRevolution(self, line):
+        return self._pr.SetAxisOfRevolution(_native(line))
+
+
+def sketch_plane(d, undo: _Undo, plane, offset: float, s: float):
+    """Plane to sketch on: base plane / named / index (+ parallel offset), or a planar face ('face:<id>', 'face:+z';
+    offset > 0 moves away from the body). Returns (refplane, FaceFrame or None); created planes go into undo."""
+    if is_face_spec(plane):
+        face, info = find_face(d, plane)
+        pl = undo.add(d.RefPlanes.AddParallelByDistance(face, abs(offset) * s,
+                                                        IG_NORMAL_SIDE if offset >= 0 else IG_REVERSE_NORMAL_SIDE))
+        return pl, FaceFrame(info, pl, offset * s)
+    base = resolve_plane(d, plane)
+    if not offset:
+        return base, None
+    return undo.add(d.RefPlanes.AddParallelByDistance(base, abs(offset) * s,
+                                                      IG_NORMAL_SIDE if offset > 0 else IG_REVERSE_NORMAL_SIDE)), None
+
+
+def drawing_view(pr, fr: FaceFrame | None):
+    """The object to draw on: the profile itself, or a _MappedProfile for a face plane."""
+    return _MappedProfile(pr, fr) if fr is not None else pr
+
+
+def plane_info(view, pl, fr: FaceFrame | None) -> dict:
+    o, u, v = (view.Convert2DCoordinate(0, 0), view.Convert2DCoordinate(1, 0), view.Convert2DCoordinate(0, 1))
+    out = {"name": safe(pl, "Name") or None, "u_axis": _round(_vec(o, u), 6), "v_axis": _round(_vec(o, v), 6),
+           "origin_m": _round(o, 9)}
+    if fr is not None:
+        out.update(face=fr.face_id, normal=_round(fr.normal, 6),
+                   coordinates="model coordinates, as on the parallel base plane" if fr.aligned else
+                   "u along the face horizontally, v up the slope, origin at the face centre")
+    return out
 
 
 # ---------------------------------------------------------------- sketching
@@ -241,31 +442,26 @@ class _Undo:
 
 
 def _profile(d, undo: _Undo, plane, offset: float, shapes, s: float, axis=None):
-    base = resolve_plane(d, plane)
-    pl = base
-    if offset:
-        pl = undo.add(d.RefPlanes.AddParallelByDistance(base, abs(offset) * s,
-                                                         IG_NORMAL_SIDE if offset > 0 else IG_REVERSE_NORMAL_SIDE))
+    pl, fr = sketch_plane(d, undo, plane, offset, s)
     ps = undo.add(d.ProfileSets.Add())
     pr = ps.Profiles.Add(pl)
-    draw_shapes(pr, shapes, s)
+    view = drawing_view(pr, fr)
+    draw_shapes(view, shapes, s)
     axis_obj = None
     flags = PROFILE_CLOSED | PROFILE_ALLOW_NESTED
     if axis is not None:
         if not (isinstance(axis, (list, tuple)) and len(axis) == 2):
             raise ValueError("axis must be [[u1, v1], [u2, v2]]")
         a1, a2 = _pt(axis[0], s, "axis[0]"), _pt(axis[1], s, "axis[1]")
-        axis_obj = pr.SetAxisOfRevolution(pr.Lines2d.AddBy2Points(*a1, *a2))
+        axis_obj = view.SetAxisOfRevolution(view.Lines2d.AddBy2Points(*a1, *a2))
         flags |= PROFILE_REFAXIS_REQUIRED
-    o, u, v = (pr.Convert2DCoordinate(0, 0), pr.Convert2DCoordinate(1, 0), pr.Convert2DCoordinate(0, 1))
-    plane_info = {"name": safe(pl, "Name") or None, "u_axis": _round(_vec(o, u), 6), "v_axis": _round(_vec(o, v), 6),
-                  "origin_m": _round(o, 9)}
+    info = plane_info(view, pl, fr)
     st = pr.End(flags)
     if st != 0:
         raise ValueError(f"Profile is not valid (Profile.End returned {st}). Shapes must be closed loops that don't "
                          "intersect each other; holes go inside an outer loop. For revolve the axis must not cross "
                          "the profile.")
-    return pr, axis_obj, plane_info, ps
+    return pr, axis_obj, info, ps
 
 
 def _finish(d, undo: _Undo, feature, kind: str, units: str, plane_info: dict, profile_set) -> dict:
@@ -290,8 +486,11 @@ def _finish(d, undo: _Undo, feature, kind: str, units: str, plane_info: dict, pr
 
 # ---------------------------------------------------------------- features
 def extrude(app, document, shapes, plane="top", offset: float = 0.0, distance: float | None = None,
-            direction: str = "normal", operation: str = "add", through_all: bool = False, units: str = "mm") -> dict:
+            direction: str | None = None, operation: str = "add", through_all: bool = False,
+            units: str = "mm") -> dict:
     s = _scale(units)
+    if direction is None:  # on a face the normal points out of the body, so cuts default into it
+        direction = "reverse" if operation == "cut" and is_face_spec(plane) else "normal"
     if direction not in SIDE:
         raise ValueError("direction must be normal, reverse or symmetric")
     if operation not in ("add", "cut"):

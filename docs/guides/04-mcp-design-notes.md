@@ -38,9 +38,10 @@ Implications of the API research for the server design. Not a spec yet — a che
 * Wrap batch edits in `DelayCompute`/`ScreenUpdating` toggles with `try/finally` restore.
 * Prefer creating new documents for generated geometry; return the document name so the user can find it.
 
-## Status (v0.5)
+## Status (v0.6)
 
-Done: session/document lifecycle, inspection, API search/describe, part modelling (`se_extrude`, `se_revolve`,
+Done: session/document lifecycle, inspection, API search/describe, part modelling (sketches on base planes or
+model faces, `se_extrude`, `se_revolve`,
 `se_round`, `se_chamfer`, `se_hole`, `se_pattern`, `se_mirror`, `se_set_variable`, delete/suppress), `se_list_edges`, `se_screenshot`, `se_run_python`,
 assemblies (`se_place_part`, `se_move_occurrence`, `se_ground_occurrence`, `se_delete_occurrence`,
 `se_list_faces`, `se_add_relation` mate/align/axial, `se_list_relations`, `se_delete_relation`),

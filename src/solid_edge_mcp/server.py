@@ -29,6 +29,9 @@ Conventions:
 Modelling (part documents, ordered features):
 - Sketches are drawn in a plane's 2D (u, v) coordinates: top/xy -> (X, Y), front/xz -> (X, Z), right/yz -> (Y, Z).
   Plane normals (= "normal" direction): top +Z, front -Y, right +X. `offset` sketches on a parallel plane.
+- To start a feature on the existing body, sketch on a planar face: plane "face:+z" (outermost face pointing +Z;
+  also -z, +x, -x, +y, -y) or "face:<id>" (se_list_faces). Coordinates stay model coordinates (top/bottom [x, y],
+  front/back [x, z], left/right [y, z]); the face normal points out of the body; the sketch follows the face later.
 - Each feature tool sketches and builds the feature in one atomic step; failures are rolled back and explained.
 - Holes (se_hole), patterns (se_pattern) and mirror copies (se_mirror) reference features by name.
 - Check results with se_screenshot (returns an image) and the returned body volume / bounding box.
@@ -50,7 +53,7 @@ Safety: the user's own open documents may hold unsaved work. Create new document
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.5.0")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.0")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)
@@ -226,21 +229,27 @@ a shape inside another becomes a hole. Types:
   {"type":"path","start":[u,v],"segments":[{"line_to":[u,v]},{"arc_to":[u,v],"center":[u,v],"clockwise":false}]}"""
 
 Shapes = Annotated[list[dict[str, Any]], Field(description=SHAPES_DOC)]
-Plane = Annotated[str, Field(description="top|front|right (xy|xz|yz), a reference plane name, or a 1-based "
-                                         "RefPlanes index")]
+Plane = Annotated[str, Field(description="top|front|right (xy|xz|yz); a planar body face: face:+z (outermost face "
+                                         "pointing +Z; also -z, +x, -x, +y, -y) or face:<id> (se_list_faces); a "
+                                         "reference plane name; or a 1-based RefPlanes index")]
 Units = Literal["mm", "cm", "m", "in"]
 
 
 @mcp.tool(annotations=WRITE)
 def se_extrude(shapes: Shapes, distance: float | None = None, plane: Plane = "top", offset: float = 0.0,
-               direction: Literal["normal", "reverse", "symmetric"] = "normal",
+               direction: Literal["normal", "reverse", "symmetric"] | None = None,
                operation: Literal["add", "cut"] = "add", through_all: bool = False,
                document: str | None = None, units: Units = "mm") -> dict[str, Any]:
     """Sketch closed shapes on a plane and extrude them: add material (protrusion; the first feature of an empty
     part becomes the base body) or cut it (cutout; through_all=true cuts through the whole body). offset moves the
     sketch to a parallel plane at that distance along the plane normal. direction "normal" extrudes along the plane
-    normal, "reverse" against it, "symmetric" both ways (distance is the total). Returns feature name, sketch plane
-    axes and the new body volume/bounding box."""
+    normal, "reverse" against it, "symmetric" both ways (distance is the total); default "normal", except cuts on a
+    face, which default into the body.
+    Faces (plane "face:+z" / "face:<id>"): the normal points out of the body (offset > 0 = away from it). On a face
+    parallel to a base plane, sketch coordinates are model coordinates like that base plane's (top/bottom [x, y],
+    front/back [x, z], left/right [y, z]); on other faces the result reports the axes used. The sketch is attached
+    to the face, so it follows later model changes. Returns feature name, sketch plane axes and the new body
+    volume/bounding box."""
     return _call(lambda app: model_ops.extrude(app, document, shapes, plane, offset, distance, direction, operation,
                                                through_all, units))
 
@@ -312,8 +321,8 @@ def se_hole(positions: list[UV], diameter: float | None = None, plane: Plane = "
             drill_point_angle: float | None = None, thread: str | None = None,
             thread_standard: str = "ISO Metric", thread_depth: float | None = None,
             document: str | None = None, units: Units = "mm") -> dict[str, Any]:
-    """Hole feature at one or more [u, v] positions on a sketch plane (same coordinates as se_extrude; use offset to
-    sketch on a face, e.g. plane "top", offset 10 for the top of a 10 mm plate). depth omitted = through all;
+    """Hole feature at one or more [u, v] positions on a sketch plane (same coordinates as se_extrude), typically
+    a face: plane "face:+z" drills into the top of the body. depth omitted = through all;
     drill_point_angle (e.g. 118) gives finite holes a conical bottom. kind counterbore / countersink need their
     diameters (+ counterbore_depth / countersink_angle in degrees). thread (e.g. "M8", simple holes only) makes a
     threaded hole from the thread_standard table, tap drill sized automatically, threaded full depth unless
@@ -409,7 +418,8 @@ def se_list_faces(document: str | None = None, occurrence: Occ | None = None,
                   limit: int = 200) -> dict[str, Any]:
     """Faces of a part, or of an assembly occurrence (then in assembly coordinates): id, geometry, area, center,
     outward normal + plane offset for planes, axis/radius for cylinders and cones. Filter by geometry, outward
-    normal direction (e.g. [0,0,1] = faces pointing +Z) or radius."""
+    normal direction (e.g. [0,0,1] = faces pointing +Z) or radius. In a part, a planar face id can be used as a
+    sketch plane: plane "face:<id>" in se_extrude / se_revolve / se_hole / se_mirror."""
     return _call(lambda app: asm_ops.list_faces(app, document, occurrence, geometry, normal, radius, units,
                                                 max(1, min(limit, 2000))))
 

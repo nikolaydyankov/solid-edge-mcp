@@ -20,13 +20,12 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 - [x] **v0.5 Holes and patterns** — `se_hole` (simple / counterbore / countersink / ISO metric tapped, blind with
   drill point or through-all, auto drilling direction, several points in one feature), `se_pattern` (rectangular,
   circular, partial arc), `se_mirror`; failed features rolled back. Test: `tests/test_features.py`.
+- [x] **v0.6 Sketching on faces** — `plane: "face:+z"` (outermost face in a direction) or `"face:<id>"`
+  (`se_list_faces`) in `se_extrude` / `se_revolve` / `se_hole` / `se_mirror` (and `se_pattern` for faces parallel
+  to a base plane); associative face planes, model coordinates kept on axis-aligned faces, a defined frame on
+  inclined faces, cuts default into the body. Test: `tests/test_faces.py`.
 
 ## Next
-
-### v0.6 Sketching on faces
-- [ ] Sketch planes from model faces (`RefPlanes.AddParallelByDistance` on a face, or face as profile plane), so
-  features can start on existing geometry instead of only base/offset planes.
-- [ ] Pick faces by normal / position (reuse `se_list_faces` logic for parts).
 
 ### v0.7 Drawing content
 - [ ] Section views (cutting plane on a parent view).
@@ -51,7 +50,12 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 
 ## Known limitations
 
-- Ordered part modelling only; sketches only on base reference planes and planes offset from them.
+- Ordered part modelling only.
+- Face sketches: an unused reference plane on a face that survives a recompute "poisons" that face (later planes
+  on it come out degenerate). The tools never leave one behind, but a user's own unused face plane can; the error
+  then suggests a base plane + offset.
+- `se_pattern` / `se_mirror` can't copy a hole made from several positions (Solid Edge merges the extra positions
+  into the hole as a user-defined pattern). Patterns on inclined faces are not supported.
 - Part/assembly screenshots come out tiny (window size) while Solid Edge is minimized; `View.SaveAsImage` with an
   explicit width/height renders only the triad. Draft screenshots are fine (PDF route). Possible fix: render an
   exported image or STL ourselves, or temporarily restore the window if the user agrees.

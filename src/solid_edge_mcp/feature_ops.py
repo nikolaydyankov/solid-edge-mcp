@@ -21,10 +21,12 @@ from __future__ import annotations
 import math
 import re
 
+import pywintypes
+
 from solid_edge_mcp.inspect_ops import safe
-from solid_edge_mcp.model_ops import (FEATURE_OK, IG_LEFT, IG_NORMAL_SIDE, IG_RIGHT, IG_REVERSE_NORMAL_SIDE,
-                                      PROFILE_CLOSED, _feature_by_name, _part, _pt, _round, _scale, _status_name,
-                                      _Undo, _vec, body_summary, quiet, resolve_plane)
+from solid_edge_mcp.model_ops import (FEATURE_OK, IG_LEFT, IG_RIGHT, PROFILE_CLOSED, _feature_by_name, _part, _pt,
+                                      _scale, _status_name, _Undo, body_summary, drawing_view, face_aligned_axis,
+                                      find_face, is_face_spec, plane_info, quiet, resolve_plane, sketch_plane)
 
 # FeaturePropertyConstants
 HOLE_TYPES = {"simple": 33, "counterbore": 34, "countersink": 35}
@@ -32,17 +34,26 @@ IG_TAPPED, IG_FULL, IG_FINITE = 37, 99, 13
 SMART_PATTERN, FIXED_OFFSET = 0, 2
 
 
-def _plane(d, undo: _Undo, plane, offset: float, s: float):
-    base = resolve_plane(d, plane)
-    if not offset:
-        return base
-    return undo.add(d.RefPlanes.AddParallelByDistance(base, abs(offset) * s,
-                                                      IG_NORMAL_SIDE if offset > 0 else IG_REVERSE_NORMAL_SIDE))
+def _refused(create):
+    try:
+        return create()
+    except pywintypes.com_error as e:
+        raise ValueError(f"Solid Edge refused to create the copies ({e.args[1] if len(e.args) > 1 else e}). A known "
+                         "cause: a hole made from several positions in one se_hole call cannot be patterned or "
+                         "mirrored; pattern a single-position hole instead, or give all positions in se_hole.") from None
 
 
-def _plane_info(pr) -> dict:
-    o, u, v = (pr.Convert2DCoordinate(0, 0), pr.Convert2DCoordinate(1, 0), pr.Convert2DCoordinate(0, 1))
-    return {"u_axis": _round(_vec(o, u), 6), "v_axis": _round(_vec(o, v), 6), "origin_m": _round(o, 9)}
+def _pattern_plane(d, plane):
+    """Plane for pattern directions. A face parallel to a base plane stands for that base plane (same directions and
+    the same model coordinates for the center)."""
+    if not is_face_spec(plane):
+        return resolve_plane(d, plane)
+    _, info = find_face(d, plane)
+    axis = face_aligned_axis(info["_normal"])
+    if axis is None:
+        raise ValueError("patterns on inclined faces are not supported; use a base plane or a reference plane "
+                         "parallel to the face")
+    return resolve_plane(d, ("right", "front", "top")[axis])
 
 
 def _to_3d(d, pl, uv):
@@ -159,15 +170,17 @@ def hole(app, document, positions, diameter: float | None = None, plane="top", o
                 # Everything of one attempt is rolled back before the next direction is tried, and rebuilt: deleting
                 # a failed hole also disconnects its HoleData and its (offset) sketch plane.
                 tries = _Undo()
-                pl = _plane(d, tries, plane, offset, s)
+                # hole data first: it validates the arguments, and an orphaned face plane can't be deleted
                 hd, data = _hole_data(d, tries, kind, diameter, s, counterbore_diameter, counterbore_depth,
                                       countersink_diameter, countersink_angle, drill_point_angle, thread,
                                       thread_standard, thread_depth)
+                pl, fr = sketch_plane(d, tries, plane, offset, s)
                 ps = tries.add(d.ProfileSets.Add())
                 pr = ps.Profiles.Add(pl)
+                view = drawing_view(pr, fr)
                 for u, v in pts:
-                    pr.Holes2d.Add(u, v)
-                info = _plane_info(pr)
+                    view.Holes2d.Add(u, v)
+                info = plane_info(view, pl, fr)
                 st = pr.End(PROFILE_CLOSED)
                 if st != 0:
                     tries.rollback()
@@ -221,15 +234,16 @@ def pattern(app, document, features: list[str], kind: str = "rectangular", plane
     undo = _Undo()
     with quiet(app):
         try:
-            pl = resolve_plane(d, plane)
+            pl = _pattern_plane(d, plane)
             if kind == "rectangular":
                 if count_u < 1 or count_v < 1 or count_u * count_v < 2:
                     raise ValueError("count_u x count_v must give at least 2 instances")
-                if (count_u > 1 and not spacing_u) or (count_v > 1 and not spacing_v):
-                    raise ValueError("spacing_u / spacing_v are required (> 0) for directions with count > 1")
-                feat = P.AddByRectangularEx(len(feats), feats, pl, int(count_u), int(count_v),
+                if (count_u > 1 and not (spacing_u and spacing_u > 0)) or                         (count_v > 1 and not (spacing_v and spacing_v > 0)):
+                    raise ValueError("spacing_u / spacing_v are required (> 0) for directions with count > 1; "
+                                     "copies go along +u / +v, so to go the other way pattern from the other end")
+                feat = _refused(lambda: P.AddByRectangularEx(len(feats), feats, pl, int(count_u), int(count_v),
                                             (spacing_u or 1.0) * s, (spacing_v or 1.0) * s, 0.0, FIXED_OFFSET, 1,
-                                            SMART_PATTERN)
+                                            SMART_PATTERN))
                 info = {"kind": "rectangular", "count_u": count_u, "count_v": count_v, "spacing_u": spacing_u,
                         "spacing_v": spacing_v, "instances": count_u * count_v}
             elif kind == "circular":
@@ -242,8 +256,8 @@ def pattern(app, document, features: list[str], kind: str = "rectangular", plane
                 full = abs(angle_deg - 360) < 1e-9
                 spacing = math.radians(angle_deg / count if full else angle_deg / (count - 1))
                 axis = _to_3d(d, pl, _pt(center, s, "center"))
-                feat = P.AddByCircularEx(len(feats), feats, pl, int(count), spacing, axis, FIXED_OFFSET, 1,
-                                         not full, SMART_PATTERN)
+                feat = _refused(lambda: P.AddByCircularEx(len(feats), feats, pl, int(count), spacing, axis,
+                                                          FIXED_OFFSET, 1, not full, SMART_PATTERN))
                 info = {"kind": "circular", "count": count, "angle_deg": angle_deg,
                         "spacing_deg": round(math.degrees(spacing), 6), "center": list(center)}
             else:
@@ -265,8 +279,8 @@ def mirror(app, document, features: list[str], plane="right", offset: float = 0.
     undo = _Undo()
     with quiet(app):
         try:
-            pl = _plane(d, undo, plane, offset, s)
-            feat = d.Models.Item(1).MirrorCopies.Add(pl, len(feats), feats)
+            pl, _ = sketch_plane(d, undo, plane, offset, s)
+            feat = _refused(lambda: d.Models.Item(1).MirrorCopies.Add(pl, len(feats), feats))
             _check(d, undo, feat, "The mirrored copies must touch the body.")
             return {"document": safe(d, "Name"), "feature": safe(feat, "Name"), "kind": "mirror",
                     "status": _status_name(safe(feat, "Status")), "mirror_plane": safe(pl, "Name"),
