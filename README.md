@@ -129,6 +129,7 @@ With Solid Edge running and a part open:
 .\.venv\Scripts\python tests\test_features.py --stdio   # holes, patterns, mirror on a NEW plate, exact volumes, closes it
 .\.venv\Scripts\python tests\test_faces.py --stdio      # features on all six faces + an inclined face, associativity
 .\.venv\Scripts\python tests\test_sketch_dims.py --stdio # named sketch dimensions, resized via se_set_variable
+.\.venv\Scripts\python tests\test_real_files.py --stdio # read-only tools on 17 Siemens training files (see its docstring)
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 ```

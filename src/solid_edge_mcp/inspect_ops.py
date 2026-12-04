@@ -160,7 +160,10 @@ def feature_tree(app, document=None, include_ref_planes: bool = False) -> dict:
     d = resolve_document(app, document)
     t = safe(d, "Type")
     if t not in PART_LIKE:
-        raise ValueError(f"feature_tree needs a part/sheet metal document; {safe(d, 'Name')} is {DOC_TYPES.get(t, t)}")
+        hint = (" (use se_assembly_occurrences / se_list_relations)" if t in ASSEMBLY_LIKE else
+                " (use se_drawing_info)" if t == 2 else "")
+        raise ValueError(f"feature_tree needs a part/sheet metal document; {safe(d, 'Name')} is "
+                         f"{DOC_TYPES.get(t, t)}{hint}")
     feats = []
     for i, f in items(d.DesignEdgebarFeatures):
         ctype = com_type(f)

@@ -55,7 +55,7 @@ Safety: the user's own open documents may hold unsaved work. Create new document
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.2")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.3")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)

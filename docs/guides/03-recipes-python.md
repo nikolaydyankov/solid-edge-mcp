@@ -360,6 +360,15 @@ renders the model itself when the viewport is not live:
 * **Overwrite dialog.** `SaveCopyAs` onto an existing file pops "This file exists. Do you want to overwrite it?"
   and blocks COM until someone answers it. Export to a path that doesn't exist yet (`tempfile.mkdtemp()` +
   a file name), with `app.DisplayAlerts = False` around the call.
+* **Export log.** An STL export also writes `<name>.log` next to the file (translation report: STL units inch,
+  tolerance 0.05, binary). Remove the whole temp folder afterwards, not just the STL.
+* **Bodies.** `Model.Body` raises E_FAIL for a model without a usable solid (seen in the JigSaw training
+  assembly); skip it and keep the other models.
+* **Edge cost.** Reading B-rep edges costs ~2 ms each over COM (`Edges.Item(i)` + `GetStrokeData`): 11k edges
+  in the JigSaw took 25 s while its 23 STL exports took 3 s. Past a budget the server draws crease edges
+  from the mesh instead (shared triangle edges whose normals differ by > 35°, plus open edges).
+* **Hidden components.** An assembly saved with every occurrence `Visible = False` (and unloaded,
+  `OccurrenceDocument` None) gives an empty window capture; the result says so.
 * **Drawing.** Pure Pillow (no numpy): each triangle's depth plane is evaluated over its bounding box with
   `ImageMath.lambda_eval` on x/y ramp images, so a per-pixel depth buffer costs C speed. A painter's algorithm
   (sort by depth) is not enough: parts that touch or cross (a pin head on a plate) come out jagged.

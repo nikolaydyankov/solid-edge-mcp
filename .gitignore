@@ -17,3 +17,6 @@ Thumbs.db
 # Siemens SDK help mirrors (copyrighted; regenerate with tools/crawl_sdk.py)
 docs/sdk-2022/
 docs/sdk-107/
+
+# local test files (copies of Solid Edge sample/real files)
+scratchpad/

@@ -6,6 +6,7 @@ import contextlib
 import io
 import math
 import os
+import shutil
 import tempfile
 import time
 import traceback
@@ -152,8 +153,9 @@ def _draft_screenshot(d, win, fit: bool, max_size: int, save_to: str | None, she
     target = _sheet(d, sheet)
     names = [safe(s, "Name") for s in _working_sheets(d)]
     page_no = names.index(safe(target, "Name")) if safe(target, "Name") in names else 0
-    fd, tmp = tempfile.mkstemp(suffix=".pdf", prefix="se_mcp_")
-    os.close(fd)
+    # a fresh folder: exporting onto an existing file can raise a modal "overwrite?" dialog
+    tmpdir = tempfile.mkdtemp(prefix="se_mcp_")
+    tmp = os.path.join(tmpdir, "sheets.pdf")
     try:
         with quiet(d.Application):
             d.SaveCopyAs(tmp)
@@ -171,8 +173,7 @@ def _draft_screenshot(d, win, fit: bool, max_size: int, save_to: str | None, she
         finally:
             pdf.close()
     finally:
-        with contextlib.suppress(OSError):
-            os.remove(tmp)
+        shutil.rmtree(tmpdir, ignore_errors=True)
     png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)), margin=0.01)
     meta = {"document": safe(d, "Name"), "sheet": safe(target, "Name"), "bytes": len(png)}
     _save_png(png, meta, save_to)
@@ -181,6 +182,7 @@ def _draft_screenshot(d, win, fit: bool, max_size: int, save_to: str | None, she
 
 # ---------------------------------------------------------------- offscreen model screenshots
 MAX_RENDER_PARTS = 300
+BREP_EDGE_BUDGET = 1500  # per screenshot; ~3 s of COM calls
 TINY = (320, 240)  # a window capture smaller than this means Solid Edge is minimized
 
 
@@ -194,7 +196,8 @@ def _part_geometry(pd, cache: dict):
     from solid_edge_mcp import render
 
     tris, edges = [], []
-    bodies = [m.Body for _, m in items(pd.Models)] if safe(pd, "Models") is not None else []
+    # a model without a usable solid (surfaces/construction only) raises on .Body: skip it, keep the others
+    bodies = [b for b in (safe(m, "Body") for _, m in items(pd.Models)) if b is not None]         if safe(pd, "Models") is not None else []
     if bodies:
         # a path that doesn't exist yet (an existing file makes Solid Edge ask "overwrite?" in a modal dialog), and
         # alerts off as a second guard
@@ -204,11 +207,8 @@ def _part_geometry(pd, cache: dict):
             with quiet(pd.Application):
                 pd.SaveCopyAs(tmp)
             raw = render.read_stl(Path(tmp).read_bytes())
-        finally:
-            with contextlib.suppress(OSError):
-                os.remove(tmp)
-            with contextlib.suppress(OSError):
-                os.rmdir(tmpdir)
+        finally:  # the export also writes model.log next to the STL
+            shutil.rmtree(tmpdir, ignore_errors=True)
         lo, hi = [1e30] * 3, [-1e30] * 3
         for b in bodies:
             with contextlib.suppress(Exception):
@@ -224,8 +224,24 @@ def _part_geometry(pd, cache: dict):
             off = [lo[i] - sl[i] * sc for i in range(3)]
             tris = [tuple(tuple(p[i] * sc + off[i] for i in range(3)) for p in t) for t in raw]
             tol = max(1e-6, math.dist(lo, hi) / 1500)
+            # exact B-rep edges cost two COM calls each (~2 ms); past the budget, take crease edges from the mesh
+            n_edges = 0
             for b in bodies:
-                for _, e in items(b.Edges(1)):
+                with contextlib.suppress(Exception):
+                    n_edges += b.Edges(1).Count
+            left = cache.setdefault("_brep_edge_budget", BREP_EDGE_BUDGET)
+            if n_edges > left:
+                cache["_mesh_edge_parts"] = cache.get("_mesh_edge_parts", 0) + 1
+                edges = render.feature_edges(tris)
+                bodies = []
+            else:
+                cache["_brep_edge_budget"] = left - n_edges
+            for b in bodies:
+                try:
+                    body_edges = list(items(b.Edges(1)))
+                except Exception:  # noqa: BLE001
+                    continue
+                for _, e in body_edges:
                     with contextlib.suppress(Exception):
                         n, pts, _ = e.GetStrokeData(tol, 0, [0.0], [0.0])
                         edges.append([tuple(pts[3 * i:3 * i + 3]) for i in range(n)])
@@ -238,6 +254,24 @@ def _xf(chain, p):
         p = (p[0] * m[0] + p[1] * m[4] + p[2] * m[8] + m[12], p[0] * m[1] + p[1] * m[5] + p[2] * m[9] + m[13],
              p[0] * m[2] + p[1] * m[6] + p[2] * m[10] + m[14])
     return p
+
+
+def _hidden_note(d) -> str | None:
+    """Why an assembly image may be empty or incomplete: hidden (Visible = False) top-level components."""
+    if safe(d, "Type") not in ASSEMBLY_LIKE:
+        return None
+    total = hidden = 0
+    for _, o in items(d.Occurrences):
+        total += 1
+        hidden += safe(o, "Visible") is False
+    if total == 0:
+        return "the assembly has no components"
+    if hidden == total:
+        return (f"all {total} components are hidden (Visible = False), so there is nothing to show; they have to be "
+                "shown in Solid Edge first")
+    if hidden:
+        return f"{hidden} of {total} top-level components are hidden and not shown"
+    return None
 
 
 def _model_scene(d):
@@ -278,8 +312,9 @@ def _model_scene(d):
         walk(d, [])
     else:
         raise ValueError(f"{safe(d, 'Name')}: model screenshots need a part or an assembly")
+    note["mesh_edge_parts"] = cache.get("_mesh_edge_parts", 0)
     if not any(m[0] for m in meshes):
-        raise ValueError(f"{safe(d, 'Name')} has no geometry to show yet")
+        raise ValueError(f"{safe(d, 'Name')}: {_hidden_note(d) or 'there is no geometry to show yet'}")
     return meshes, edges, note
 
 
@@ -298,10 +333,17 @@ def _model_screenshot(d, view: str, max_size: int, reason: str) -> tuple[bytes, 
     png = _crop_and_scale(png, max(128, min(int(max_size), 2048)))
     meta = {"document": safe(d, "Name"), "view": meta_view, "renderer": "model", "reason": reason,
             "triangles": sum(len(m[0]) for m in meshes), "seconds": round(time.time() - t, 2), "bytes": len(png)}
+    if note["mesh_edge_parts"]:
+        meta["edges"] = (f"approximated from the mesh for {note['mesh_edge_parts']} part(s) (too many exact edges to "
+                         "read quickly)")
     if safe(d, "Type") in ASSEMBLY_LIKE:
         meta["parts_drawn"] = note["parts"]
-        if note.get("truncated"):
-            meta["note"] = f"only the first {MAX_RENDER_PARTS} part occurrences were drawn"
+        notes = [f"only the first {MAX_RENDER_PARTS} part occurrences were drawn"] if note.get("truncated") else []
+        hidden = _hidden_note(d)
+        if hidden:
+            notes.append(hidden)
+        if notes:
+            meta["note"] = "; ".join(notes)
     return png, meta
 
 
@@ -368,6 +410,9 @@ def screenshot(app, document=None, view: str = "current", fit: bool = True, max_
     else:
         png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)))
         meta = {"document": safe(d, "Name"), "view": view, "renderer": "window", "bytes": len(png)}
+        hidden = _hidden_note(d)
+        if hidden:
+            meta["note"] = hidden
     _save_png(png, meta, save_to)
     return png, meta
 

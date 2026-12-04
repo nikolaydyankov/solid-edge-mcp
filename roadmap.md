@@ -30,6 +30,10 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   dimensions (size, position from the base planes) and horizontal/vertical/tangent relations; a shape `name`
   gives readable variables (`plate_width`, `plate_x`) to change with `se_set_variable`. Test:
   `tests/test_sketch_dims.py`.
+- [x] **v0.6.3 Real files (read-only)** — the read-only tools and both screenshot renderers run on 17 of the
+  Siemens training files (parts in mm and inch, sheet metal, assemblies up to the 26-part JigSaw, drawings);
+  files are checked unchanged afterwards. Fixes: bodies without a solid skipped, hidden components explained,
+  temp-folder leak, mesh edges for big models. Test: `tests/test_real_files.py`.
 
 ## Next
 
@@ -52,7 +56,8 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 - [ ] Synchronous modelling support (currently ordered mode only).
 - [ ] Physical properties (mass, centre of gravity) with material assignment.
 - [ ] Event sinks for change notifications.
-- [ ] Hardening on real user files (large assemblies, families of parts, read-only/managed files).
+- [ ] Hardening on real user files, beyond the training files: very large assemblies, families of parts,
+  broken references, read-only/managed files, the modelling tools on existing parts.
 
 ## Known limitations
 
@@ -66,7 +71,9 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 - `se_pattern` / `se_mirror` can't copy a hole made from several positions (Solid Edge merges the extra positions
   into the hole as a user-defined pattern). Patterns on inclined faces are not supported.
 - Offscreen model screenshots (Solid Edge minimized) are flat-shaded, without materials, colours from the file or
-  reference geometry; curved faces are as fine as the STL export. Assemblies render up to 300 parts.
+  reference geometry; curved faces are as fine as the STL export. Assemblies render up to 300 parts. Past
+  ~1500 exact edges the rest come from the mesh (creases), and big assemblies take ~10 s (JigSaw: 26 parts,
+  72k triangles, 11.5 s).
 - Holes: no inch thread tables tested, no hole callouts on drawings yet, no from-to / through-next extents.
 - `CheckInterference` unusable from pywin32.
 - Never run makepy/gencache for Solid Edge type libraries on this machine (it changes COM call behaviour); the
@@ -76,7 +83,9 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 
 Gaps found in a review of v0.1–v0.5. These are about using the server on real work, not about missing tools.
 
-1. **Only tested on geometry it built itself.** Every test builds its own simple part. Real files (families of
+1. ~~**Only tested on geometry it built itself.**~~ Read-only tools now tested on the Siemens training files
+   (v0.6.3); still open: the user's own files, families of parts, broken references, managed files.
+   Originally: every test built its own simple part. Real files (families of
    parts, broken references, large assemblies, managed/read-only files) are untested. Move the "Hardening on real
    user files" item earlier: run the read-only tools against a few real files first.
 2. **Ordered modelling only.** Users who model mostly in synchronous mode can't use the modelling tools on their
@@ -93,4 +102,4 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    runs all of them, to catch regressions as the server grows.
 
 Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → ~~sketch dimensions and
-constraints (v0.6.2)~~ → read-only tests against real files. Drawing content (v0.7) and interference checks (v0.8) can follow.
+constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~. Drawing content (v0.7) and interference checks (v0.8) can follow.

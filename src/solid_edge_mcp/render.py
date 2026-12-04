@@ -77,6 +77,25 @@ def bounds(points) -> tuple:
     return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
 
 
+def feature_edges(tris, angle_deg: float = 35.0) -> list:
+    """Edges of a triangle mesh where the surface creases (neighbouring triangles meet at more than angle_deg) or
+    that border a single triangle, as 2-point polylines. A stand-in for the B-rep edges when reading those over COM
+    would take too long (two calls per edge)."""
+    cos_t = math.cos(math.radians(angle_deg))
+    adj = {}
+    for t in tris:
+        n = _cross(_sub(t[1], t[0]), _sub(t[2], t[0]))
+        ln = math.sqrt(_dot(n, n))
+        if ln == 0:
+            continue
+        n = (n[0] / ln, n[1] / ln, n[2] / ln)
+        ks = [(round(p[0], 9), round(p[1], 9), round(p[2], 9)) for p in t]
+        for i in range(3):
+            a, b = ks[i], ks[(i + 1) % 3]
+            adj.setdefault((a, b) if a < b else (b, a), []).append(n)
+    return [[a, b] for (a, b), ns in adj.items() if len(ns) != 2 or _dot(ns[0], ns[1]) < cos_t]
+
+
 # ---------------------------------------------------------------- render
 def render(meshes, edges, view: str = "iso", size: int = 1024, eye=None, up=None) -> bytes:
     """meshes: [(triangles, rgb)], edges: [polyline points] (model coordinates, any consistent unit).
