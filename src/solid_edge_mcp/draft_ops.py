@@ -165,6 +165,13 @@ def view_brief(v, index=None, units="mm") -> dict:
     if safe(cps, "Count", 0):
         out["cutting_planes"] = [{"label": safe(cp, "Caption"), "section_view": safe(safe(cp, "SectionView"), "Name")}
                                  for _, cp in items(cps)]
+    if safe(v, "RevolvedSection"):
+        out["revolved_section"] = True
+    if safe(v, "SectionOnly"):
+        out["section_only"] = True
+    bos = safe(v, "BrokenOutSectionProfiles")
+    if safe(v, "IsBrokenOutSectionTarget") or safe(bos, "Count", 0):
+        out["broken_out_sections"] = safe(bos, "Count", 0)
     if index is not None:
         out = {"index": index, **out}
     if vv is not None:
@@ -432,12 +439,13 @@ def _obstacles(d, sh, exclude=()):
     right, top = _title_block(sh)
     if sh.SheetSetup.SheetHeight > 0.15:
         boxes.append((right - 0.15, 0.0, right, top))
-    if safe(d.ActiveSheet, "Name") == safe(sh, "Name"):   # parts lists don't report their sheet: the active one
-        for _, pl in items(d.PartsLists):
-            if safe(pl, "Name") not in exclude:
-                b = _parts_list_box(pl)
-                if b:
-                    boxes.append(b)
+    if safe(d.ActiveSheet, "Name") == safe(sh, "Name"):   # tables don't report their sheet: the active one
+        for coll in (safe(d, "PartsLists"), safe(d, "HoleTables2")):
+            for _, pl in (items(coll) if safe(coll, "Count", 0) else []):
+                if safe(pl, "Name") not in exclude:
+                    b = _parts_list_box(pl)
+                    if b:
+                        boxes.append(b)
     return boxes
 
 
@@ -491,10 +499,17 @@ def _aligned_spot(d, sh, pv, sv, u):
     return k0, False
 
 
+SECTION_TYPES = {"standard": 0, "revolved": 1}   # DraftSectionViewType
+
+
 def _add_section(d, sh, pv, line, direction: str | None, position,
-                 scale: float | None = None) -> tuple[Any, list[str]]:
+                 scale: float | None = None, section_type: str = "standard",
+                 section_only: bool = False) -> tuple[Any, list[str]]:
     """Cutting plane on parent view pv along `line` (paper mm points) and its section view, placed aligned with
-    the parent on the side the drawing standard puts it (first angle: the side the arrows point to)."""
+    the parent on the side the drawing standard puts it (first angle: the side the arrows point to).
+    section_type "revolved" turns the cut face into the parent's plane; section_only shows just the cut faces."""
+    if section_type not in SECTION_TYPES:
+        raise ValueError(f"section_type must be one of {list(SECTION_TYPES)}")
     if not line or len(line) < 2:
         raise ValueError("section_line needs at least 2 points [x, y] (paper mm)")
     if direction is not None and direction not in SIGHT:
@@ -529,9 +544,11 @@ def _add_section(d, sh, pv, line, direction: str | None, position,
                 raise ValueError(f"section_direction {direction!r} runs along the cutting line; look across it")
             if dot < 0:
                 cp.ViewSide = RIGHT_SIDE
-        sv = cp.CreateView(0)
+        sv = cp.CreateView(SECTION_TYPES[section_type])
         if scale is not None:
             sv.ScaleFactor = float(scale)
+        if section_only:
+            sv.SectionOnly = True
         sv.Update()
     except Exception:
         _delete_cutting_plane(d, cp)
@@ -667,13 +684,17 @@ def drawing_info(app, document=None, sheet=None, units: str = "mm") -> dict:
     pls = [_parts_list_brief(pl, i, max_rows=50) for i, pl in items(d.PartsLists)]
     if pls:
         out["parts_lists"] = pls
+    hts = [_hole_table_brief(t, i, max_rows=50) for i, t in items(d.HoleTables2)] if         safe(safe(d, "HoleTables2"), "Count", 0) else []
+    if hts:
+        out["hole_tables"] = hts
     return out
 
 
 def add_view(app, document=None, sheet=None, model: str | None = None, orientation: str | None = None,
              parent: str | None = None, fold: str | None = None, position=None, scale: float | None = None,
              detail_center=None, detail_radius: float | None = None, section_line=None,
-             section_direction: str | None = None, units: str = "mm") -> dict:
+             section_direction: str | None = None, units: str = "mm", section_type: str = "standard",
+             section_only: bool = False) -> dict:
     """Base view (model + orientation), folded/projected view (parent + fold direction or principal orientation),
     detail view (parent + detail_center + detail_radius, paper mm) or section view (parent + section_line)."""
     d = _draft(app, document)
@@ -687,7 +708,8 @@ def add_view(app, document=None, sheet=None, model: str | None = None, orientati
             if section_line is not None:
                 if detail_center is not None:
                     raise ValueError("give either section_line or detail_center, not both")
-                v, warnings = _add_section(d, sh, pv, section_line, section_direction, pos, scale)
+                v, warnings = _add_section(d, sh, pv, section_line, section_direction, pos, scale, section_type,
+                                           section_only)
             elif detail_center is not None:
                 if not detail_radius:
                     raise ValueError("detail_radius (paper mm) is required for a detail view")
@@ -739,11 +761,73 @@ def add_view(app, document=None, sheet=None, model: str | None = None, orientati
     return out
 
 
+def _delete_broken_out(d, bo):
+    """BrokenOutSectionProfile has no Delete; deleting its profile through the select set removes it."""
+    ss = d.SelectSet
+    ss.RemoveAll()
+    ss.Add(bo.Profile)
+    ss.Delete()
+
+
+def _add_broken_out(d, v, points, depth: float):
+    """Broken-out section on view v: a closed profile (2 points = rectangle corners, more = polygon; sheet m) cut
+    `depth` (model m) into the view from its front."""
+    if depth is None or depth <= 0:
+        raise ValueError("broken_out_depth (> 0, model units from the front of the view) is required")
+    if len(points) == 2:
+        (ax, ay), (bx, by) = points
+        if abs(ax - bx) < 1e-4 or abs(ay - by) < 1e-4:
+            raise ValueError("broken_out rectangle corners must differ in x and y")
+        points = [(ax, ay), (bx, ay), (bx, by), (ax, by)]
+    elif len(points) < 3:
+        raise ValueError("broken_out needs 2 corner points (rectangle) or 3+ polygon points, paper mm")
+    x0, y0, x1, y1 = v.Range()
+    if not any(x0 <= x <= x1 and y0 <= y <= y1 for x, y in points):
+        raise ValueError(f"the broken_out profile lies outside {safe(v, 'Name')} (box {[_mm(c) for c in (x0, y0, x1, y1)]}"
+                         " paper mm)")
+    bo = v.BrokenOutSectionProfiles.Add(v)
+    try:
+        p = bo.Profile
+        p.BeginEdit()
+        L = p.Lines2d
+        n = len(points)
+        for i in range(n):
+            a, b = points[i], points[(i + 1) % n]
+            L.AddBy2Points(a[0], a[1], b[0], b[1])
+        for i in range(1, n + 1):
+            p.Relations2d.AddKeypoint(L.Item(i), 1, L.Item(i % n + 1), 0)
+        p.EndEdit()
+        bo.Depth = float(depth)
+        v.Update()
+    except Exception:
+        try:
+            _delete_broken_out(d, bo)
+        except Exception:  # noqa: BLE001
+            pass
+        raise
+    return bo
+
+
 def edit_view(app, document=None, view=None, sheet=None, position=None, scale: float | None = None,
-              caption: str | None = None, show_caption: bool | None = None, units: str = "mm") -> dict:
+              caption: str | None = None, show_caption: bool | None = None, units: str = "mm",
+              broken_out=None, broken_out_depth: float | None = None, remove_broken_out: bool = False) -> dict:
     d = _draft(app, document)
     sh, v = _view(d, view, sheet)
+    s = _scale(units)
+    notes = []
     with quiet(app):
+        if remove_broken_out:
+            bos = [bo for _, bo in items(v.BrokenOutSectionProfiles)]
+            for bo in bos:
+                _delete_broken_out(d, bo)
+            v.Update()
+            notes.append(f"removed {len(bos)} broken-out section(s)")
+        if broken_out is not None:
+            if not safe(v, "ModelLink"):
+                raise ValueError(f"{safe(v, 'Name')} shows no model")
+            _add_broken_out(d, v, [(p[0] / 1000.0, p[1] / 1000.0) for p in broken_out],
+                            None if broken_out_depth is None else broken_out_depth * s)
+            notes.append(f"broken-out section cut {broken_out_depth:g} {units} deep")
         if scale is not None:
             v.ScaleFactor = float(scale)
         if position is not None:
@@ -754,8 +838,10 @@ def edit_view(app, document=None, view=None, sheet=None, position=None, scale: f
                 show_caption = True
         if show_caption is not None:
             v.DisplayCaption = bool(show_caption)
-    return {"sheet": safe(sh, "Name"),
-            "views": [view_brief(x, i, units) for i, x in enumerate(_views(sh), 1)]}
+    out = {"sheet": safe(sh, "Name"), "views": [view_brief(x, i, units) for i, x in enumerate(_views(sh), 1)]}
+    if notes:
+        out["done"] = notes
+    return out
 
 
 def delete_view(app, document=None, view=None, sheet=None) -> dict:
@@ -957,6 +1043,101 @@ def _place(v, dm, kind1, e1, orientation, side, offset):
         dm.TrackDistance = target - rx
 
 
+CALLOUT_CODES = (("%DI", "⌀"), ("%RT", "\n"), ("%DG", "°"))   # property-text symbols -> plain text
+
+
+def _callout_brief(b, element=None) -> dict:
+    raw = safe(b, "BalloonDisplayedText") or ""
+    text = raw
+    for code, ch in CALLOUT_CODES:
+        text = text.replace(code, ch)
+    out = {"text": " ".join(text.split(" ")).strip()}
+    if element:
+        out["element"] = element
+    try:
+        out["range_mm"] = [_mm(c) for c in b.Range()]
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _circles(v, spec):
+    """[(id, element)] of the circles/arcs named by spec (one id or a list), or every circle of the view."""
+    if spec is None:
+        return [(f"circle:{i}", c) for i, c in items(v.DVCircles2d)]
+    out = []
+    for one in (spec if isinstance(spec, (list, tuple)) else [spec]):
+        k, e = _element(v, one)
+        if k == "line":
+            raise ValueError(f"{one}: hole callouts and centre marks need a circle or arc")
+        out.append((str(one), e))
+    return out
+
+
+def _hole_callouts(d, sh, v, spec) -> dict:
+    """One callout per hole: at each centre the smallest circle gets a balloon whose text is %HC (Solid Edge fills
+    in the hole callout format of the dimension style for that hole type). Circles that are not holes give an
+    empty callout and are skipped (or rejected when named explicitly)."""
+    by_centre = {}
+    for cid, c in _circles(v, spec):
+        cx, cy = c.GetCenterPoint()
+        key = (round(cx, 6), round(cy, 6))
+        if key not in by_centre or c.Radius < by_centre[key][1].Radius:
+            by_centre[key] = (cid, c)
+    made, skipped = [], []
+    try:
+        for cid, c in by_centre.values():
+            cx, cy = v.ViewToSheet(*c.GetCenterPoint())
+            r = float(c.Radius) * float(safe(v, "ScaleFactor", 1.0) or 1.0)
+            b = sh.Balloons.AddByTerminator(c.Reference, cx + r * 0.7071, cy + r * 0.7071, 0, False)
+            b.Callout = 1
+            b.BalloonText = "%HC"
+            if not (safe(b, "BalloonDisplayedText") or "").strip():
+                b.Delete()
+                if spec is not None:
+                    raise ValueError(f"{cid} is not a hole made by a hole feature (empty hole callout); use "
+                                     "kind diameter for plain circles")
+                skipped.append(cid)
+                continue
+            made.append((b, cid))
+    except Exception:
+        for b, _ in made:
+            try:
+                b.Delete()
+            except Exception:  # noqa: BLE001
+                pass
+        raise
+    boxes = _arrange_balloons(d, sh, v, [b for b, _ in made], callout=True)
+    out = {"view": safe(v, "Name"), "sheet": safe(sh, "Name"), "callouts": []}
+    for b, cid in made:
+        cb = _callout_brief(b, cid)
+        cb.pop("range_mm", None)
+        if id(b) in boxes:
+            cb["text_box_mm"] = [_mm(c) for c in boxes[id(b)]]
+        else:
+            cb["note"] = "no free spot around the view: left on the hole"
+        out["callouts"].append(cb)
+    if skipped:
+        out["skipped_not_holes"] = skipped
+    if not made:
+        out["note"] = "no hole-feature circles in this view (holes show as circles in the view along their axis)"
+    return out
+
+
+def _center_marks(sh, v, spec) -> dict:
+    if spec is None:
+        raise ValueError("element1 is required for center_mark: a circle/arc id or a list of them (or use kind "
+                         "centerlines for the whole view)")
+    m0 = safe(sh.CenterMarks, "Count", 0)
+    done = []
+    for cid, c in _circles(v, spec):
+        cx, cy = v.ViewToSheet(*c.GetCenterPoint())
+        sh.CenterMarks.AddByCenter(c.Reference, cx, cy, 0, True)
+        done.append(cid)
+    return {"view": safe(v, "Name"), "sheet": safe(sh, "Name"), "center_marks_on": done,
+            "center_marks_added": safe(sh.CenterMarks, "Count", 0) - m0}
+
+
 def add_dimension(app, document=None, view=None, kind: str = "distance", element1=None, element2=None,
                   offset: float | None = None, sheet=None, units: str = "mm", orientation: str | None = None,
                   side: str | None = None) -> dict:
@@ -969,6 +1150,14 @@ def add_dimension(app, document=None, view=None, kind: str = "distance", element
         raise ValueError("orientation must be horizontal, vertical or aligned")
     if side not in (None, "above", "below", "left", "right"):
         raise ValueError("side must be above, below, left or right")
+    if kind == "hole_callout":
+        with quiet(app):
+            return _hole_callouts(d, sh, v, element1)
+    if kind == "center_mark":
+        with quiet(app):
+            return _center_marks(sh, v, element1)
+    if isinstance(element1, (list, tuple)):
+        raise ValueError("a list of elements is only accepted for hole_callout and center_mark")
     if kind in ("centerlines", "model"):
         n0, m0, l0 = D.Count, safe(sh.CenterMarks, "Count", 0), safe(sh.CenterLines, "Count", 0)
         with quiet(app):
@@ -1046,7 +1235,8 @@ def add_dimension(app, document=None, view=None, kind: str = "distance", element
                     k2, e2 = _element(v, element2)
                     distance(k1, e1, k2, e2, None if orientation == "aligned" else orientation)
                 else:
-                    raise ValueError("kind must be length, diameter, radius, distance, overall, centerlines or model")
+                    raise ValueError("kind must be length, diameter, radius, distance, overall, centerlines, center_mark, "
+                                     "hole_callout or model")
             off = (10.0 if offset is None else offset) / 1000.0
             for dm, k, e, orient in created:
                 if orient in ORIENTATION:
@@ -1102,6 +1292,10 @@ def _parts_list_box(pl):
     return x0, y0, x0 + w, y0 + h
 
 
+def _col_header(c, i=None):
+    return safe(c, "Header") or safe(c, "HeaderRowValue") or (f"column {i}" if i else None)
+
+
 def _parts_list_brief(pl, index, max_rows=200) -> dict:
     cols = [(i, c) for i, c in items(pl.Columns) if safe(c, "Show", True)]
     rows = []
@@ -1111,12 +1305,12 @@ def _parts_list_brief(pl, index, max_rows=200) -> dict:
         row = {}
         for ci, c in cols:
             try:
-                row[safe(c, "Header") or f"column {ci}"] = safe(pl.Cell(ri, ci), "value")
+                row[_col_header(c, ci)] = safe(pl.Cell(ri, ci), "value")
             except Exception:  # noqa: BLE001
                 pass
         rows.append(row)
     out = {"index": index, "name": safe(pl, "Name"), "row_count": safe(pl.Rows, "Count"),
-           "columns": [safe(c, "Header") for _, c in cols], "rows": rows,
+           "columns": [_col_header(c, i) for i, c in cols], "rows": rows,
            "anchor": ANCHOR.get(safe(pl, "AnchorPoint"), safe(pl, "AnchorPoint")),
            "up_to_date": safe(pl, "IsUpToDate")}
     try:
@@ -1144,11 +1338,15 @@ def _balloon_brief(b) -> dict:
     return out
 
 
-def _arrange_balloons(d, sh, v, balloons):
+def _arrange_balloons(d, sh, v, balloons, callout: bool = False) -> dict:
     """Put balloons on a ring just outside view v, each near the direction of the part it points at, clear of
-    the other views, the title block, parts lists and each other (Solid Edge stacks auto-balloons)."""
+    the other views, the title block, parts lists and each other (Solid Edge stacks auto-balloons).
+    callout=True: the balloons are callouts sitting on their terminator; Move does not move them, so a leader is
+    switched on and its end vertex (where the text starts, vertically centred) is put on the ring.
+    Returns {id(balloon): text box (sheet m)} for the ones placed."""
+    boxes: dict = {}
     if not balloons:
-        return
+        return boxes
     x0, y0, x1, y1 = v.Range()
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     obstacles = _obstacles(d, sh, exclude=(safe(v, "Name"),))
@@ -1200,8 +1398,14 @@ def _arrange_balloons(d, sh, v, balloons):
         if choice is None:
             continue
         px, py, box = choice
-        b.Move((bx0 + bx1) / 2, (by0 + by1) / 2, px, py)
+        if callout:
+            b.Leader = True
+            b.AddVertex(px - bw / 2, py, 0.0)
+        else:
+            b.Move((bx0 + bx1) / 2, (by0 + by1) / 2, px, py)
         placed.append(box)
+        boxes[id(b)] = box
+    return boxes
 
 
 def _free_table_spot(d, sh, pl):
@@ -1230,9 +1434,85 @@ def _free_table_spot(d, sh, pl):
     return (best[1], best[2]) if best else None
 
 
+def _saved_settings(table, name):
+    """Exact saved-settings name (case-insensitive match) or an error listing them."""
+    try:
+        n, names = table.GetListOfSavedSettings(0, [])
+        names = [str(x) for x in (names or ())]
+    except Exception:  # noqa: BLE001
+        names = []
+    for x in names:
+        if x.lower() == str(name).lower():
+            return x
+    raise ValueError(f"no saved settings {name!r}; available: {names}")
+
+
+def _parts_list_options(pl, columns=None, item_start=None, item_increment=None) -> list[str]:
+    done = []
+    if columns is not None:
+        cols = [(i, c) for i, c in items(pl.Columns)]
+        heads = {(_col_header(c, i) or "").lower(): c for i, c in cols}
+        want = [str(x).lower() for x in columns]
+        missing = [x for x, w in zip(columns, want) if w not in heads]
+        if missing:
+            raise ValueError(f"no column(s) {missing}; columns: {[_col_header(c, i) for i, c in cols]}")
+        for h, c in heads.items():
+            c.Show = h in want
+        done.append(f"columns shown: {columns}")
+    if item_start is not None:
+        pl.ItemNumberStart = int(item_start)
+        done.append(f"item numbers start at {item_start}")
+    if item_increment is not None:
+        pl.ItemNumberIncrement = int(item_increment)
+        done.append(f"item numbers step {item_increment}")
+    if done:
+        pl.Update()
+    return done
+
+
 def parts_list(app, document=None, action: str = "add", view=None, sheet=None, balloons: bool = True,
-               position=None, index: int | None = None) -> dict:
+               position=None, index: int | None = None, saved_settings: str | None = None,
+               columns: list[str] | None = None, item_start: int | None = None,
+               item_increment: int | None = None) -> dict:
     d = _draft(app, document)
+    if action in ("edit", "balloons"):
+        n = d.PartsLists.Count
+        if n == 0:
+            raise ValueError("the drawing has no parts list yet (action add)")
+        if index is None and n == 1:
+            index = 1
+        if index is None or not 1 <= index <= n:
+            raise ValueError(f"index (1..{n}) of the parts list is required (see se_drawing_info)")
+        pl = d.PartsLists.Item(index)
+        out: dict[str, Any] = {}
+        with quiet(app):
+            if action == "balloons":
+                sh, v = _view(d, view, sheet)
+                if not safe(v, "ModelLink"):
+                    raise ValueError(f"{safe(v, 'Name')} shows no model")
+                if safe(d.ActiveSheet, "Name") != safe(sh, "Name"):
+                    sh.Activate()
+                pl.Active = True
+                nb = sh.Balloons.Count
+                start, step = safe(pl, "ItemNumberStart"), safe(pl, "ItemNumberIncrement")
+                d.PartsLists.Add(v, "", 1, 0)   # balloons only, linked to the active parts list
+                # adding balloons resets the list's item numbering to 1, 2, ...: put it back
+                if start is not None and (safe(pl, "ItemNumberStart"), safe(pl, "ItemNumberIncrement")) != \
+                        (start, step):
+                    pl.ItemNumberStart = start
+                    pl.ItemNumberIncrement = step
+                pl.Update()
+                new = [sh.Balloons.Item(i) for i in range(nb + 1, sh.Balloons.Count + 1)]
+                _arrange_balloons(d, sh, v, new)
+                out.update(view=safe(v, "Name"), balloons=[_balloon_brief(b) for b in new])
+            done = _parts_list_options(pl, columns, item_start, item_increment)
+            if position is not None:
+                pl.SetOrigin(position[0] / 1000.0, position[1] / 1000.0)
+                done.append("moved")
+        if done:
+            out["done"] = done
+        out["parts_list"] = _parts_list_brief(pl, index)
+        return out
     if action == "delete":
         n = d.PartsLists.Count
         if index is None or not 1 <= index <= n:
@@ -1244,7 +1524,7 @@ def parts_list(app, document=None, action: str = "add", view=None, sheet=None, b
         return {"deleted": name, "parts_lists": [_parts_list_brief(p, i, 0) for i, p in items(d.PartsLists)],
                 "note": "balloons stay on the sheet; delete them in Solid Edge if they are no longer wanted"}
     if action != "add":
-        raise ValueError("action must be add or delete")
+        raise ValueError("action must be add, edit, balloons or delete")
     sh, v = _view(d, view, sheet)
     if not safe(v, "ModelLink"):
         raise ValueError(f"{safe(v, 'Name')} shows no model: a parts list needs a part or assembly view")
@@ -1253,7 +1533,24 @@ def parts_list(app, document=None, action: str = "add", view=None, sheet=None, b
         if safe(d.ActiveSheet, "Name") != safe(sh, "Name"):
             sh.Activate()   # parts lists go on the active sheet
         nb = sh.Balloons.Count
-        pl = d.PartsLists.Add(v, "", 1 if balloons else 0, 1)
+        settings = ""
+        if saved_settings:
+            if d.PartsLists.Count:
+                settings = _saved_settings(d.PartsLists.Item(1), saved_settings)
+            else:   # the list of saved settings comes from a parts list: probe with a temporary one
+                tmp = d.PartsLists.Add(v, "", 0, 1)
+                try:
+                    settings = _saved_settings(tmp, saved_settings)
+                finally:
+                    tmp.Delete()
+        pl = d.PartsLists.Add(v, settings, 1 if balloons else 0, 1)
+        try:
+            done = _parts_list_options(pl, columns, item_start, item_increment)
+        except Exception:   # e.g. an unknown column: leave nothing behind
+            for i in range(sh.Balloons.Count, nb, -1):
+                sh.Balloons.Item(i).Delete()
+            pl.Delete()
+            raise
         pl.AnchorPoint = 3   # lower right: sits on the title block, grows upwards
         if position is not None:
             pl.SetOrigin(position[0] / 1000.0, position[1] / 1000.0)
@@ -1274,6 +1571,110 @@ def parts_list(app, document=None, action: str = "add", view=None, sheet=None, b
     i = d.PartsLists.Count
     out = {"sheet": safe(sh, "Name"), "view": safe(v, "Name"), "parts_list": _parts_list_brief(pl, i),
            "balloons": [_balloon_brief(b) for b in new]}
+    if settings:
+        out["saved_settings"] = settings
+    if done:
+        out["done"] = done
+    if warnings:
+        out["warnings"] = warnings
+    return out
+
+
+# ---------------------------------------------------------------- hole tables
+HOLE_TABLE_TYPES = {"view": 0, "selection": 1}   # HoleTableType igByDrawingView / igByUserSelection
+
+
+def _hole_table_brief(t, index, max_rows=200) -> dict:
+    out = _parts_list_brief(t, index, max_rows)
+    out["type"] = next((k for k, c in HOLE_TABLE_TYPES.items() if c == safe(t, "HoleTableType")),
+                       safe(t, "HoleTableType"))
+    return out
+
+
+def _origin_point(v, spec):
+    """(reference element, keypoint index, sheet point) for a hole table origin: a circle/arc centre, the end of a
+    line nearest the view's lower-left corner, or (default) the lower-left corner of the view outline."""
+    if spec is not None:
+        k, e = _element(v, spec)
+        if k != "line":
+            return e.Reference, 0, v.ViewToSheet(*e.GetCenterPoint())
+        lines = [e]
+    else:
+        lines = [ln for _, ln in items(v.DVLines2d)]
+        if not lines:
+            raise ValueError(f"{safe(v, 'Name')} has no lines for a default origin; give origin (a circle id)")
+    # KeypointIndexConstants: igLineStart 0, igLineEnd 1
+    cands = [(ln, k, v.ViewToSheet(*p)) for ln in lines for k, p in ((0, ln.GetStartPoint()), (1, ln.GetEndPoint()))]
+    ln, k, p = min(cands, key=lambda c: c[2][0] + c[2][1])
+    return ln.Reference, k, p
+
+
+def hole_table(app, document=None, action: str = "add", view=None, sheet=None, holes=None, origin=None,
+               position=None, saved_settings: str | None = None, index: int | None = None) -> dict:
+    d = _draft(app, document)
+    T = d.HoleTables2
+    if action == "delete":
+        n = T.Count
+        if index is None or not 1 <= index <= n:
+            raise ValueError(f"index (1..{n}) of the hole table to delete is required (see se_drawing_info)")
+        t = T.Item(index)
+        name = safe(t, "Name")
+        with quiet(app):
+            t.Delete()
+        return {"deleted": name, "hole_tables": [_hole_table_brief(x, i, 0) for i, x in items(T)]}
+    if action != "add":
+        raise ValueError("action must be add or delete")
+    sh, v = _view(d, view, sheet)
+    if not safe(v, "ModelLink"):
+        raise ValueError(f"{safe(v, 'Name')} shows no model")
+    chosen = _circles(v, holes) if holes is not None else None
+    warnings = []
+    with quiet(app):
+        if safe(d.ActiveSheet, "Name") != safe(sh, "Name"):
+            sh.Activate()   # tables go on the active sheet
+        ref, key, opt = _origin_point(v, origin)
+        settings = "ISO"
+        t = T.Add(settings, HOLE_TABLE_TYPES["selection" if chosen else "view"])
+        try:
+            if saved_settings:
+                settings = _saved_settings(t, saved_settings)
+                if settings != "ISO":
+                    t.Delete()
+                    t = T.Add(settings, HOLE_TABLE_TYPES["selection" if chosen else "view"])
+            t.AddNewXYoriginEx(ref, key)
+            if chosen:
+                for _, c in chosen:
+                    t.AddHole(c.Reference, 1)
+            else:
+                t.AttachDrawingView(v)
+            t.Update()
+            if not safe(t.Rows, "Count", 0):
+                raise ValueError(f"no holes found in {safe(v, 'Name')} (holes show as circles in the view along "
+                                 "their axis; plain circles that are not hole features need holes=[...])")
+            t.AnchorPoint = 3   # lower right, like the parts list: sits on the title block and grows upwards
+            if position is not None:
+                t.SetOrigin(position[0] / 1000.0, position[1] / 1000.0)
+            else:
+                t.SetOrigin(*_title_block(sh))
+                spot = _free_table_spot(d, sh, t)
+                if spot is not None:
+                    t.SetOrigin(*spot)
+                else:
+                    warnings.append("no free spot for the table; give position or use a bigger sheet")
+        except Exception:
+            try:
+                t.Delete()
+            except Exception:  # noqa: BLE001
+                pass
+            raise
+    box = _parts_list_box(t)
+    if box:
+        hits = [safe(x, "Name") for x in _views(sh) if _boxes_overlap(box, tuple(x.Range()))]
+        if hits:
+            warnings.append(f"the hole table overlaps {hits}; move it (position) or the views")
+    out = {"sheet": safe(sh, "Name"), "view": safe(v, "Name"), "saved_settings": settings,
+           "origin_mm": [_mm(opt[0]), _mm(opt[1])], "hole_table": _hole_table_brief(t, T.Count),
+           "note": "X/Y are measured from the origin (marked on the view); the holes are tagged on the view"}
     if warnings:
         out["warnings"] = warnings
     return out

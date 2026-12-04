@@ -32,9 +32,11 @@ SUITES = [
     ("test_sketch_dims", "driving sketch dimensions, edits via variables"),
     ("test_assembly", "place parts, mates/aligns/axial relations"),
     ("test_assembly_advanced", "interference, assembly patterns, subassembly faces, angle/tangent"),
+    ("test_assembly_extras", "rigid sets, centre-plane/gear relations, subassembly interference, curve patterns"),
     ("test_physical", "materials, mass/cog/inertia, assembly totals, clearances"),
     ("test_draft", "drawing views, dimensions, sheets, PDF/DXF"),
     ("test_drawing_content", "sections, centre marks, detail dims, properties, parts list"),
+    ("test_drawing_extras", "hole callouts/tables, revolved/broken-out sections, parts list options"),
     ("test_real_files", "read-only tools on the Siemens training files"),
 ]
 FAIL_LINE = re.compile(r"^\s*\[FAIL\]")

@@ -435,30 +435,88 @@ def list_relations(app, document=None, occurrence=None, units: str = "mm") -> di
     return {"document": safe(asm, "Name"), "count": len(rels), "relations": rels}
 
 
-RELATION_KINDS = ("mate", "align", "axial", "angle", "tangent")
+RELATION_KINDS = ("mate", "align", "axial", "angle", "tangent", "gear", "center_plane", "rigid_set")
+GEAR_TYPES = {"rotary": 0, "rack": 1, "linear": 2}   # Relation3dGearTypeConstants
+GEAR_RATIO_TURNS, GEAR_RATIO_TEETH = 0, 1           # Relation3dGearRatioTypeConstants
 CURVED = {"cylinder", "cone", "sphere", "torus"}
+
+
+def _rigid_set(app, asm, occurrence1, occurrence2, units) -> dict:
+    others = occurrence2 if isinstance(occurrence2, (list, tuple)) else [occurrence2]
+    specs = [occurrence1] + [o for o in others if o is not None]
+    bad = [o for o in specs if isinstance(o, str) and "/" in o]
+    if bad:
+        raise ValueError(f"a rigid set takes top-level occurrences (a subassembly counts as a whole): {bad}")
+    occs = [resolve_occurrence(asm, o) for o in specs]
+    names = [safe(o, "Name") for o in occs]
+    if len(set(names)) < 2:
+        raise ValueError("a rigid set needs at least two different occurrences (occurrence1 + occurrence2, which "
+                         "may be a list)")
+    with quiet(app):
+        rel = asm.Relations3d.AddRigidSet(len(occs), occs)
+        if safe(rel, "Status") != 1:
+            detail = api_docs.enum_name(REL_DETAIL, safe(rel, "DetailedStatus"))
+            try:
+                rel.Delete()
+            except Exception:  # noqa: BLE001
+                pass
+            raise ValueError(f"Solid Edge could not solve the rigid set ({detail}); it was removed")
+    return {"document": safe(asm, "Name"), "relation": {**relation_brief(rel, units), "members": names},
+            "note": "the members now move together as one body; relations to any member position the whole set"}
 
 
 def add_relation(app, document, kind: str, occurrence1, element1, occurrence2, element2, offset: float = 0.0,
                  flip: bool = False, unground_second: bool = True, angle_deg: float | None = None,
-                 measure_element=None, units: str = "mm") -> dict:
-    """kind: mate | align | axial | angle | tangent. occurrence1 stays put (reference), occurrence2 moves (if
-    occurrence2 is a path into a subassembly, the whole top-level subassembly moves)."""
+                 measure_element=None, units: str = "mm", gear_type: str = "rotary", gear_ratio=None,
+                 gear_teeth=None) -> dict:
+    """kind: mate | align | axial | angle | tangent | gear | center_plane | rigid_set. occurrence1 stays put
+    (reference), occurrence2 moves (if occurrence2 is a path into a subassembly, the whole top-level subassembly
+    moves)."""
     s = _scale(units)
     if kind not in RELATION_KINDS:
         raise ValueError(f"kind must be one of {', '.join(RELATION_KINDS)} (use se_ground_occurrence for ground)")
     if kind == "angle" and angle_deg is None:
         raise ValueError("angle needs angle_deg")
     asm = _asm(app, document)
+    if kind == "rigid_set":
+        return _rigid_set(app, asm, occurrence1, occurrence2, units)
+    if isinstance(occurrence2, (list, tuple)):
+        raise ValueError("a list of occurrences is only accepted for rigid_set")
+    if element1 is None or element2 is None:
+        raise ValueError(f"{kind} needs element1 and element2")
+    pair = kind == "center_plane"
+    if pair:
+        for nm, e in (("element1", element1), ("element2", element2)):
+            if not isinstance(e, (list, tuple)) or len(e) != 2:
+                raise ValueError(f"center_plane needs two planar faces/planes in {nm} (a list of 2): occurrence2's "
+                                 "pair is centred between occurrence1's pair")
+    elif isinstance(element1, (list, tuple)) and not isinstance(element1, dict) or             isinstance(element2, (list, tuple)) and not isinstance(element2, dict):
+        raise ValueError("lists of elements are only accepted for center_plane")
+    if kind == "gear":
+        if gear_type not in GEAR_TYPES:
+            raise ValueError(f"gear_type must be one of {list(GEAR_TYPES)}")
+        if gear_ratio is not None and gear_teeth is not None:
+            raise ValueError("give gear_ratio or gear_teeth, not both")
+        ratio = gear_teeth if gear_teeth is not None else (gear_ratio if gear_ratio is not None else [1, 1])
+        if len(ratio) != 2 or min(ratio) <= 0:
+            raise ValueError("gear_ratio / gear_teeth must be two positive numbers [occurrence1, occurrence2]")
     c1, c2 = resolve_path(asm, occurrence1), resolve_path(asm, occurrence2)
     o1, o2 = c1[0], c2[0]
     if safe(o1, "Name") == safe(o2, "Name"):
         raise ValueError("occurrence1 and occurrence2 must belong to different top-level occurrences "
                          f"(both are in {safe(o1, 'Name')})")
     with quiet(app):
-        r1, p1, k1, n1 = _element(asm, c1, element1)
-        r2, p2, k2, n2 = _element(asm, c2, element2)
         planar = {"plane", "refplane"}
+        if pair:
+            e1 = [_element(asm, c1, e) for e in element1]
+            e2 = [_element(asm, c2, e) for e in element2]
+            if {e[2] for e in e1 + e2} - planar:
+                raise ValueError(f"center_plane needs planar faces or reference planes (got "
+                                 f"{[e[2] for e in e1 + e2]})")
+            (r1, p1, k1, n1), (r2, p2, k2, n2) = e1[0], e2[0]
+        else:
+            r1, p1, k1, n1 = _element(asm, c1, element1)
+            r2, p2, k2, n2 = _element(asm, c2, element2)
         if kind in ("mate", "align", "angle") and {k1, k2} - planar:
             raise ValueError(f"{kind} needs planar faces or reference planes (got {k1}, {k2})")
         if kind == "axial" and {k1, k2} - {"cylinder", "cone"}:
@@ -484,6 +542,14 @@ def add_relation(app, document, kind: str, occurrence1, element1, occurrence2, e
                                    not flip)
             elif kind == "tangent":
                 rel = R.AddTangent(r1, r2, p1, p2, float(offset) * s, not flip)
+            elif kind == "gear":
+                rel = R.AddGear(r1, r2, GEAR_TYPES[gear_type],
+                                GEAR_RATIO_TEETH if gear_teeth is not None else GEAR_RATIO_TURNS,
+                                float(ratio[0]), float(ratio[1]), bool(flip))
+            elif kind == "center_plane":
+                # placement = occurrence2's pair (moves), target = occurrence1's pair
+                rel = R.AddCenterPlane(e2[0][0], e2[1][0], e1[0][0], e1[1][0], e2[0][1], e2[1][1], e1[0][1],
+                                       e1[1][1])
             else:
                 rel = R.AddPlanar(r1, r2, (kind == "mate") != bool(flip), p1, p2)
                 if offset:
@@ -591,18 +657,28 @@ def _parse_report(text: str) -> list[dict]:
 
 def check_interference(app, document=None, occurrences=None, against="others", ignore_threads: bool = False,
                        units: str = "mm") -> dict:
-    """occurrences (top-level) are checked against: "others" (all other occurrences), "visible" (other visible
-    ones), "itself" (only among each other) or a list of occurrences. No occurrences = the whole assembly."""
+    """occurrences (top-level, or parts inside subassemblies by path) are checked against: "others" (all other
+    occurrences), "visible" (other visible ones), "itself" (only among each other) or a list of occurrences/paths.
+    No occurrences = the whole assembly."""
     s = _scale(units)
     asm = _asm(app, document)
     every = [o for _, o in items(asm.Occurrences)]
+    labels: dict[int, str] = {}
+
+    def member(spec):
+        """A top-level occurrence, or a reference to an occurrence inside a subassembly (path "sub.asm:1/x.par:1")."""
+        chain = resolve_path(asm, spec)
+        obj = chain[0] if len(chain) == 1 else _reference(asm, chain[:-1], chain[-1])
+        labels[id(obj)] = _path_name(chain)
+        return obj
+
+    def label(o):
+        return labels.get(id(o)) or safe(o, "Name")
+
     if occurrences:
         if isinstance(occurrences, (str, int)):
             occurrences = [occurrences]
-        bad = [o for o in occurrences if isinstance(o, str) and "/" in o]
-        if bad:
-            raise ValueError(f"interference sets take top-level occurrences (a subassembly counts as a whole): {bad}")
-        set1 = [resolve_occurrence(asm, o) for o in occurrences]
+        set1 = [member(o) for o in occurrences]
     else:
         if isinstance(against, list):
             raise ValueError("give occurrences to check against that list")
@@ -611,7 +687,7 @@ def check_interference(app, document=None, occurrences=None, against="others", i
         raise ValueError("the assembly has no occurrences")
     set2 = None
     if isinstance(against, (list, tuple)):
-        set2 = [resolve_occurrence(asm, o) for o in against]
+        set2 = [member(o) for o in against]
         method = COMPARISON["set2"]
         if not set2:
             raise ValueError("against must list at least one occurrence")
@@ -648,8 +724,15 @@ def check_interference(app, document=None, occurrences=None, against="others", i
     for i in range(max(len(a), len(b), len(blocks))):
         blk = blocks[i] if i < len(blocks) else {}
         names = blk.get("parts", [])
-        e = {"occurrence1": safe(a[i], "Name") if i < len(a) else (names[0] if names else None),
-             "occurrence2": safe(b[i], "Name") if i < len(b) else (names[1] if len(names) > 1 else None)}
+        # parts inside subassemblies come back as references without a name: fall back to the report's names
+        n1 = safe(a[i], "Name") if i < len(a) else None
+        n2 = safe(b[i], "Name") if i < len(b) else None
+        if n1 is None and len(set1) == 1:
+            n1 = label(set1[0])
+        if n2 is None and set2 and len(set2) == 1:
+            n2 = label(set2[0])
+        e = {"occurrence1": n1 or (names[0] if names else None),
+             "occurrence2": n2 or (names[1] if len(names) > 1 else None)}
         if "volume_m3" in blk:
             e[f"volume_{units}3"] = round(blk["volume_m3"] / s ** 3, 6)
         locs = blk.get("locations", [])
@@ -658,8 +741,8 @@ def check_interference(app, document=None, occurrences=None, against="others", i
         pairs.append(e)
     st = status.value
     return {"document": safe(asm, "Name"),
-            "checked": [safe(o, "Name") for o in set1],
-            "against": [safe(o, "Name") for o in set2] if set2 else against,
+            "checked": [label(o) for o in set1],
+            "against": [label(o) for o in set2] if set2 else against,
             "status": api_docs.enum_name(INTERFERENCE_STATUS, st) or st,
             "interferes": st in (2, 3, 4), "count": num.value if isinstance(num.value, int) else len(pairs),
             "interferences": pairs,
@@ -698,10 +781,72 @@ def _part_pattern(part, name):
     raise ValueError(f"{safe(part, 'Name')} has no feature pattern {name!r}; patterns: {names}")
 
 
+ASM_PLANE_INDEX = {"top": 1, "right": 2, "front": 3}   # AsmRefPlanes: Top (xy), Right (yz), Front (xz)
+
+
+def _layout_point(plane: str, u: float, v: float, off: float):
+    """Model point of layout sketch coordinates (u, v) on a base plane offset along its normal (top +Z, right +X,
+    front -Y), the same convention as part sketches."""
+    return {"top": (u, v, off), "right": (off, u, v), "front": (u, -off, v)}[plane]
+
+
+def _curve_layout(asm, points, plane: str, offset: float):
+    """Assembly layout (sketch) with a polyline through points (model m, sketch coordinates); returns (layout,
+    offset plane or None, curves, anchor vertex at the first point)."""
+    if plane not in ASM_PLANE_INDEX:
+        raise ValueError(f"curve_plane must be one of {list(ASM_PLANE_INDEX)}")
+    if len(points) < 2:
+        raise ValueError("curve needs at least 2 points [u, v]")
+    base = asm.AsmRefPlanes.Item(ASM_PLANE_INDEX[plane])
+    extra = None
+    if offset:
+        extra = asm.AsmRefPlanes.AddParallelByDistance(base, abs(offset), 2 if offset > 0 else 1)
+    st = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_VARIANT, pythoncom.Empty)
+    lay = _wrap(_raw(asm.Layouts, "Add", (extra or base)._oleobj_, False, st))
+    try:
+        pr = lay.Profile
+        L = pr.Lines2d
+        for a, b in zip(points, points[1:]):
+            if math.dist(a, b) < 1e-7:
+                raise ValueError("curve has two identical consecutive points")
+            L.AddBy2Points(a[0], a[1], b[0], b[1])
+        for i in range(1, L.Count):
+            pr.Relations2d.AddKeypoint(L.Item(i), 1, L.Item(i + 1), 0)
+        # finish the sketch (no validation: the polyline is open); without End the pattern fails intermittently
+        pr.End(0)
+        cb = pr.CurveBody
+        curves = [cb.Curves.Item(i) for i in range(1, cb.Curves.Count + 1)]
+        want = _layout_point(plane, points[0][0], points[0][1], offset)
+        best = None
+        for c in curves:
+            cv = c.CurveVertices
+            for k in range(1, cv.Count + 1):
+                vx = cv.Item(k)
+                dd = math.dist(vx.GetPointData(), want)
+                if best is None or dd < best[0]:
+                    best = (dd, vx)
+        if best is None or best[0] > 1e-6:
+            raise ValueError("could not find the curve's start point")
+    except Exception:
+        _delete_layout(lay, extra)
+        raise
+    return lay, extra, curves, best[1]
+
+
+def _delete_layout(lay, extra):
+    for o in (lay, extra):
+        try:
+            if o is not None:
+                o.Delete()
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def assembly_pattern(app, document=None, action: str = "list", name: str | None = None, occurrences=None,
                      kind: str = "feature", pattern_occurrence=None, feature_pattern: str | None = None,
                      reference_feature: str | None = None, from_occurrence=None, to_occurrences=None,
-                     units: str = "mm") -> dict:
+                     units: str = "mm", curve=None, curve_plane: str = "top", curve_offset: float = 0.0,
+                     count: int | None = None, spacing: float | None = None, rotate: bool = False) -> dict:
     asm = _asm(app, document)
     AP = asm.AssemblyPatterns
     if action == "list":
@@ -772,10 +917,36 @@ def assembly_pattern(app, document=None, action: str = "list", name: str | None 
             except Exception as e:
                 raise ValueError(f"Solid Edge refused the duplicate pattern ({e}). from_occurrence and every "
                                  "to_occurrence must be occurrences of the same part.") from e
+        elif kind == "along_curve":
+            if not curve or count is None or spacing is None:
+                raise ValueError("along_curve needs curve ([[u, v], ...] on curve_plane), count (positions including "
+                                 "the source) and spacing")
+            if int(count) < 2 or spacing <= 0:
+                raise ValueError("count must be >= 2 and spacing > 0")
+            s = _scale(units)
+            pts = [(float(p[0]) * s, float(p[1]) * s) for p in curve]
+            lay, extra, curves, anchor = _curve_layout(asm, pts, curve_plane, float(curve_offset) * s)
+            occs = _obj_array(src)
+            nothing = VARIANT(pythoncom.VT_DISPATCH, None)
+            try:
+                # fixed spacing from the anchor (the curve's first point), copies on the curve's right side;
+                # the second direction is unused. "Fit"/"fill" spacing modes fail or crash Solid Edge here.
+                p = _wrap(_raw(AP, "CreateAlongCurveEx2", len(src), occs, len(curves), _obj_array(curves),
+                               anchor._oleobj_, 2, 0.0, 2, int(count), float(spacing) * s,
+                               0, occs, nothing, 0, 0.0, 0, 0, 0.0, 1 if rotate else 0, 0, nothing, name))
+            except Exception as e:
+                _delete_layout(lay, extra)
+                raise ValueError(f"Solid Edge refused the pattern along the curve ({e})") from e
+            length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+            info.update({"curve_plane": curve_plane, "curve_offset": curve_offset, "count": int(count),
+                         "spacing": spacing, "rotate": bool(rotate), "layout": safe(lay, "Name"),
+                         f"curve_length_{units}": round(length / s, 6)})
+            if (int(count) - 1) * float(spacing) * s > length + 1e-9:
+                info["note"] = "count x spacing is longer than the curve: Solid Edge keeps only the copies that fit"
         else:
-            raise ValueError("kind must be feature (follow a part's feature pattern) or duplicate (copy onto other "
-                             "occurrences of a part); rectangular/circular assembly patterns are not exposed by the "
-                             "API: make a feature pattern in the part (se_pattern) and follow it")
+            raise ValueError("kind must be feature (follow a part's feature pattern), duplicate (copy onto other "
+                             "occurrences of a part) or along_curve; rectangular/circular assembly patterns are not "
+                             "exposed by the API: make a feature pattern in the part (se_pattern) and follow it")
     new = [occurrence_brief(o, units) for _, o in items(asm.Occurrences) if safe(o, "Name") not in before]
     return {"document": safe(asm, "Name"), "pattern": _pattern_brief(p, units), **info,
             "sources": [safe(o, "Name") for o in src], "new_occurrences": new}

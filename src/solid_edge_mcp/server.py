@@ -465,21 +465,37 @@ def se_list_relations(document: str | None = None, occurrence: Occ | None = None
 
 
 @mcp.tool(annotations=WRITE)
-def se_add_relation(kind: Literal["mate", "align", "axial", "angle", "tangent"], occurrence1: OccPath,
-                    element1: Element, occurrence2: OccPath, element2: Element, offset: float = 0.0,
+def se_add_relation(kind: Literal["mate", "align", "axial", "angle", "tangent", "gear", "center_plane",
+                                  "rigid_set"], occurrence1: OccPath,
+                    element1: Element | list[Element] | None = None,
+                    occurrence2: Annotated[str | list[str] | None, Field(
+                        description='occurrence name / path (e.g. "pin.par:2", "sub.asm:1/plate.par:1"); rigid_set '
+                                    "also takes a list")] = None,
+                    element2: Element | list[Element] | None = None, offset: float = 0.0,
                     flip: bool = False, angle_deg: float | None = None, measure_element: Element | None = None,
+                    gear_type: Literal["rotary", "rack", "linear"] = "rotary",
+                    gear_ratio: Annotated[list[float] | None, Field(
+                        min_length=2, max_length=2, description="gear: turns of occurrence1 : turns of occurrence2 "
+                                                                "(default [1, 1])")] = None,
+                    gear_teeth: Annotated[list[float] | None, Field(
+                        min_length=2, max_length=2, description="gear: tooth counts [occurrence1, occurrence2] "
+                                                                "instead of gear_ratio")] = None,
                     unground_second: bool = True, document: str | None = None,
                     units: Units = "mm") -> dict[str, Any]:
     """Add an assembly relation. mate: planar faces/planes face each other (offset = gap); align: coplanar, same
     direction; axial: cylinder/cone axes coincide (flip reverses the axis direction); angle: angle_deg between two
     planar faces/planes, measured about measure_element (a plane on occurrence1 perpendicular to both; default: the
     fitting base plane), flip measures the other way round; tangent: a cylinder/cone/sphere face touches a face
-    (offset = gap, flip = other side). occurrence1 is the reference (keep it grounded), occurrence2 moves; its ground
-    is removed first unless unground_second=false. Faces of parts inside subassemblies are addressed by path
-    ("sub.asm:1/plate.par:1"); the top-level occurrence of occurrence2's path is what moves. Unsolvable relations
-    are removed again and reported."""
+    (offset = gap, flip = other side); gear: couples the motion of two cylinder faces (gear_type rotary-rotary,
+    rack = rotary-linear, linear-linear) by gear_ratio or gear_teeth - both parts need that freedom (e.g. axial
+    relations only); center_plane: element1 and element2 are pairs of planar faces, occurrence2's pair is centred
+    between occurrence1's pair; rigid_set: occurrence1 and occurrence2 (one or a list) move as one body (no
+    elements). occurrence1 is the reference (keep it grounded), occurrence2 moves; its ground is removed first unless
+    unground_second=false. Faces of parts inside subassemblies are addressed by path ("sub.asm:1/plate.par:1"); the
+    top-level occurrence of occurrence2's path is what moves. Unsolvable relations are removed again and reported."""
     return _call(lambda app: asm_ops.add_relation(app, document, kind, occurrence1, element1, occurrence2, element2,
-                                                  offset, flip, unground_second, angle_deg, measure_element, units))
+                                                  offset, flip, unground_second, angle_deg, measure_element, units,
+                                                  gear_type, gear_ratio, gear_teeth))
 
 
 @mcp.tool(annotations=RO)
@@ -487,32 +503,45 @@ def se_check_interference(occurrences: list[str] | None = None,
                           against: Annotated[Literal["others", "visible", "itself"] | list[str], Field(
                               description='"others" (every other occurrence), "visible" (other visible ones), '
                                           '"itself" (only among the given occurrences) or a list of occurrence '
-                                          'names')] = "others",
+                                          'names / paths')] = "others",
                           ignore_threads: bool = False, document: str | None = None,
                           units: Units = "mm") -> dict[str, Any]:
     """Check an assembly for interference (parts sharing space). Without occurrences the whole assembly is checked
-    (every top-level occurrence against every other; a subassembly counts as one). Returns the status, the
-    interfering pairs and, for each pair, the interference volume and its centre. Changes nothing."""
+    (every top-level occurrence against every other; a subassembly counts as one). occurrences and a list in against
+    may name parts inside subassemblies by path ("sub.asm:1/pin.par:1"). Returns the status, the interfering pairs
+    and, for each pair, the interference volume and its centre. Changes nothing."""
     return _call(lambda app: asm_ops.check_interference(app, document, occurrences, against, ignore_threads, units))
 
 
 @mcp.tool(annotations=WRITE)
 def se_assembly_pattern(action: Literal["list", "create", "delete"] = "list", name: str | None = None,
-                        occurrences: list[str] | None = None, kind: Literal["feature", "duplicate"] = "feature",
+                        occurrences: list[str] | None = None,
+                        kind: Literal["feature", "duplicate", "along_curve"] = "feature",
                         pattern_occurrence: OccPath | None = None, feature_pattern: str | None = None,
                         reference_feature: str | None = None, from_occurrence: Occ | None = None,
-                        to_occurrences: list[str] | None = None, document: str | None = None,
-                        units: Units = "mm") -> dict[str, Any]:
+                        to_occurrences: list[str] | None = None,
+                        curve: Annotated[list[list[float]] | None, Field(
+                            min_length=2, description="along_curve: polyline [[u, v], ...] on curve_plane (top: "
+                                                      "[x, y], front: [x, z], right: [y, z])")] = None,
+                        curve_plane: Literal["top", "front", "right"] = "top", curve_offset: float = 0.0,
+                        count: Annotated[int | None, Field(
+                            description="along_curve: positions including the source")] = None,
+                        spacing: float | None = None, rotate: bool = False,
+                        document: str | None = None, units: Units = "mm") -> dict[str, Any]:
     """List, create or delete assembly patterns (associative copies of occurrences). kind "feature": copy the
     source occurrences to every instance of a part's feature pattern (e.g. a pin placed in the first hole of a hole
     pattern made with se_pattern): pattern_occurrence = the part occurrence holding the pattern, feature_pattern =
     its name (default: the part's only pattern), reference_feature = the patterned feature the sources sit on
     (default: the pattern's first input feature). kind "duplicate": copy the sources, as positioned relative to
-    from_occurrence, onto each of to_occurrences (other occurrences of the same part). Delete removes the pattern
-    and its copies."""
+    from_occurrence, onto each of to_occurrences (other occurrences of the same part). kind "along_curve": count
+    positions `spacing` apart along a polyline drawn in an assembly sketch on curve_plane (offset along its normal:
+    top +Z, front -Y, right +X), starting at the curve's first point (the source keeps its place; copies are moved
+    by the distance along the curve; rotate=true also turns them with the curve). Delete removes the pattern and
+    its copies."""
     return _call(lambda app: asm_ops.assembly_pattern(app, document, action, name, occurrences, kind,
                                                       pattern_occurrence, feature_pattern, reference_feature,
-                                                      from_occurrence, to_occurrences, units))
+                                                      from_occurrence, to_occurrences, units, curve, curve_plane,
+                                                      curve_offset, count, spacing, rotate))
 
 
 @mcp.tool(annotations=DESTRUCTIVE)
@@ -596,6 +625,11 @@ def se_add_drawing_view(model: str | None = None, orientation: Orientation | Non
                         section_direction: Annotated[Literal["up", "down", "left", "right"] | None, Field(
                             description="Direction of sight on the sheet (the way the cutting-line arrows point), "
                                         "across the cutting line. Default: whichever side has room.")] = None,
+                        section_type: Annotated[Literal["standard", "revolved"], Field(
+                            description="revolved: the cut face is turned into the parent's plane (rotated "
+                                        "section)")] = "standard",
+                        section_only: Annotated[bool, Field(
+                            description="show only the cut faces, nothing behind the cutting plane")] = False,
                         sheet: SheetRef = None, document: str | None = None,
                         units: Units = "mm") -> dict[str, Any]:
     """Add a drawing view. Base view: orientation (+ model path if the drawing has none yet; default scale = that of
@@ -607,18 +641,27 @@ def se_add_drawing_view(model: str | None = None, orientation: Orientation | Non
     placed next to its parent or in free space."""
     return _call(lambda app: draft_ops.add_view(app, document, sheet, model, orientation, parent, fold, position,
                                                 scale, detail_center, detail_radius, section_line,
-                                                section_direction, units))
+                                                section_direction, units, section_type, section_only))
 
 
 @mcp.tool(annotations=WRITE)
 def se_edit_drawing_view(view: ViewName, position: Vec2 = None, scale: float | None = None,
-                         caption: str | None = None, show_caption: bool | None = None, sheet: SheetRef = None,
+                         caption: str | None = None, show_caption: bool | None = None,
+                         broken_out: Annotated[list[list[float]] | None, Field(
+                             min_length=2, description="Broken-out section on this view: 2 points = opposite "
+                                                       "corners of a rectangle, 3+ = a closed polygon; paper mm")
+                         ] = None,
+                         broken_out_depth: Annotated[float | None, Field(
+                             description="How deep the broken-out section cuts, model units from the front of the "
+                                         "view")] = None,
+                         remove_broken_out: bool = False, sheet: SheetRef = None,
                          document: str | None = None, units: Units = "mm") -> dict[str, Any]:
     """Move a view (center to position, paper mm; projected and section views stay aligned with their parent, so
-    moving one sideways moves the parent too), change its scale
-    (projected children follow), or set/show/hide its caption."""
+    moving one sideways moves the parent too), change its scale (projected children follow), set/show/hide its
+    caption, add a broken-out section (broken_out + broken_out_depth: the region is cut away to that depth and
+    hatched), or remove the view's broken-out sections."""
     return _call(lambda app: draft_ops.edit_view(app, document, view, sheet, position, scale, caption, show_caption,
-                                                 units))
+                                                 units, broken_out, broken_out_depth, remove_broken_out))
 
 
 @mcp.tool(annotations=DESTRUCTIVE)
@@ -645,8 +688,11 @@ def se_list_view_geometry(view: ViewName, kind: Literal["line", "circle", "arc"]
 
 @mcp.tool(annotations=WRITE)
 def se_add_dimension(view: ViewName, kind: Literal["overall", "length", "distance", "diameter", "radius",
-                                                   "centerlines", "model"],
-                     element1: DvElement = None, element2: DvElement = None,
+                                                   "hole_callout", "center_mark", "centerlines", "model"],
+                     element1: Annotated[str | list[str] | None, Field(
+                         description='Element id from se_list_view_geometry: "line:3", "circle:1", "arc:2"; '
+                                     'hole_callout/center_mark also take a list of circle/arc ids')] = None,
+                     element2: DvElement = None,
                      orientation: Literal["horizontal", "vertical", "aligned"] | None = None,
                      side: Literal["above", "below", "left", "right"] | None = None, offset: float | None = None,
                      sheet: SheetRef = None, document: str | None = None, units: Units = "mm") -> dict[str, Any]:
@@ -655,9 +701,11 @@ def se_add_dimension(view: ViewName, kind: Literal["overall", "length", "distanc
     center-center). orientation (distance): horizontal/vertical measure along the sheet X/Y axis (automatic for
     parallel horizontal/vertical lines), aligned measures point to point. Horizontal/vertical dimensions are placed
     `offset` paper mm (default 10) outside the view on `side` (default: above for horizontal, left for vertical);
-    stack several by increasing offset. centerlines: centre marks on the view's circles/arcs and centre lines on
-    cylinders seen from the side. model: retrieve the model's own feature dimensions into the view. Values are
-    reported in model units."""
+    stack several by increasing offset. hole_callout: callouts (leader + text such as "\u2300 6.6 C'BORE \u2300 11 -
+    6.8 DEEP", "M8 - 12 DEEP") on hole-feature circles: element1 (one or a list) or every hole in the view; laid
+    out around the view. center_mark: centre marks on the given circles/arcs. centerlines: centre marks on all of
+    the view's circles/arcs and centre lines on cylinders seen from the side. model: retrieve the model's own
+    feature dimensions into the view. Values are reported in model units."""
     return _call(lambda app: draft_ops.add_dimension(app, document, view, kind, element1, element2, offset, sheet,
                                                      units, orientation, side))
 
@@ -669,17 +717,51 @@ def se_delete_dimension(index: int, sheet: SheetRef = None, document: str | None
 
 
 @mcp.tool(annotations=WRITE)
-def se_parts_list(view: ViewName | None = None, action: Literal["add", "delete"] = "add", balloons: bool = True,
+def se_parts_list(view: ViewName | None = None, action: Literal["add", "edit", "balloons", "delete"] = "add",
+                  balloons: bool = True,
                   position: Annotated[list[float] | None, Field(
                       min_length=2, max_length=2,
                       description="[x, y] paper mm of the table's lower-right corner (default: on top of the "
                                   "title block, against the right border)")] = None,
-                  index: Annotated[int | None, Field(description="delete: parts list index (se_drawing_info)")] = None,
+                  index: Annotated[int | None, Field(
+                      description="edit/balloons/delete: parts list index (se_drawing_info; default the only one)")
+                  ] = None,
+                  saved_settings: Annotated[str | None, Field(
+                      description='add: a saved parts-list setup of the template, e.g. "ISO", "ANSI", "Exploded" '
+                                  '(an unknown name lists them)')] = None,
+                  columns: Annotated[list[str] | None, Field(
+                      description="add/edit: the column headers to show (the others are hidden)")] = None,
+                  item_start: int | None = None, item_increment: int | None = None,
                   sheet: SheetRef = None, document: str | None = None) -> dict[str, Any]:
     """Parts list (bill of materials) for the assembly (or part) shown in a view, with item-number balloons on that
     view (balloons=true; laid out around the view). Returns the table rows (item number, file name, quantity, ...
-    as the template defines). action "delete" removes a parts list by index (its balloons stay)."""
-    return _call(lambda app: draft_ops.parts_list(app, document, action, view, sheet, balloons, position, index))
+    as the template defines). edit: change the shown columns, item numbering (item_start, item_increment) or
+    position of an existing list. balloons: add item-number balloons for an existing list on another view.
+    delete: remove a parts list by index (its balloons stay)."""
+    return _call(lambda app: draft_ops.parts_list(app, document, action, view, sheet, balloons, position, index,
+                                                  saved_settings, columns, item_start, item_increment))
+
+
+@mcp.tool(annotations=WRITE)
+def se_hole_table(view: ViewName | None = None, action: Literal["add", "delete"] = "add",
+                  holes: Annotated[list[str] | None, Field(
+                      description='Circle ids to list ("circle:3", se_list_view_geometry); default every hole '
+                                  "in the view")] = None,
+                  origin: Annotated[str | None, Field(
+                      description="X/Y origin: a circle/arc id (its centre) or a line id (its end nearest the "
+                                  "lower-left); default the lower-left corner of the view")] = None,
+                  position: Annotated[list[float] | None, Field(
+                      min_length=2, max_length=2,
+                      description="[x, y] paper mm of the table's lower-right corner (default: a free spot "
+                                  "above the title block)")] = None,
+                  saved_settings: Annotated[str | None, Field(
+                      description='saved hole-table setup, default "ISO" (an unknown name lists them)')] = None,
+                  index: Annotated[int | None, Field(description="delete: hole table index (se_drawing_info)")] = None,
+                  sheet: SheetRef = None, document: str | None = None) -> dict[str, Any]:
+    """Hole table for a view of a part: each hole tagged on the view (1.1, 1.2, ...) with its X/Y from the origin
+    and size in a table placed clear of the views. Returns the rows. action "delete" removes a table by index."""
+    return _call(lambda app: draft_ops.hole_table(app, document, action, view, sheet, holes, origin, position,
+                                                  saved_settings, index))
 
 
 @mcp.tool(annotations=WRITE)

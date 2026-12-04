@@ -51,18 +51,25 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   from Solid Edge's libraries or a density; lists library materials; warns about parts without density in
   assemblies), `se_measure` (minimum distance between occurrences, faces or planes, also inside subassemblies).
   Test: `tests/test_physical.py`.
+- [x] **v0.10 Drawing and assembly follow-ups** — drawings: hole callouts (`se_add_dimension` kind `hole_callout`:
+  Solid Edge's own hole text per circle, laid out outside the view; non-holes skipped), centre marks on chosen
+  circles (kind `center_mark`), hole tables (`se_hole_table`: a view's holes or chosen ones, origin at a hole or a
+  corner, ISO/ANSI saved settings), parts-list options (saved settings, columns, item start/increment, balloons on
+  another view, `edit` action), revolved and section-only section views, broken-out sections (`se_edit_drawing_view
+  broken_out`: rectangle or polygon, depth, remove). Assemblies: `se_add_relation` kinds `rigid_set`,
+  `center_plane` (pair of faces centred between a pair) and `gear` (ratio or teeth; rotary/rack/linear),
+  interference sets naming parts inside subassemblies (`sub.asm:1/pin.par:1`), `se_assembly_pattern` kind
+  `along_curve` (polyline on a base or offset plane, fixed spacing). Blind tapped holes now get a thread as deep as
+  the hole. Tests: `tests/test_drawing_extras.py`, `tests/test_assembly_extras.py`.
 
 ## Next
 
-### v0.7.x Drawing content, continued
-- [ ] Hole callouts and hole tables; manual centre marks on chosen circles.
-- [ ] Parts list options: saved settings / column choice, item renumbering, balloons on other views.
-- [ ] Section views: revolved/aligned sections, broken-out sections, section-only views.
-
-### v0.8.x Assemblies, continued
-- [ ] Interference sets containing parts inside subassemblies (sets take top-level occurrences today).
-- [ ] Patterns along a curve; relations moving a part inside a subassembly (adjustable/flexible subassemblies).
-- [ ] Gear, cam, centre-plane and rigid-set relations.
+### v0.10.x Follow-ups
+- [ ] Aligned sections (cutting line with an angled segment); hole callouts for inch threads.
+- [ ] Relations moving a part inside a subassembly (adjustable subassemblies: setting `Adjustable` from the API
+  has no effect; a relation to a nested part moves it but dirties the subassembly file).
+- [ ] Cam relations (planar/barrel cams need the cam's face chain); centre plane with a single placement face.
+- [ ] Assembly patterns along arcs/splines and with "fit" spacing (the API errors or crashes Solid Edge for fit).
 
 ### Later
 - [ ] Sheet metal (tab, flange, bend, flat pattern + DXF).
@@ -87,22 +94,26 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   reference geometry; curved faces are as fine as the STL export. Assemblies render up to 300 parts. Past
   ~1500 exact edges the rest come from the mesh (creases), and big assemblies take ~10 s (JigSaw: 26 parts,
   72k triangles, 11.5 s).
-- Holes: no inch thread tables tested, no hole callouts on drawings yet, no from-to / through-next extents.
+- Holes: no inch thread tables tested, no from-to / through-next extents.
 - Drawings: section views are always placed in line with the parent (sideways moves drag the parent); when no
   aligned spot is free the tool says so instead of breaking alignment. Parts lists don't report their sheet
-  (assumed to be the active one) and use the template's default columns. Detail views are independent (a
+  (assumed to be the active one); columns can be hidden but not added. Hole callouts can't be moved afterwards
+  (re-create them). Broken-out sections take straight-edged profiles only. Detail views are independent (a
   dependent detail view exposes no geometry to dimension). Centre marks/lines can be added but not listed or
   deleted individually.
 - Physical properties: a part without a material counts with a near-zero default density in assembly totals
   (reported as a warning). Distances to reference planes are approximate (~0.0001 mm). A whole subassembly is
   measured part by part (Solid Edge refuses subassembly occurrences in MinimumDistance), up to 200 parts.
 - Interference: the volume and centre per pair come from parsing Solid Edge's text report (English UI, display
-  precision); without them the pairs are still returned. Sets take top-level occurrences only.
+  precision); without them the pairs are still returned. Parts inside subassemblies are reported by the path
+  given (Solid Edge returns them without names).
 - Relations into subassemblies: occurrence2's top-level occurrence moves as a whole; parts inside a subassembly
   can't be repositioned from the top level. Angle relations always measure counter-clockwise about the measure
   plane (`flip` reverses).
 - Assembly patterns: no rectangular/circular patterns of occurrences without a part feature pattern (the API has
-  none); the copies follow the pattern associatively.
+  none); the copies follow the pattern associatively. Along a curve: straight polylines with fixed spacing only;
+  deleting the pattern leaves its layout sketch in the assembly.
+- Rigid sets take top-level occurrences; gear relations need the two cylinders already constrained (e.g. axial).
 - Never run makepy/gencache for Solid Edge type libraries on this machine (it changes COM call behaviour); the
   server forces late binding regardless.
 
@@ -122,7 +133,7 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
 5. ~~**Weak visual feedback.**~~ Done in v0.6.1: screenshots work while Solid Edge is minimized.
-6. **Tool count is growing (55 after v0.9; section views, centre marks, model dimensions, angle/tangent
+6. **Tool count is growing (56 after v0.10; section views, centre marks, model dimensions, angle/tangent
    relations and subassembly paths went into existing tools).** Every tool description costs context on every request. Merge related tools
    (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
    for the long tail.
@@ -131,4 +142,4 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    runs all of them, to catch regressions as the server grows.
 
 Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → ~~sketch dimensions and
-constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~ → ~~assemblies continued (v0.8)~~ → ~~physical properties and measuring (v0.9)~~.
+constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~ → ~~assemblies continued (v0.8)~~ → ~~physical properties and measuring (v0.9)~~ → ~~drawing/assembly follow-ups (v0.10)~~.

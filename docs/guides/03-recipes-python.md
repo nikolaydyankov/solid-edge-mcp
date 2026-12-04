@@ -356,6 +356,35 @@ library's types; only raw `Invoke` keeps them. The same trick reads `[in,out] SA
 * Closing a modified assembly can raise a modal **"Save Configuration"** dialog that blocks COM; set
   `app.DisplayAlerts = False` around `Close`.
 
+### Assembly follow-ups (v0.10) ✅
+
+* **Rigid set.** `asm.Relations3d.AddRigidSet(n, [occ1, occ2, ...])` works with dynamic dispatch (top-level
+  occurrences). A later mate on one member moves the whole set.
+* **Centre plane.** `AddCenterPlane(place1, place2, target1, target2, p1, p2, p3, p4)` with two placement faces
+  (references on the moving occurrence) and two target faces, plus a point on each (model m): the placement pair
+  is centred between the target pair. One placement face with `None` for the second fails.
+* **Gear.** `AddGear(ref1, ref2, gearType, ratioType, r1, r2, flip)`: gearType 0 rotary-rotary, 1 rack, 2 linear;
+  ratioType 0 turns, 1 teeth. Two pins already axial in two holes solve with status
+  `igRelation3dStatusSolved`.
+* **Interference with parts inside a subassembly.** Put `asm.CreateReference(sub_occ, inner_occ)` (the inner
+  occurrence from `sub_occ.OccurrenceDocument.Occurrences`) in Set1 or Set2 of `CheckInterference`: only that part
+  is checked. A `SubOccurrence` is refused. The returned pair objects for references have no `Name`.
+* **Pattern along a curve.** Draw the curve in an assembly layout:
+  `Layouts.Add` needs a raw Invoke (`_raw(asm.Layouts, "Add", plane._oleobj_, False, VARIANT(VT_BYREF|VT_VARIANT,
+  Empty))`, else type mismatch). `AsmRefPlanes` 1 = Top (layout (u, v) = model (x, y)), 2 = Right (y, z),
+  3 = Front (x, z); `AddParallelByDistance(base, d, 2)` offsets along +Z / +X / -Y. Draw with `Profile.Lines2d`,
+  join with `Relations2d.AddKeypoint`, then **`Profile.End(0)`**: without it `CreateAlongCurveEx2` fails
+  intermittently with 0x80040225. `Profile.CurveBody.Curves` is 1-based (not in drawing order);
+  `Curve.CurveVertices.Item(k)` (1-based) `.GetPointData()` gives model coordinates. Then (raw Invoke):
+  `CreateAlongCurveEx2(nsrc, occs, ncurves, curves, anchor_vertex, 2 (right side), 0.0, 2 (fixed spacing), count,
+  spacing, 0, occs, Nothing, 0, 0.0, 0, 0, 0.0, rotate 0/1, 0, Nothing, name)`. Count includes the source; copies
+  sit at that distance along the polyline (round corners). The anchor must be a curve end vertex at the source.
+  Fit spacing (offset type 0) errors, and the left side with fit crashed Solid Edge ("server threw an exception").
+  `AssemblyPattern.Delete()` fails; use `AssemblyPatterns.Delete(name)`.
+* **Adjustable subassemblies.** Setting `Occurrence.Adjustable = True` reads back False. A relation from a top-level
+  part to a nested reference (`asm.CreateReference(sub, sub_doc.CreateReference(inner, face))`) moved the inner
+  occurrence but made the subassembly document dirty; not exposed.
+
 ## Drafts ✅
 
 ```python
@@ -460,6 +489,34 @@ pl.Cell(row, col).value                        # data rows 1..Rows.Count; Column
   server lay them out around the view. A balloon shows item number over quantity in the default style.
 * **Title block** (ISO A3 background): border at 10 mm, the title block's top edge at y = 60.8 mm from
   x = 267.1 mm to the right border; the revision table sits top right.
+
+### Drawing content, continued (v0.10) ✅
+
+* **Hole callouts.** `sheet.Balloons.AddByTerminator(circle.Reference, x, y, 0, False)`, then `Callout = 1` and
+  `BalloonText = "%HC"`: Solid Edge fills in the dimension style's HoleCallout format for the hole type
+  (`BalloonDisplayedText` is empty when the circle is not a hole feature). Codes in the text: `%DI` ⌀, `%RT` line
+  break, `%DG` °. `Move` does nothing on callouts; set `Leader = True` and `AddVertex(x, y, 0)`: the text starts at
+  the vertex, vertically centred. Passing the DV element itself (not `.Reference`) puts it in view coordinates near
+  the sheet origin. A blind tapped hole whose thread was "full" (`ThreadDepthMethod` 99) reads back a 2 mm thread
+  ("M8 - 2 DEEP"); give the thread a finite depth.
+* **Centre marks on a circle.** `sheet.CenterMarks.AddByCenter(circle.Reference, cx, cy, 0, True)`; the plain
+  element fails.
+* **Hole tables.** `draft.HoleTables2.Add("ISO", type)` (0 = the holes of a view, 1 = chosen holes), then
+  `AddNewXYoriginEx(elem.Reference, keypoint)` (line start 0 / end 1, circle centre 0) **before**
+  `AttachDrawingView(view)` (type 0; raises E_UNEXPECTED for type 1, not needed) or `AddHole(circle.Reference, 1)`,
+  then `Update()`. `GetListOfSavedSettings(0, [])` → `('ANSI', 'ISO')`. Columns have `HeaderRowValue` (Hole, X, Y,
+  Size); cells read like "20 mm"; the hole tags (1.1, ...) are balloons. `AnchorPoint` / `SetOrigin` as for parts
+  lists.
+* **Parts-list options.** `GetListOfSavedSettings` → ISO, ANSI, "ISO - New Sheets", "ANSI - New Sheets", Exploded.
+  `ItemNumberStart` / `ItemNumberIncrement` then `Update()`; columns toggle with `Column.Show`. Balloons on
+  another view: `pl.Active = True`, `draft.PartsLists.Add(view, "", 1, 0)` (balloons only), `pl.Update()`; this
+  resets the numbering, so set it again. A failed `Add` that leaves a list behind takes the later auto balloons:
+  delete it.
+* **Revolved / section-only.** `cutting_plane.CreateView(1)` makes a revolved section; `section_view.SectionOnly =
+  True` then `Update()`.
+* **Broken-out sections.** `view.BrokenOutSectionProfiles.Add(view)`, draw on its `Profile` (`BeginEdit`,
+  `Lines2d` in sheet coordinates joined with keypoint relations, `EndEdit`), set `Depth` (model m), `view.Update()`.
+  Delete: put `bo.Profile` in `draft.SelectSet` and `Delete()` (adding the profile object itself: E_NOINTERFACE).
 
 ## Model images while minimized ✅
 

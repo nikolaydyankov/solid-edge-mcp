@@ -87,7 +87,7 @@ def _check(d, undo: _Undo, feature, hint: str):
 
 # ---------------------------------------------------------------- holes
 def _hole_data(d, undo, kind, diameter, s, counterbore_diameter, counterbore_depth, countersink_diameter,
-               countersink_angle, drill_point_angle, thread, thread_standard, thread_depth):
+               countersink_angle, drill_point_angle, thread, thread_standard, thread_depth, hole_depth=None):
     if kind not in HOLE_TYPES:
         raise ValueError(f"kind must be one of {sorted(HOLE_TYPES)}")
     if thread is None and not diameter:
@@ -128,6 +128,11 @@ def _hole_data(d, undo, kind, diameter, s, counterbore_diameter, counterbore_dep
         if thread_depth:
             hd.ThreadDepthMethod = IG_FINITE
             hd.ThreadDepth = thread_depth * s
+        elif hole_depth:
+            # igFull reads back igNone on a blind hole and keeps the 2 mm default thread depth (also in hole
+            # callouts): thread the whole hole depth explicitly
+            hd.ThreadDepthMethod = IG_FINITE
+            hd.ThreadDepth = hole_depth * s
         else:
             hd.ThreadDepthMethod = IG_FULL
         out.update(thread=safe(hd, "ThreadDescription"), thread_standard=thread_standard,
@@ -173,7 +178,7 @@ def hole(app, document, positions, diameter: float | None = None, plane="top", o
                 # hole data first: it validates the arguments, and an orphaned face plane can't be deleted
                 hd, data = _hole_data(d, tries, kind, diameter, s, counterbore_diameter, counterbore_depth,
                                       countersink_diameter, countersink_angle, drill_point_angle, thread,
-                                      thread_standard, thread_depth)
+                                      thread_standard, thread_depth, depth)
                 pl, fr = sketch_plane(d, tries, plane, offset, s)
                 ps = tries.add(d.ProfileSets.Add())
                 pr = ps.Profiles.Add(pl)
