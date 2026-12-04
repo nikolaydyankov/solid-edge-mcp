@@ -34,15 +34,19 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   Siemens training files (parts in mm and inch, sheet metal, assemblies up to the 26-part JigSaw, drawings);
   files are checked unchanged afterwards. Fixes: bodies without a solid skipped, hidden components explained,
   temp-folder leak, mesh edges for big models. Test: `tests/test_real_files.py`.
+- [x] **v0.7 Drawing content** — section views (`se_add_drawing_view` + `section_line`: straight or stepped cuts,
+  direction of sight, placed in line with the parent for the projection standard; deleting one removes its
+  cutting line), centre marks/lines (`se_add_dimension` kind `centerlines`, `se_create_drawing centerlines`),
+  model dimensions (kind `model`), detail views created independent so they can be dimensioned, file properties
+  for title blocks (`se_set_properties`), parts lists with balloons laid out around the view (`se_parts_list`).
+  Test: `tests/test_drawing_content.py`.
 
 ## Next
 
-### v0.7 Drawing content
-- [ ] Section views (cutting plane on a parent view).
-- [ ] Parts lists and balloons for assembly drawings.
-- [ ] Title-block / file properties (title, drawing number, author) via document properties.
-- [ ] Centre marks / centre lines (`RetrieveCenterLinesCenterMarks`).
-- [ ] Dimensions on detail views (DV geometry collections come back empty; investigate).
+### v0.7.x Drawing content, continued
+- [ ] Hole callouts and hole tables; manual centre marks on chosen circles.
+- [ ] Parts list options: saved settings / column choice, item renumbering, balloons on other views.
+- [ ] Section views: revolved/aligned sections, broken-out sections, section-only views.
 
 ### v0.8 Assemblies, continued
 - [ ] Interference check (`CheckInterference` fails from pywin32 with a type mismatch; try other variant layouts or
@@ -75,6 +79,11 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   ~1500 exact edges the rest come from the mesh (creases), and big assemblies take ~10 s (JigSaw: 26 parts,
   72k triangles, 11.5 s).
 - Holes: no inch thread tables tested, no hole callouts on drawings yet, no from-to / through-next extents.
+- Drawings: section views are always placed in line with the parent (sideways moves drag the parent); when no
+  aligned spot is free the tool says so instead of breaking alignment. Parts lists don't report their sheet
+  (assumed to be the active one) and use the template's default columns. Detail views are independent (a
+  dependent detail view exposes no geometry to dimension). Centre marks/lines can be added but not listed or
+  deleted individually.
 - `CheckInterference` unusable from pywin32.
 - Never run makepy/gencache for Solid Edge type libraries on this machine (it changes COM call behaviour); the
   server forces late binding regardless.
@@ -95,11 +104,12 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
 5. ~~**Weak visual feedback.**~~ Done in v0.6.1: screenshots work while Solid Edge is minimized.
-6. **Tool count is growing (49).** Every tool description costs context on every request. Merge related tools
+6. **Tool count is growing (51 after v0.7; section views, centre marks and model dimensions went into existing
+   tools).** Every tool description costs context on every request. Merge related tools
    (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
    for the long tail.
 7. **No single test run.** The tests are separate live scripts that need Solid Edge running. Add one command that
    runs all of them, to catch regressions as the server grows.
 
 Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → ~~sketch dimensions and
-constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~. Drawing content (v0.7) and interference checks (v0.8) can follow.
+constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~. Interference checks (v0.8) can follow.

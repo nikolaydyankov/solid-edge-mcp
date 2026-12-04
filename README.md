@@ -3,10 +3,11 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.6.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
+Status: **v0.7.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
 extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, variables), assemblies (place, move, ground,
-mate/align/axial relations), drawings (auto-scaled standard views, detail views, dimensions, sheets, PDF/DXF
-export), document lifecycle, screenshots and a Python escape hatch.
+mate/align/axial relations), drawings (auto-scaled standard views, detail and section views, dimensions, centre
+marks, parts lists with balloons, title-block properties, sheets, PDF/DXF export), document lifecycle,
+screenshots and a Python escape hatch.
 
 ## Tools
 
@@ -38,6 +39,7 @@ export), document lifecycle, screenshots and a Python escape hatch.
 | `se_save_document` | Save, or Save As to a native path (won't overwrite without `overwrite=true`) |
 | `se_export` | Copy to STEP, IGES, Parasolid, JT, STL, 3MF, PDF, DXF/DWG, images… (by extension) |
 | `se_close_document` | Close; refuses unsaved changes unless `save` or `discard_changes` is given |
+| `se_set_properties` | Set file properties by name: Title, Author, Document Number, Revision, … or custom ones (drawing title blocks show them) |
 
 ### Part modelling
 
@@ -68,13 +70,14 @@ export), document lifecycle, screenshots and a Python escape hatch.
 
 | Tool | What it does |
 |---|---|
-| `se_create_drawing` | New draft of a saved part/assembly: standard views (default front, top, right, iso) projected for the template's standard, laid out clear of the title block, at the largest ISO scale that fits |
-| `se_drawing_info` | Sheets (size, background), views (orientation, scale, position/box in paper mm, model) and dimensions |
-| `se_add_drawing_view` | Base view (model + orientation), projected view (parent + orientation/fold), or detail view (parent + center + radius); placed in free space |
-| `se_edit_drawing_view`, `se_delete_drawing_view` | Move, rescale (projected children follow), caption; delete |
+| `se_create_drawing` | New draft of a saved part/assembly: standard views (default front, top, right, iso) projected for the template's standard, laid out clear of the title block, at the largest ISO scale that fits; optional model dimensions and centre marks/lines |
+| `se_drawing_info` | Sheets (size, background), views (orientation, scale, position/box in paper mm, model, source view, cutting lines), dimensions and parts lists |
+| `se_add_drawing_view` | Base view (model + orientation), projected view (parent + orientation/fold), detail view (parent + center + radius; independent, so it can be dimensioned) or section view (parent + cutting line, straight or stepped, labelled A-A, B-B…, placed in line with the parent for the projection standard) |
+| `se_edit_drawing_view`, `se_delete_drawing_view` | Move, rescale (projected children follow), caption; delete (a section view with its cutting line) |
 | `se_update_drawing_views` | Update out-of-date views after model changes |
 | `se_list_view_geometry` | A view's lines/circles/arcs with ids, sheet positions and model sizes |
-| `se_add_dimension`, `se_delete_dimension` | Overall width/height, length, diameter, radius, distance (horizontal/vertical/aligned), placed outside the view |
+| `se_add_dimension`, `se_delete_dimension` | Overall width/height, length, diameter, radius, distance (horizontal/vertical/aligned), placed outside the view; centre marks/lines; the model's own dimensions |
+| `se_parts_list` | Parts list (BOM) for the assembly in a view, with item balloons laid out around the view; delete |
 | `se_sheet` | Add, resize, rename or activate sheets (applies the matching title-block background) |
 
 Export drawings with `se_export` to `.pdf`, `.dxf` or `.dwg`.
@@ -132,6 +135,7 @@ With Solid Edge running and a part open:
 .\.venv\Scripts\python tests\test_real_files.py --stdio # read-only tools on 17 Siemens training files (see its docstring)
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
+.\.venv\Scripts\python tests\test_drawing_content.py --stdio # sections, centre marks, detail dims, properties, parts list
 ```
 
 `test_modeling.py` never touches your open documents: `--keep` leaves its part open, and `--out DIR` sets where the

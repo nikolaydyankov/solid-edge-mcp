@@ -116,6 +116,97 @@ def close_document(app, document=None, save: bool = False, discard_changes: bool
             "open_documents": [safe(app.Documents.Item(i), "Name") for i in range(1, app.Documents.Count + 1)]}
 
 
+# ---------------------------------------------------------------- file properties
+# searched in this order for a property name; anything not found is a custom property
+STANDARD_SETS = ("SummaryInformation", "ProjectInformation", "DocumentSummaryInformation",
+                 "ExtendedSummaryInformation", "MechanicalModeling")
+
+
+def set_properties(app, document=None, properties: dict | None = None) -> dict:
+    """Set file properties by name (Title, Author, Document Number, Revision, Project Name, ... or any custom
+    one); `None` deletes a custom property. "Set/Name" picks the set explicitly. Properties.Save() only commits
+    them to the open document (it becomes dirty; the file changes when the document is saved)."""
+    if not properties:
+        raise ValueError("properties is empty: give {name: value}")
+    d = resolve_document(app, document)
+    P = d.Properties
+    sets = {safe(ps, "Name"): ps for _, ps in items(P)}
+    lower = {k.lower(): k for k in sets}
+    changed, touched = [], set()
+
+    def find(set_name, prop):   # fresh collection each time: a Delete leaves the old one with a stale Count
+        for _, p in items(P.Item(set_name)):
+            if (safe(p, "Name") or "").lower() == prop.lower():
+                return p
+        return None
+
+    with quiet(app):
+        for key, value in properties.items():
+            set_name, prop = None, key
+            head, sep, tail = key.partition("/")
+            if sep and head.lower() in lower:
+                set_name, prop = lower[head.lower()], tail
+            target = None
+            if set_name is None:
+                for sn in STANDARD_SETS:
+                    if sn in sets:
+                        target = find(sn, prop)
+                        if target is not None:
+                            set_name = sn
+                            break
+                if set_name is None:
+                    set_name = "Custom"
+                    target = find("Custom", prop) if "Custom" in sets else None
+            else:
+                target = find(set_name, prop)
+            if set_name not in sets:
+                raise ValueError(f"{safe(d, 'Name')} has no {set_name} property set")
+            if value is None:
+                if set_name != "Custom":
+                    raise ValueError(f"{key}: only custom properties can be deleted (set it to \"\" instead)")
+                if target is not None:
+                    target.Delete()
+                    changed.append({"set": set_name, "name": prop, "deleted": True})
+                    touched.add(set_name)
+                continue
+            if isinstance(value, bool):
+                value = bool(value)
+            elif isinstance(value, (int, float)):
+                value = value if set_name == "Custom" else str(value)
+            else:
+                value = str(value)
+            if target is None:
+                if set_name != "Custom":
+                    raise ValueError(f"{set_name} has no property {prop!r}; standard names: "
+                                     f"{[safe(p, 'Name') for _, p in items(sets[set_name])]}")
+                P.Item("Custom").Add(prop, value)
+            else:
+                try:
+                    target.Value = value
+                except Exception as e:  # noqa: BLE001
+                    raise ValueError(f"{set_name}/{prop} cannot be set ({e.__class__.__name__}); it is probably "
+                                     "maintained by Solid Edge") from None
+                got = safe(target, "Value")
+                if str(got) != str(value):
+                    raise ValueError(f"{set_name}/{prop} is read-only (still {got!r})")
+            changed.append({"set": set_name, "name": prop, "value": jsonable(value)})
+            touched.add(set_name)
+        P.Save()
+        if safe(d, "Type") == 2:   # drafts cache property text (title block); refresh it
+            try:
+                d.UpdatePropertyTextCacheAndDisplay()
+            except Exception:  # noqa: BLE001
+                pass
+    fresh = {safe(ps, "Name"): ps for _, ps in items(d.Properties)}   # a deleted property leaves `sets` stale
+    out = {"document": safe(d, "Name"), "changed": changed, "dirty": safe(d, "Dirty"),
+           "property_sets": {sn: {safe(p, "Name"): jsonable(safe(p, "Value")) for _, p in items(fresh[sn])
+                                  if safe(p, "Value") not in (None, "")} for sn in sorted(touched) if sn in fresh},
+           "note": "the properties are in the open document; save it (se_save_document) to keep them"}
+    if safe(d, "Type") == 2:
+        out["note"] += "; the title block shows them through property text such as %{Title}"
+    return out
+
+
 # ---------------------------------------------------------------- screenshot
 def _crop_and_scale(png: bytes, max_size: int, margin: float = 0.04) -> bytes:
     from PIL import Image, ImageChops

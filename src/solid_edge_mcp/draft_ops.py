@@ -19,6 +19,7 @@ Verified live on Solid Edge 2026 (see docs/guides/03-recipes-python.md):
 """
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
 from typing import Any
@@ -153,6 +154,17 @@ def view_brief(v, index=None, units="mm") -> dict:
            "caption": safe(v, "CaptionDisplayedTextPrimary") if safe(v, "DisplayCaption") else None,
            "geometry": {k: safe(safe(v, c), "Count") for k, c in
                         (("lines", "DVLines2d"), ("circles", "DVCircles2d"), ("arcs", "DVArcs2d"))}}
+    # detail and section views report the view they were derived from (principal views report themselves);
+    # independent detail views (own geometry) report DrawingViewType igPrincipleView, so name them here
+    src = safe(safe(v, "SourceDrawingView"), "Name")
+    if src and src != out["name"]:
+        out["source_view"] = src
+        if out["type"] == "igPrincipleView":
+            out["type"], out["independent_detail"] = "igDetailView", True
+    cps = safe(v, "CuttingPlanes")
+    if safe(cps, "Count", 0):
+        out["cutting_planes"] = [{"label": safe(cp, "Caption"), "section_view": safe(safe(cp, "SectionView"), "Name")}
+                                 for _, cp in items(cps)]
     if index is not None:
         out = {"index": index, **out}
     if vv is not None:
@@ -167,7 +179,8 @@ def _sheet_brief(sh) -> dict:
         api_docs.enum_name("PaperSizeConstants", code) or code
     return {"name": safe(sh, "Name"), "size": name, "width_mm": _mm(ss.SheetWidth), "height_mm": _mm(ss.SheetHeight),
             "background": safe(safe(sh, "Background"), "Name"), "views": safe(sh.DrawingViews, "Count"),
-            "dimensions": safe(sh.Dimensions, "Count")}
+            "dimensions": safe(sh.Dimensions, "Count"), "center_marks": safe(safe(sh, "CenterMarks"), "Count"),
+            "center_lines": safe(safe(sh, "CenterLines"), "Count"), "balloons": safe(safe(sh, "Balloons"), "Count")}
 
 
 def _set_sheet_size(d, sh, size: str):
@@ -279,6 +292,16 @@ def _center_range_at(v, xy):
     v.SetOrigin(ox + xy[0] - (x0 + x1) / 2, oy + xy[1] - (y0 + y1) / 2)
 
 
+def _dim_boxes(sh):
+    out = []
+    for _, dm in items(sh.Dimensions):
+        try:
+            out.append(tuple(dm.Range()))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
 def _free_spot(sh, v, near):
     """Center for view v as close as possible to `near`, on the sheet and clear of the other views and the title
     block (scanned on a 5 mm grid); falls back to the right of `near`."""
@@ -288,7 +311,7 @@ def _free_spot(sh, v, near):
     nx0, ny0, nx1, ny1 = near.Range()
     ncx, ncy = (nx0 + nx1) / 2, (ny0 + ny1) / 2
     vname = safe(v, "Name")
-    boxes = [x.Range() for x in _views(sh) if safe(x, "Name") != vname]
+    boxes = [x.Range() for x in _views(sh) if safe(x, "Name") != vname] + _dim_boxes(sh)
     if H > 0.15:  # typical title block in the lower right corner
         boxes.append((W - MARGIN - 0.19, 0.0, W, MARGIN + TITLE_BAND))
     g = GAP / 2
@@ -372,9 +395,206 @@ def _layout(sh, base, folded: dict, extra: list, scale: float | None) -> tuple[f
 
 
 # ---------------------------------------------------------------- tools
+def _title_block(sh):
+    """(right border x, title block top y) from the background sheet's lines (sheet meters): the border is the
+    rightmost long vertical line, the title block top the highest horizontal line in the lower third that runs to
+    it. Falls back to the margins used for layout."""
+    ss = sh.SheetSetup
+    W, H = ss.SheetWidth, ss.SheetHeight
+    right, top = W - MARGIN, MARGIN + (TITLE_BAND if H > 0.15 else 0.0)
+    try:
+        lines = [(ln.GetStartPoint(), ln.GetEndPoint()) for _, ln in items(sh.Background.Lines2d)]
+    except Exception:  # noqa: BLE001
+        return right, top
+    vert = [max(a[0], b[0]) for a, b in lines if abs(a[0] - b[0]) < 1e-6 and abs(a[1] - b[1]) > H / 2]
+    if vert:
+        right = max(vert)
+    hor = [a[1] for a, b in lines if abs(a[1] - b[1]) < 1e-6 and a[1] < H / 3 and abs(max(a[0], b[0]) - right) < 1e-4
+           and abs(a[0] - b[0]) > 0.02]
+    if hor:
+        top = max(hor)
+    return right, top
+
+
+def _boxes_overlap(a, b, gap=0.0):
+    return not (a[2] + gap <= b[0] or a[0] >= b[2] + gap or a[3] + gap <= b[1] or a[1] >= b[3] + gap)
+
+
+def _on_sheet(sh, b):
+    ss = sh.SheetSetup
+    return b[0] >= MARGIN / 2 and b[1] >= MARGIN / 2 and b[2] <= ss.SheetWidth - MARGIN / 2 and \
+        b[3] <= ss.SheetHeight - MARGIN / 2
+
+
+def _obstacles(d, sh, exclude=()):
+    """Boxes (sheet m) a new view/table/balloon must stay clear of: other views, the title block, parts lists."""
+    boxes = [tuple(x.Range()) for x in _views(sh) if safe(x, "Name") not in exclude] + _dim_boxes(sh)
+    right, top = _title_block(sh)
+    if sh.SheetSetup.SheetHeight > 0.15:
+        boxes.append((right - 0.15, 0.0, right, top))
+    if safe(d.ActiveSheet, "Name") == safe(sh, "Name"):   # parts lists don't report their sheet: the active one
+        for _, pl in items(d.PartsLists):
+            if safe(pl, "Name") not in exclude:
+                b = _parts_list_box(pl)
+                if b:
+                    boxes.append(b)
+    return boxes
+
+
+# ---------------------------------------------------------------- section views
+SIGHT = {"up": (0.0, 1.0), "down": (0.0, -1.0), "left": (-1.0, 0.0), "right": (1.0, 0.0)}
+LEFT_SIDE, RIGHT_SIDE = 1, 2   # SectionViewProfileSide
+
+
+def _clip_to_box(a, b, box):
+    """The infinite line through a, b clipped to box: (p0, p1), or None if it misses the box."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t0, t1 = -1e9, 1e9
+    for p, q0, lo, hi in ((dx, a[0], box[0], box[2]), (dy, a[1], box[1], box[3])):
+        if abs(p) < 1e-12:
+            if not lo <= q0 <= hi:
+                return None
+            continue
+        ta, tb = (lo - q0) / p, (hi - q0) / p
+        t0, t1 = max(t0, min(ta, tb)), min(t1, max(ta, tb))
+    if t1 <= t0:
+        return None
+    return (a[0] + t0 * dx, a[1] + t0 * dy), (a[0] + t1 * dx, a[1] + t1 * dy)
+
+
+def _sight(cp):
+    """Direction of sight (unit, sheet) of a cutting plane: the arrows' direction, opposite to the eye vector."""
+    r = cp.GetFoldLineWithViewDirection()
+    ex, ey = r[4], r[5]
+    n = (ex * ex + ey * ey) ** 0.5 or 1.0
+    return -ex / n, -ey / n
+
+
+def _aligned_spot(d, sh, pv, sv, u):
+    """Shift k (sheet m) along unit u that puts section view sv clear of everything, moving it only along u so it
+    stays aligned with its parent pv. Returns (k, fits)."""
+    P, S = pv.Range(), sv.Range()
+    ext = lambda b: abs(u[0]) * (b[2] - b[0]) / 2 + abs(u[1]) * (b[3] - b[1]) / 2  # noqa: E731
+    pc = ((P[0] + P[2]) / 2, (P[1] + P[3]) / 2)
+    sc = ((S[0] + S[2]) / 2, (S[1] + S[3]) / 2)
+    a = (sc[0] - pc[0]) * u[0] + (sc[1] - pc[1]) * u[1]
+    k0 = ext(P) + ext(S) + GAP - a
+    others = _obstacles(d, sh, exclude=(safe(pv, "Name"), safe(sv, "Name"))) + [tuple(P)]
+    k = k0
+    while k < k0 + 1.5:
+        b = (S[0] + u[0] * k, S[1] + u[1] * k, S[2] + u[0] * k, S[3] + u[1] * k)
+        if not _on_sheet(sh, b):
+            break
+        if not any(_boxes_overlap(b, o, GAP / 2) for o in others):
+            return k, True
+        k += 0.005
+    return k0, False
+
+
+def _add_section(d, sh, pv, line, direction: str | None, position,
+                 scale: float | None = None) -> tuple[Any, list[str]]:
+    """Cutting plane on parent view pv along `line` (paper mm points) and its section view, placed aligned with
+    the parent on the side the drawing standard puts it (first angle: the side the arrows point to)."""
+    if not line or len(line) < 2:
+        raise ValueError("section_line needs at least 2 points [x, y] (paper mm)")
+    if direction is not None and direction not in SIGHT:
+        raise ValueError(f"section_direction must be one of {list(SIGHT)}")
+    pts = [(p[0] / 1000.0, p[1] / 1000.0) for p in line]
+    box = pv.Range()
+    if len(pts) == 2:   # a straight cut runs right across the view
+        pts = _clip_to_box(pts[0], pts[1], (box[0] - 0.004, box[1] - 0.004, box[2] + 0.004, box[3] + 0.004))
+        if pts is None:
+            raise ValueError(f"section_line does not cross {safe(pv, 'Name')} (its box is "
+                             f"{[_mm(c) for c in box]} paper mm)")
+    segs = list(zip(pts, pts[1:]))
+    lens = [((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in segs]
+    if min(lens) < 1e-4:
+        raise ValueError("section_line has a zero-length segment")
+    fold = max(range(len(segs)), key=lambda i: lens[i])   # the view direction is perpendicular to this segment
+    warnings = []
+    cp = pv.CuttingPlanes.Add()
+    try:
+        pr = cp.Profile
+        pr.BeginEdit()
+        for a, b in segs:
+            pr.Lines2d.AddBy2Points(a[0], a[1], b[0], b[1])
+        pr.EndEdit()
+        cp.FoldSegment = fold + 1
+        cp.ViewSide = LEFT_SIDE
+        if direction is not None:
+            want = SIGHT[direction]
+            s = _sight(cp)
+            dot = s[0] * want[0] + s[1] * want[1]
+            if abs(dot) < 0.3:
+                raise ValueError(f"section_direction {direction!r} runs along the cutting line; look across it")
+            if dot < 0:
+                cp.ViewSide = RIGHT_SIDE
+        sv = cp.CreateView(0)
+        if scale is not None:
+            sv.ScaleFactor = float(scale)
+        sv.Update()
+    except Exception:
+        _delete_cutting_plane(d, cp)
+        raise
+    if position is not None:
+        _center_range_at(sv, position)
+        return sv, warnings
+    first_angle = safe(d.FilePreferences, "DVProjectionAngle", 0) == 0
+    sides = [cp.ViewSide] if direction is not None else [LEFT_SIDE, RIGHT_SIDE]
+    best = None
+    for side in sides:
+        if cp.ViewSide != side:
+            cp.ViewSide = side
+            sv.Update()
+        s = _sight(cp)
+        u = s if first_angle else (-s[0], -s[1])
+        k, fits = _aligned_spot(d, sh, pv, sv, u)
+        # prefer a spot that fits, then the nearer one, then below / right of the parent
+        score = (not fits, k, -(u[0] - u[1]))
+        if best is None or score < best[0]:
+            best = (score, side, u, k, fits)
+    _, side, u, k, fits = best
+    if cp.ViewSide != side:
+        cp.ViewSide = side
+        sv.Update()
+    ox, oy = sv.GetOrigin()
+    sv.SetOrigin(ox + u[0] * k, oy + u[1] * k)
+    if not fits:
+        warnings.append("no free spot in line with the parent view: the section view overlaps something or runs "
+                        "off the sheet; use a smaller scale, a bigger sheet, or move views (a section view moves "
+                        "freely only along its viewing direction - sideways moves drag its parent along)")
+    return sv, warnings
+
+
+def _delete_cutting_plane(d, cp):
+    """CuttingPlane has no Delete; deleting it through the select set also deletes its section view."""
+    ss = d.SelectSet
+    ss.RemoveAll()
+    ss.Add(cp)
+    ss.Delete()
+
+
+def _section_plane(sh, v):
+    """The cutting plane whose section view is v (None for other views)."""
+    name = safe(v, "Name")
+    for pv in _views(sh):
+        cps = safe(pv, "CuttingPlanes")
+        for _, cp in (items(cps) if safe(cps, "Count", 0) else []):
+            if safe(safe(cp, "SectionView"), "Name") == name:
+                return cp
+    return None
+
+
+def _centerlines(v):
+    """Centre marks on circles/arcs and centre lines on cylinders seen from the side. The default range check
+    (min/max radius 0) filters out every circle, so it is switched off."""
+    v.RetrieveCenterLinesCenterMarks(True, "", True, True, False, False, True, True, True, True, True, True,
+                                     False, False)
+
+
 def create_drawing(app, model: str, views: list[str] | None = None, sheet_size: str | None = None,
                    scale: float | None = None, template: str | None = None,
-                   retrieve_dimensions: bool = False, units: str = "mm") -> dict:
+                   retrieve_dimensions: bool = False, centerlines: bool = False, units: str = "mm") -> dict:
     views = [v.lower() for v in (views or ["front", "top", "right", "iso"])]
     unknown = [v for v in views if v not in ORIENT]
     if unknown:
@@ -415,6 +635,12 @@ def create_drawing(app, model: str, views: list[str] | None = None, sheet_size: 
                         v.RetrieveDimensions()
                     except Exception as e:  # noqa: BLE001
                         warnings.append(f"RetrieveDimensions failed on {safe(v, 'Name')}: {e}")
+            if centerlines:
+                for v in [base, *folded.values()]:
+                    try:
+                        _centerlines(v)
+                    except Exception as e:  # noqa: BLE001
+                        warnings.append(f"centre marks/lines failed on {safe(v, 'Name')}: {e}")
     except Exception:
         with quiet(app):
             d.Close(False)
@@ -438,28 +664,40 @@ def drawing_info(app, document=None, sheet=None, units: str = "mm") -> dict:
         b["views"] = [view_brief(v, i, units) for i, v in enumerate(_views(sh), 1)]
         b["dimensions"] = _dims(sh, units)
         out["sheets"].append(b)
+    pls = [_parts_list_brief(pl, i, max_rows=50) for i, pl in items(d.PartsLists)]
+    if pls:
+        out["parts_lists"] = pls
     return out
 
 
 def add_view(app, document=None, sheet=None, model: str | None = None, orientation: str | None = None,
              parent: str | None = None, fold: str | None = None, position=None, scale: float | None = None,
-             detail_center=None, detail_radius: float | None = None, units: str = "mm") -> dict:
+             detail_center=None, detail_radius: float | None = None, section_line=None,
+             section_direction: str | None = None, units: str = "mm") -> dict:
     """Base view (model + orientation), folded/projected view (parent + fold direction or principal orientation),
-    or detail view (parent + detail_center + detail_radius, paper mm)."""
+    detail view (parent + detail_center + detail_radius, paper mm) or section view (parent + section_line)."""
     d = _draft(app, document)
     pos = [p / 1000.0 for p in position] if position else None
+    warnings: list[str] = []
+    if section_line is not None and parent is None:
+        raise ValueError("a section view needs parent: the view the cutting line is drawn on")
     with quiet(app):
         if parent is not None:
             sh, pv = _view(d, parent, sheet)
-            if detail_center is not None:
+            if section_line is not None:
+                if detail_center is not None:
+                    raise ValueError("give either section_line or detail_center, not both")
+                v, warnings = _add_section(d, sh, pv, section_line, section_direction, pos, scale)
+            elif detail_center is not None:
                 if not detail_radius:
                     raise ValueError("detail_radius (paper mm) is required for a detail view")
                 ps = float(safe(pv, "ScaleFactor", 1.0))
                 s = scale or 2.0 * ps
                 want = pos
                 px, py = pv.GetOrigin()
+                # independent: the detail view gets its own geometry (a dependent one has none to dimension)
                 v = sh.DrawingViews.AddDetailView(pv, detail_center[0] / 1000.0, detail_center[1] / 1000.0,
-                                                  detail_radius / 1000.0, s, px, py, False)
+                                                  detail_radius / 1000.0, s, px, py, True)
                 if want is None:
                     want = _free_spot(sh, v, pv)
                 _center_range_at(v, want)
@@ -495,7 +733,10 @@ def add_view(app, document=None, sheet=None, model: str | None = None, orientati
     vs = _views(sh)
     name = safe(v, "Name")
     idx = next((i for i, x in enumerate(vs, 1) if safe(x, "Name") == name), None)
-    return {"sheet": safe(sh, "Name"), "view": view_brief(v, idx, units), "views_on_sheet": len(vs)}
+    out = {"sheet": safe(sh, "Name"), "view": view_brief(v, idx, units), "views_on_sheet": len(vs)}
+    if warnings:
+        out["warnings"] = warnings
+    return out
 
 
 def edit_view(app, document=None, view=None, sheet=None, position=None, scale: float | None = None,
@@ -522,7 +763,11 @@ def delete_view(app, document=None, view=None, sheet=None) -> dict:
     sh, v = _view(d, view, sheet)
     name = safe(v, "Name")
     with quiet(app):
-        v.Delete()
+        cp = _section_plane(sh, v)
+        if cp is not None:   # a section view: remove its cutting line too (that deletes the view as well)
+            _delete_cutting_plane(d, cp)
+        else:
+            v.Delete()
     return {"deleted": name, "sheet": safe(sh, "Name"), "views_on_sheet": sh.DrawingViews.Count}
 
 
@@ -724,6 +969,18 @@ def add_dimension(app, document=None, view=None, kind: str = "distance", element
         raise ValueError("orientation must be horizontal, vertical or aligned")
     if side not in (None, "above", "below", "left", "right"):
         raise ValueError("side must be above, below, left or right")
+    if kind in ("centerlines", "model"):
+        n0, m0, l0 = D.Count, safe(sh.CenterMarks, "Count", 0), safe(sh.CenterLines, "Count", 0)
+        with quiet(app):
+            if kind == "centerlines":
+                _centerlines(v)
+            else:
+                v.RetrieveDimensions()
+        n = D.Count
+        return {"view": safe(v, "Name"), "sheet": safe(sh, "Name"),
+                "added": [_dim_brief(D.Item(i), i, s) for i in range(n0 + 1, n + 1)],
+                "center_marks_added": safe(sh.CenterMarks, "Count", 0) - m0,
+                "center_lines_added": safe(sh.CenterLines, "Count", 0) - l0, "dimensions_on_sheet": n}
 
     def direction(e):
         a, b = e.GetStartPoint(), e.GetEndPoint()
@@ -789,7 +1046,7 @@ def add_dimension(app, document=None, view=None, kind: str = "distance", element
                     k2, e2 = _element(v, element2)
                     distance(k1, e1, k2, e2, None if orientation == "aligned" else orientation)
                 else:
-                    raise ValueError("kind must be length, diameter, radius, distance or overall")
+                    raise ValueError("kind must be length, diameter, radius, distance, overall, centerlines or model")
             off = (10.0 if offset is None else offset) / 1000.0
             for dm, k, e, orient in created:
                 if orient in ORIENTATION:
@@ -820,6 +1077,206 @@ def delete_dimension(app, document=None, index: int = 0, sheet=None) -> dict:
     with quiet(app):
         dm.Delete()
     return {"deleted": gone, "dimensions_on_sheet": D.Count}
+
+
+# ---------------------------------------------------------------- parts lists and balloons
+ANCHOR = {0: "upper_left", 1: "upper_right", 2: "lower_left", 3: "lower_right"}   # TableAnchorPoint
+
+
+def _parts_list_box(pl):
+    """Box (sheet m) of a parts list: shown column widths x header + data row heights, placed by its anchor."""
+    try:
+        ox, oy = pl.GetOrigin()
+        cols = [c for _, c in items(pl.Columns)]
+        shown = [c for c in cols if safe(c, "Show", True)]
+        w = sum(float(safe(c, "Width", 0.0) or 0.0) for c in shown)
+        h = float(safe(shown[0] if shown else cols[0], "HeaderRowHeight", 0.0) or 0.0) * \
+            max(1, int(safe(pl, "NumberOfHeaderRows", 1) or 1))
+        h += sum(float(safe(r, "RowHeight", 0.0) or 0.0) for _, r in items(pl.Rows))
+        h += float(safe(pl, "TitleFixedRowHeight", 0.0) or 0.0) * (safe(safe(pl, "Titles"), "Count", 0) or 0)
+    except Exception:  # noqa: BLE001
+        return None
+    a = safe(pl, "AnchorPoint", 0)
+    x0 = ox - w if a in (1, 3) else ox
+    y0 = oy if a in (2, 3) else oy - h
+    return x0, y0, x0 + w, y0 + h
+
+
+def _parts_list_brief(pl, index, max_rows=200) -> dict:
+    cols = [(i, c) for i, c in items(pl.Columns) if safe(c, "Show", True)]
+    rows = []
+    for ri, _ in items(pl.Rows):
+        if ri > max_rows:
+            break
+        row = {}
+        for ci, c in cols:
+            try:
+                row[safe(c, "Header") or f"column {ci}"] = safe(pl.Cell(ri, ci), "value")
+            except Exception:  # noqa: BLE001
+                pass
+        rows.append(row)
+    out = {"index": index, "name": safe(pl, "Name"), "row_count": safe(pl.Rows, "Count"),
+           "columns": [safe(c, "Header") for _, c in cols], "rows": rows,
+           "anchor": ANCHOR.get(safe(pl, "AnchorPoint"), safe(pl, "AnchorPoint")),
+           "up_to_date": safe(pl, "IsUpToDate")}
+    try:
+        ox, oy = pl.GetOrigin()
+        out["anchor_mm"] = [_mm(ox), _mm(oy)]
+    except Exception:  # noqa: BLE001
+        pass
+    b = _parts_list_box(pl)
+    if b:
+        out["range_mm"] = [_mm(c) for c in b]
+    if len(rows) < (out["row_count"] or 0):
+        out["rows_truncated"] = True
+    return out
+
+
+def _balloon_brief(b) -> dict:
+    out = {"text": safe(b, "BalloonDisplayedText")}
+    low = safe(b, "BalloonDisplayedTextLower")
+    if low:
+        out["lower_text"] = low
+    try:
+        out["range_mm"] = [_mm(c) for c in b.Range()]
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _arrange_balloons(d, sh, v, balloons):
+    """Put balloons on a ring just outside view v, each near the direction of the part it points at, clear of
+    the other views, the title block, parts lists and each other (Solid Edge stacks auto-balloons)."""
+    if not balloons:
+        return
+    x0, y0, x1, y1 = v.Range()
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    obstacles = _obstacles(d, sh, exclude=(safe(v, "Name"),))
+    placed = []
+    todo = []
+    for b in balloons:
+        try:
+            bx0, by0, bx1, by1 = b.Range()
+            t = b.GetTerminator()
+            tx, ty = float(t[1]), float(t[2])
+        except Exception:  # noqa: BLE001
+            continue
+        todo.append((math.atan2(ty - cy, tx - cx), b, (bx0, by0, bx1, by1), (tx, ty)))
+    todo.sort(key=lambda r: r[0])
+    for ang, b, (bx0, by0, bx1, by1), (tx, ty) in todo:
+        bw, bh = bx1 - bx0, by1 - by0
+        m = 0.008 + max(bw, bh) / 2
+        E = (x0 - m, y0 - m, x1 + m, y1 + m)
+        W, H = E[2] - E[0], E[3] - E[1]
+        P = 2 * (W + H)
+
+        def at(q):   # point at perimeter parameter q, counter-clockwise from the lower-left corner
+            q %= P
+            if q < W:
+                return E[0] + q, E[1]
+            if q < W + H:
+                return E[2], E[1] + q - W
+            if q < 2 * W + H:
+                return E[2] - (q - W - H), E[3]
+            return E[0], E[3] - (q - 2 * W - H)
+
+        # start where the ray from the view centre through the terminator leaves the ring
+        dx, dy = tx - cx, ty - cy
+        if abs(dx) < 1e-9 and abs(dy) < 1e-9:
+            dx = 1.0
+        f = min((W / 2) / abs(dx) if abs(dx) > 1e-12 else 1e9, (H / 2) / abs(dy) if abs(dy) > 1e-12 else 1e9)
+        sx, sy = cx + dx * f, cy + dy * f
+        q0 = min((abs(at(q)[0] - sx) + abs(at(q)[1] - sy), q) for q in [i * 0.002 for i in range(int(P / 0.002))])[1]
+        choice = None
+        for j in range(int(P / 0.004)):
+            for q in ((q0 + j * 0.004, q0 - j * 0.004) if j else (q0,)):
+                px, py = at(q)
+                box = (px - bw / 2, py - bh / 2, px + bw / 2, py + bh / 2)
+                if _on_sheet(sh, box) and not any(_boxes_overlap(box, o, 0.002) for o in obstacles + placed):
+                    choice = (px, py, box)
+                    break
+            if choice:
+                break
+        if choice is None:
+            continue
+        px, py, box = choice
+        b.Move((bx0 + bx1) / 2, (by0 + by1) / 2, px, py)
+        placed.append(box)
+
+
+def _free_table_spot(d, sh, pl):
+    """Lower-right corner for parts list pl as close as possible to its current one (on the title block, against
+    the right border), clear of views, the title block and other parts lists; None if it fits nowhere."""
+    box = _parts_list_box(pl)
+    if box is None:
+        return None
+    w, h = box[2] - box[0], box[3] - box[1]
+    x0, y0 = box[2], box[1]
+    others = _obstacles(d, sh, exclude=(safe(pl, "Name"),))
+    ss = sh.SheetSetup
+    best, step = None, 0.005
+    y = y0
+    while y + h <= ss.SheetHeight - MARGIN + 1e-9:
+        x = x0
+        while x - w >= MARGIN - 1e-9:
+            b = (x - w, y, x, y + h)
+            if not any(_boxes_overlap(b, o, 0.003) for o in others):
+                dist = (x - x0) ** 2 + (y - y0) ** 2
+                if best is None or dist < best[0]:
+                    best = (dist, x, y)
+                break   # further left on this row is only farther away
+            x -= step
+        y += step
+    return (best[1], best[2]) if best else None
+
+
+def parts_list(app, document=None, action: str = "add", view=None, sheet=None, balloons: bool = True,
+               position=None, index: int | None = None) -> dict:
+    d = _draft(app, document)
+    if action == "delete":
+        n = d.PartsLists.Count
+        if index is None or not 1 <= index <= n:
+            raise ValueError(f"index (1..{n}) of the parts list to delete is required (see se_drawing_info)")
+        pl = d.PartsLists.Item(index)
+        name = safe(pl, "Name")
+        with quiet(app):
+            pl.Delete()
+        return {"deleted": name, "parts_lists": [_parts_list_brief(p, i, 0) for i, p in items(d.PartsLists)],
+                "note": "balloons stay on the sheet; delete them in Solid Edge if they are no longer wanted"}
+    if action != "add":
+        raise ValueError("action must be add or delete")
+    sh, v = _view(d, view, sheet)
+    if not safe(v, "ModelLink"):
+        raise ValueError(f"{safe(v, 'Name')} shows no model: a parts list needs a part or assembly view")
+    warnings = []
+    with quiet(app):
+        if safe(d.ActiveSheet, "Name") != safe(sh, "Name"):
+            sh.Activate()   # parts lists go on the active sheet
+        nb = sh.Balloons.Count
+        pl = d.PartsLists.Add(v, "", 1 if balloons else 0, 1)
+        pl.AnchorPoint = 3   # lower right: sits on the title block, grows upwards
+        if position is not None:
+            pl.SetOrigin(position[0] / 1000.0, position[1] / 1000.0)
+        else:
+            pl.SetOrigin(*_title_block(sh))
+            spot = _free_table_spot(d, sh, pl)
+            if spot is not None:
+                pl.SetOrigin(*spot)
+        new = [sh.Balloons.Item(i) for i in range(nb + 1, sh.Balloons.Count + 1)]
+        _arrange_balloons(d, sh, v, new)
+    box = _parts_list_box(pl)
+    if box:
+        hits = [safe(x, "Name") for x in _views(sh) if _boxes_overlap(box, tuple(x.Range()))]
+        if hits:
+            warnings.append(f"the parts list overlaps {hits}; move it (position) or the views")
+        if not _on_sheet(sh, box):
+            warnings.append("the parts list runs off the sheet; give position or use a bigger sheet")
+    i = d.PartsLists.Count
+    out = {"sheet": safe(sh, "Name"), "view": safe(v, "Name"), "parts_list": _parts_list_brief(pl, i),
+           "balloons": [_balloon_brief(b) for b in new]}
+    if warnings:
+        out["warnings"] = warnings
+    return out
 
 
 # ---------------------------------------------------------------- sheets

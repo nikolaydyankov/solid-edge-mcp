@@ -38,7 +38,7 @@ Implications of the API research for the server design. Not a spec yet — a che
 * Wrap batch edits in `DelayCompute`/`ScreenUpdating` toggles with `try/finally` restore.
 * Prefer creating new documents for generated geometry; return the document name so the user can find it.
 
-## Status (v0.6.3)
+## Status (v0.7)
 
 Done: session/document lifecycle, inspection, API search/describe, part modelling (sketches on base planes or
 model faces, with driving dimensions on rectangles/circles/slots, `se_extrude`, `se_revolve`,
@@ -46,8 +46,9 @@ model faces, with driving dimensions on rectangles/circles/slots, `se_extrude`, 
 assemblies (`se_place_part`, `se_move_occurrence`, `se_ground_occurrence`, `se_delete_occurrence`,
 `se_list_faces`, `se_add_relation` mate/align/axial, `se_list_relations`, `se_delete_relation`),
 drafts (`se_create_drawing` with auto-scaled standard views, `se_drawing_info`, `se_add_drawing_view` base /
-projected / detail, `se_edit_drawing_view`, `se_delete_drawing_view`, `se_update_drawing_views`,
-`se_list_view_geometry`, `se_add_dimension`, `se_delete_dimension`, `se_sheet`; PDF/DXF/DWG via `se_export`).
+projected / detail / section, `se_edit_drawing_view`, `se_delete_drawing_view`, `se_update_drawing_views`,
+`se_list_view_geometry`, `se_add_dimension` incl. centre marks/lines and model dimensions, `se_delete_dimension`,
+`se_parts_list` with balloons, `se_sheet`; PDF/DXF/DWG via `se_export`), `se_set_properties` (title blocks).
 The generic `se_get/se_call/se_set` layer was replaced by `se_inspect` (read) + `se_run_python` (write).
 
 Next: see [`roadmap.md`](../../roadmap.md).

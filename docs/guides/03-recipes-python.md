@@ -221,6 +221,13 @@ props.Save()
 Property sets: `SummaryInformation`, `DocumentSummaryInformation`, `ExtendedSummaryInformation`,
 `ProjectInformation`, `MechanicalModeling`, `Custom`.
 
+Verified (v0.7): `Properties.Save()` commits to the **open document only**: it becomes dirty and the file on disk
+is unchanged until the document is saved. `ProjectInformation` holds `Document Number`, `Revision`, `Project
+Name`. Deleting a custom property (`prop.Delete()`) works but leaves an already fetched PropertySet with a stale
+`Count` (the next `Item(i)` past the end raises DISP_E_BADINDEX), so fetch `props.Item("Custom")` again afterwards.
+Drafts cache property text: after changing properties call `draft.UpdatePropertyTextCacheAndDisplay()` or the
+title block (property text such as `%{Title}`, `%{Document Number}`) keeps showing the old values.
+
 ## Physical properties / mass
 
 ```python
@@ -342,6 +349,56 @@ d3.Value; d3.Range()            # model meters; box on the sheet incl. extension
   that name. The server renders the PDF export with pypdfium2 instead.
 * Sheets: working sheets are `draft.Sections.WorkingSection.Sheets` (`draft.Sheets` also lists backgrounds and
   per-view sheets); `draft.Sheets.AddSheet(name, 0)` (igWorkingSection), `sheet.Activate()`.
+
+### Drawing content (v0.7) ✅
+
+```python
+# section view: cutting line on the parent view, in SHEET coordinates
+cp = top.CuttingPlanes.Add()                   # no arguments
+pr = cp.Profile                                # DraftProfile
+pr.BeginEdit()
+pr.Lines2d.AddBy2Points(x0, y, x1, y)          # several lines = stepped cut
+pr.EndEdit()
+cp.FoldSegment = 1                             # 1-based segment that sets the view direction
+cp.ViewSide = 1                                # SectionViewProfileSide: 1 left / 2 right of the line
+cp.GetFoldLineWithViewDirection()              # (x1, y1, x2, y2, ex, ey): (ex, ey) points to the EYE
+sv = cp.CreateView(0)                          # DraftSectionViewType: 0 standard, 1 revolved
+sv.Update()                                    # igXSectionView, caption "SECTION A-A"
+# centre marks / lines: switch the radius range checks off, or circles get nothing
+view.RetrieveCenterLinesCenterMarks(True, "", True, True, False, False, True, True, True, True, True, True,
+                                    False, False)
+# parts list + balloons (assembly or part view)
+pl = draft.PartsLists.Add(view, "", 1, 1)      # (view, saved settings, AutoBalloon, CreatePartsList)
+pl.AnchorPoint = 3                             # TableAnchorPoint igLowerRight
+pl.SetOrigin(x, y)
+pl.Cell(row, col).value                        # data rows 1..Rows.Count; Columns(i).Header / .Show / .Width
+```
+
+* **Sections.** `CreateView` puts the section on top of its parent; move it with `SetOrigin`. It stays aligned:
+  moving it across its fold axis drags the parent along, so only move along the viewing direction. The arrows
+  point the direction of sight, i.e. opposite to `(ex, ey)`. With `DraftFilePreferences.DVProjectionAngle` 0
+  (first angle, the ISO template) the section goes on the side the arrows point to, like a folded view; third
+  angle the other way. `ViewSide` can be changed after `CreateView` (then `Update()`). `CuttingPlane` has no
+  `Delete`: put it in `draft.SelectSet` and `SelectSet.Delete()`, which also deletes its section view; deleting
+  only the section view leaves the cutting line behind (and the next label letter is used anyway).
+  `Profile.Validate()` returns 0 for a single line and -1 for a stepped one; both work.
+* **Source view.** `DrawingView.SourceDrawingView` is the parent of a detail or section view and the view itself
+  for principal/folded views.
+* **Detail views.** `AddDetailView(..., Independent=False)` (dependent) has **no** DV geometry (all collections
+  empty), so nothing to dimension. `Independent=True` gives the detail its own geometry (and dimensions work);
+  its `DrawingViewType` then reads `igPrincipleView`, the caption is still "DETAIL A" and the envelope is still
+  drawn on the parent. `RetrieveDimensions()` works on both.
+* **Centre marks.** The defaults of `RetrieveCenterLinesCenterMarks` (range checks on, min/max radius 0) give no
+  centre marks on circles; with the range checks off a plan view of a plate gets one per hole. They land in
+  `sheet.CenterMarks` / `sheet.CenterLines`.
+* **Parts lists.** `PartsList.Sheet` and `.DrawingView` read as None, and there is no `Range`: the box is the
+  shown columns' `Width` sum by `HeaderRowHeight` + the rows' `RowHeight`, from `GetOrigin` and `AnchorPoint`.
+  Default columns in the ISO template: Item Number, File Name (no extension), Author, Quantity (two hidden).
+  `PartsLists.Add` on a part view also works (one row). Auto balloons are stacked by Solid Edge (sometimes on the
+  table); `Balloon.Range()`, `GetTerminator()` (obj, x, y, z, keypoint) and `Move(x0, y0, x1, y1)` let the
+  server lay them out around the view. A balloon shows item number over quantity in the default style.
+* **Title block** (ISO A3 background): border at 10 mm, the title block's top edge at y = 60.8 mm from
+  x = 267.1 mm to the right border; the revision table sits top right.
 
 ## Model images while minimized ✅
 

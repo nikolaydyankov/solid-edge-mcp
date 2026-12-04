@@ -48,14 +48,16 @@ Drafts (drawings):
 - se_create_drawing makes a new draft of a saved part/assembly with standard views laid out and scaled to fit the
   sheet (the projection angle follows the template). Positions on a sheet are paper millimetres from the sheet's
   lower-left corner; lengths/radii are model units. Get element ids with se_list_view_geometry, then dimension
-  with se_add_dimension (kind "overall" adds the outline width and height). Check with se_screenshot and export
-  with se_export (.pdf/.dxf/.dwg).
+  with se_add_dimension (kind "overall" adds the outline width and height; "centerlines" adds centre marks/lines).
+  Section views: se_add_drawing_view with parent + section_line (paper mm). Assembly drawings: se_parts_list adds
+  the parts list and balloons. Title-block fields come from file properties (se_set_properties: Title, Author,
+  Document Number, Revision, ...). Check with se_screenshot and export with se_export (.pdf/.dxf/.dwg).
 
 Safety: the user's own open documents may hold unsaved work. Create new documents for experiments
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.6.3")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.7.0")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)
@@ -132,6 +134,18 @@ def se_properties(document: str | None = None, property_set: str | None = None,
                   include_empty: bool = False) -> dict[str, Any]:
     """File properties grouped by property set (SummaryInformation, ProjectInformation, Custom, ...)."""
     return _call(lambda app: ops.properties(app, document, property_set, include_empty))
+
+
+@mcp.tool(annotations=WRITE)
+def se_set_properties(properties: Annotated[dict[str, str | int | float | bool | None], Field(
+        description='{name: value}, e.g. {"Title": "Bracket", "Author": "J. Smith", "Document Number": "DWG-001", '
+                    '"Revision": "B", "Material Note": "S235"}. Standard names (Title, Subject, Author, Keywords, '
+                    'Comments, Document Number, Revision, Project Name, Category, Manager, Company, ...) go to '
+                    'their set; other names are custom properties (null deletes one). "Set/Name" picks a set.')],
+                      document: str | None = None) -> dict[str, Any]:
+    """Set file properties (summary, project and custom) of an open document. Drawing title blocks show them via
+    property text. The change is made in the open document only: save it to keep it."""
+    return _call(lambda app: doc_ops.set_properties(app, document, properties))
 
 
 @mcp.tool(annotations=RO)
@@ -477,20 +491,23 @@ Vec2 = Annotated[list[float] | None, Field(min_length=2, max_length=2,
 @mcp.tool(annotations=WRITE)
 def se_create_drawing(model: str, views: list[Orientation] | None = None, sheet_size: SheetSize | None = None,
                       scale: float | None = None, template: str | None = None,
-                      retrieve_dimensions: bool = False, units: Units = "mm") -> dict[str, Any]:
+                      retrieve_dimensions: bool = False, centerlines: bool = False,
+                      units: Units = "mm") -> dict[str, Any]:
     """Create a NEW draft of a saved part/sheet-metal/assembly file (absolute path, or the name of an open saved
     document) with standard views. views default ["front", "top", "right", "iso"]: the first principal view is the
     base, other principal views are projected from it (they must be adjacent to it), pictorial views go in free
     corners. Without scale, the largest ISO scale (1:1, 1:2, 2:1, ...) that fits the sheet is used.
-    retrieve_dimensions pulls the model's feature dimensions into the principal views."""
+    retrieve_dimensions pulls the model's feature dimensions into the principal views; centerlines adds centre
+    marks (circles, arcs) and centre lines (cylinders seen from the side) to them."""
     return _call(lambda app: draft_ops.create_drawing(app, model, views, sheet_size, scale, template,
-                                                      retrieve_dimensions, units))
+                                                      retrieve_dimensions, centerlines, units))
 
 
 @mcp.tool(annotations=RO)
 def se_drawing_info(document: str | None = None, sheet: SheetRef = None, units: Units = "mm") -> dict[str, Any]:
-    """Sheets of a draft (size, background) with their drawing views (name, type, orientation, scale, origin and
-    box in paper mm, model size, model file, caption) and dimensions (index, type, value, box)."""
+    """Sheets of a draft (size, background, counts of centre marks/lines and balloons) with their drawing views
+    (name, type, orientation, scale, origin and box in paper mm, model size, model file, caption, source view of
+    detail/section views, cutting lines) and dimensions (index, type, value, box), plus the parts lists (rows)."""
     return _call(lambda app: draft_ops.drawing_info(app, document, sheet, units))
 
 
@@ -498,22 +515,35 @@ def se_drawing_info(document: str | None = None, sheet: SheetRef = None, units: 
 def se_add_drawing_view(model: str | None = None, orientation: Orientation | None = None,
                         parent: ViewName | None = None, fold: Literal["up", "down", "left", "right"] | None = None,
                         position: Vec2 = None, scale: float | None = None, detail_center: Vec2 = None,
-                        detail_radius: float | None = None, sheet: SheetRef = None, document: str | None = None,
+                        detail_radius: float | None = None,
+                        section_line: Annotated[list[list[float]] | None, Field(
+                            min_length=2, description="Cutting line on the parent view: [[x, y], [x, y], ...] in "
+                                                      "paper mm. Two points: a straight cut, extended across the "
+                                                      "whole view. More points: a stepped cut (used as given; the "
+                                                      "longest segment sets the viewing direction).")] = None,
+                        section_direction: Annotated[Literal["up", "down", "left", "right"] | None, Field(
+                            description="Direction of sight on the sheet (the way the cutting-line arrows point), "
+                                        "across the cutting line. Default: whichever side has room.")] = None,
+                        sheet: SheetRef = None, document: str | None = None,
                         units: Units = "mm") -> dict[str, Any]:
     """Add a drawing view. Base view: orientation (+ model path if the drawing has none yet; default scale = that of
     the sheet's first view). Projected view: parent + a principal orientation (folded to the correct side for the
     projection standard) or parent + fold direction. Detail view: parent + detail_center + detail_radius (paper
-    mm on the parent; default scale 2x the parent). Without position the view is placed next to its parent or in
-    free space."""
+    mm on the parent; default scale 2x the parent); detail views are independent (own geometry, so they can be
+    dimensioned). Section view: parent + section_line (+ section_direction); it is labelled A-A, B-B, ... and
+    placed in line with the parent on the side the projection standard puts it. Without position the view is
+    placed next to its parent or in free space."""
     return _call(lambda app: draft_ops.add_view(app, document, sheet, model, orientation, parent, fold, position,
-                                                scale, detail_center, detail_radius, units))
+                                                scale, detail_center, detail_radius, section_line,
+                                                section_direction, units))
 
 
 @mcp.tool(annotations=WRITE)
 def se_edit_drawing_view(view: ViewName, position: Vec2 = None, scale: float | None = None,
                          caption: str | None = None, show_caption: bool | None = None, sheet: SheetRef = None,
                          document: str | None = None, units: Units = "mm") -> dict[str, Any]:
-    """Move a view (center to position, paper mm; projected views stay aligned with their parent), change its scale
+    """Move a view (center to position, paper mm; projected and section views stay aligned with their parent, so
+    moving one sideways moves the parent too), change its scale
     (projected children follow), or set/show/hide its caption."""
     return _call(lambda app: draft_ops.edit_view(app, document, view, sheet, position, scale, caption, show_caption,
                                                  units))
@@ -521,7 +551,7 @@ def se_edit_drawing_view(view: ViewName, position: Vec2 = None, scale: float | N
 
 @mcp.tool(annotations=DESTRUCTIVE)
 def se_delete_drawing_view(view: ViewName, sheet: SheetRef = None, document: str | None = None) -> dict[str, Any]:
-    """Delete a drawing view (its dimensions go with it)."""
+    """Delete a drawing view (its dimensions go with it; for a section view also its cutting line)."""
     return _call(lambda app: draft_ops.delete_view(app, document, view, sheet))
 
 
@@ -542,7 +572,8 @@ def se_list_view_geometry(view: ViewName, kind: Literal["line", "circle", "arc"]
 
 
 @mcp.tool(annotations=WRITE)
-def se_add_dimension(view: ViewName, kind: Literal["overall", "length", "distance", "diameter", "radius"],
+def se_add_dimension(view: ViewName, kind: Literal["overall", "length", "distance", "diameter", "radius",
+                                                   "centerlines", "model"],
                      element1: DvElement = None, element2: DvElement = None,
                      orientation: Literal["horizontal", "vertical", "aligned"] | None = None,
                      side: Literal["above", "below", "left", "right"] | None = None, offset: float | None = None,
@@ -552,7 +583,9 @@ def se_add_dimension(view: ViewName, kind: Literal["overall", "length", "distanc
     center-center). orientation (distance): horizontal/vertical measure along the sheet X/Y axis (automatic for
     parallel horizontal/vertical lines), aligned measures point to point. Horizontal/vertical dimensions are placed
     `offset` paper mm (default 10) outside the view on `side` (default: above for horizontal, left for vertical);
-    stack several by increasing offset. Values are reported in model units."""
+    stack several by increasing offset. centerlines: centre marks on the view's circles/arcs and centre lines on
+    cylinders seen from the side. model: retrieve the model's own feature dimensions into the view. Values are
+    reported in model units."""
     return _call(lambda app: draft_ops.add_dimension(app, document, view, kind, element1, element2, offset, sheet,
                                                      units, orientation, side))
 
@@ -561,6 +594,20 @@ def se_add_dimension(view: ViewName, kind: Literal["overall", "length", "distanc
 def se_delete_dimension(index: int, sheet: SheetRef = None, document: str | None = None) -> dict[str, Any]:
     """Delete a dimension by its index on the sheet (from se_drawing_info)."""
     return _call(lambda app: draft_ops.delete_dimension(app, document, index, sheet))
+
+
+@mcp.tool(annotations=WRITE)
+def se_parts_list(view: ViewName | None = None, action: Literal["add", "delete"] = "add", balloons: bool = True,
+                  position: Annotated[list[float] | None, Field(
+                      min_length=2, max_length=2,
+                      description="[x, y] paper mm of the table's lower-right corner (default: on top of the "
+                                  "title block, against the right border)")] = None,
+                  index: Annotated[int | None, Field(description="delete: parts list index (se_drawing_info)")] = None,
+                  sheet: SheetRef = None, document: str | None = None) -> dict[str, Any]:
+    """Parts list (bill of materials) for the assembly (or part) shown in a view, with item-number balloons on that
+    view (balloons=true; laid out around the view). Returns the table rows (item number, file name, quantity, ...
+    as the template defines). action "delete" removes a parts list by index (its balloons stay)."""
+    return _call(lambda app: draft_ops.parts_list(app, document, action, view, sheet, balloons, position, index))
 
 
 @mcp.tool(annotations=WRITE)
