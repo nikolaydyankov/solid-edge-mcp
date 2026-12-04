@@ -300,6 +300,29 @@ print(mate.Status, mate.DetailedStatus)          # Relation3dStatusConstants: 1 
   `CreateDuplicateEx(name, n, [occ], from_occ, m, [to_occs])` copies onto other occurrences of the same part;
   `AssemblyPatterns.Delete(name)` removes the pattern and its copies. No rectangular/circular occurrence patterns.
 
+### Physical properties and measuring ✅
+
+```python
+mt = app.GetMaterialTable()
+libs = mt.GetMaterialLibraryList()[0]                      # ('Materials', 'Materials-DIN', 'Materials-GOST')
+n, names = mt.GetMaterialListFromLibrary("Materials")       # 'Steel', 'Aluminum, 6061-T6', ...
+mt.ApplyMaterialToDoc(part_doc, "Steel", "Materials")       # stores material + density, recomputes
+mt.GetCurrentMaterialName(part_doc); mt.GetMaterialPropValueFromDoc(part_doc, 23)   # 23 = density, kg/m^3
+m = part_doc.Models.Item(1)
+vol, area, mass, cog, cov, glob, princ, axes, radii, acc, st = m.ComputePhysicalProperties(7850.0, 0.001)  # stores
+m.ComputePhysicalPropertiesWithSpecifiedDensity(7850.0, 0.001)   # same tuple, nothing stored
+m.GetPhysicalProperties()          # (status 1=ok, density, accuracy, volume, area, mass, cog, ...)
+# glob = [Ixx, Iyy, Izz, Ixy, Ixz, Iyz] about the origin, products = integral of x*y dm; princ about the cog
+pp = asm.PhysicalProperties
+pp.UpdateV2()                      # recompute; returns the part files without density (they count ~0 kg)
+mass, vol, area, com, cov, glob, a1, a2, a3, princ, radii, sick, ok = pp.GetAssemblyPhysicalProperties()
+dist, p1, p2 = asm.MinimumDistance(occ1, occ2)   # occurrences or references (faces, planes)
+dist, p1, p2 = asm.MinimumDistance(occ1, asm.CreateReference(sub_occ, part_occ_in_sub))  # part in a subassembly
+```
+
+A subassembly occurrence or a `SubOccurrence` in `MinimumDistance` gives E_FAIL (measure its parts instead);
+distances to reference planes come back approximate (20.000022 mm for 20 mm).
+
 ### CheckInterference ✅ (raw Invoke only)
 
 pywin32's own argument conversion (late or early bound) gives DISP_E_TYPEMISMATCH / E_INVALIDARG. Calling

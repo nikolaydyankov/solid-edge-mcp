@@ -46,6 +46,11 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   addressed by path (`sub.asm:1/plate.par:1`) in `se_list_faces` and `se_add_relation`, `se_assembly_pattern`
   (follow a part's feature pattern, duplicate onto other occurrences, list, delete). Test:
   `tests/test_assembly_advanced.py`.
+- [x] **v0.9 Physical properties and measuring** — `se_physical_properties` (mass, volume, area, centre of
+  gravity, inertia about the origin and principal moments/axes for parts and assemblies; sets a part's material
+  from Solid Edge's libraries or a density; lists library materials; warns about parts without density in
+  assemblies), `se_measure` (minimum distance between occurrences, faces or planes, also inside subassemblies).
+  Test: `tests/test_physical.py`.
 
 ## Next
 
@@ -55,7 +60,6 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 - [ ] Section views: revolved/aligned sections, broken-out sections, section-only views.
 
 ### v0.8.x Assemblies, continued
-- [ ] Clearance / minimum distance between occurrences (`AssemblyDocument.MinimumDistance`).
 - [ ] Interference sets containing parts inside subassemblies (sets take top-level occurrences today).
 - [ ] Patterns along a curve; relations moving a part inside a subassembly (adjustable/flexible subassemblies).
 - [ ] Gear, cam, centre-plane and rigid-set relations.
@@ -63,7 +67,7 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 ### Later
 - [ ] Sheet metal (tab, flange, bend, flat pattern + DXF).
 - [ ] Synchronous modelling support (currently ordered mode only).
-- [ ] Physical properties (mass, centre of gravity) with material assignment.
+- [ ] Physical properties relative to a coordinate system; user-defined (overridden) mass properties.
 - [ ] Event sinks for change notifications.
 - [ ] Hardening on real user files, beyond the training files: very large assemblies, families of parts,
   broken references, read-only/managed files, the modelling tools on existing parts.
@@ -89,6 +93,9 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   (assumed to be the active one) and use the template's default columns. Detail views are independent (a
   dependent detail view exposes no geometry to dimension). Centre marks/lines can be added but not listed or
   deleted individually.
+- Physical properties: a part without a material counts with a near-zero default density in assembly totals
+  (reported as a warning). Distances to reference planes are approximate (~0.0001 mm). A whole subassembly is
+  measured part by part (Solid Edge refuses subassembly occurrences in MinimumDistance), up to 200 parts.
 - Interference: the volume and centre per pair come from parsing Solid Edge's text report (English UI, display
   precision); without them the pairs are still returned. Sets take top-level occurrences only.
 - Relations into subassemblies: occurrence2's top-level occurrence moves as a whole; parts inside a subassembly
@@ -115,7 +122,7 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
 5. ~~**Weak visual feedback.**~~ Done in v0.6.1: screenshots work while Solid Edge is minimized.
-6. **Tool count is growing (53 after v0.8; section views, centre marks, model dimensions, angle/tangent
+6. **Tool count is growing (55 after v0.9; section views, centre marks, model dimensions, angle/tangent
    relations and subassembly paths went into existing tools).** Every tool description costs context on every request. Merge related tools
    (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
    for the long tail.
@@ -124,4 +131,4 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    runs all of them, to catch regressions as the server grows.
 
 Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → ~~sketch dimensions and
-constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~ → ~~assemblies continued (v0.8)~~.
+constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~ → ~~assemblies continued (v0.8)~~ → ~~physical properties and measuring (v0.9)~~.

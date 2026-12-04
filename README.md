@@ -3,10 +3,10 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.8.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
+Status: **v0.9.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
 extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, variables), assemblies (place, move, ground,
-mate/align/axial/angle/tangent relations, also to parts inside subassemblies, interference checks, assembly
-patterns), drawings (auto-scaled standard views, detail and section views, dimensions, centre
+mate/align/axial/angle/tangent relations, also to parts inside subassemblies, interference checks, clearances,
+assembly patterns), physical properties (materials, mass, centre of gravity, inertia), drawings (auto-scaled standard views, detail and section views, dimensions, centre
 marks, parts lists with balloons, title-block properties, sheets, PDF/DXF export), document lifecycle,
 screenshots and a Python escape hatch.
 
@@ -68,6 +68,13 @@ screenshots and a Python escape hatch.
 | `se_list_relations`, `se_delete_relation` | Relations with occurrences, offsets, angles and solve status; delete by index |
 | `se_check_interference` | Whole assembly, or occurrences against the others / the visible ones / a list / each other: status, interfering pairs, interference volume and centre |
 | `se_assembly_pattern` | Copy occurrences along a part's feature pattern (pins into every hole) or onto other occurrences of a part; list; delete with its copies |
+| `se_measure` | Minimum distance (clearance) between two occurrences, faces or planes, with the closest points; subassemblies measured part by part |
+
+### Physical properties
+
+| Tool | What it does |
+|---|---|
+| `se_physical_properties` | Mass, volume, area, centre of gravity, inertia (about the origin, principal) of a part or assembly; sets a part's material from Solid Edge's libraries or a density; lists library materials; flags assembly parts without density |
 
 ### Drawings
 
@@ -147,6 +154,7 @@ Or run a suite on its own:
 .\.venv\Scripts\python tests\test_real_files.py --stdio # read-only tools on 17 Siemens training files (see its docstring)
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_assembly_advanced.py --stdio # interference, patterns, subassembly faces, angle/tangent
+.\.venv\Scripts\python tests\test_physical.py --stdio   # materials, mass/cog/inertia, assembly totals, clearances
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 .\.venv\Scripts\python tests\test_drawing_content.py --stdio # sections, centre marks, detail dims, properties, parts list
 ```

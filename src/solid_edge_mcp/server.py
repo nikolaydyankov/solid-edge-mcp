@@ -11,6 +11,7 @@ from mcp_types import TextContent, ToolAnnotations
 from pydantic import Field
 
 from solid_edge_mcp import api_docs, asm_ops, doc_ops, draft_ops, feature_ops, inspect_ops as ops, model_ops
+from solid_edge_mcp import phys_ops
 from solid_edge_mcp.com_worker import SolidEdgeNotRunning, get_worker
 
 log = logging.getLogger("solid_edge_mcp")
@@ -44,8 +45,10 @@ Assemblies:
   tangent. occurrence1 is the reference, occurrence2 moves (its ground is removed automatically). Parts inside
   subassemblies are addressed by path "sub.asm:1/plate.par:1". Rotations are degrees about the fixed assembly X,
   then Y, then Z axes.
-- se_check_interference finds parts sharing space (pairs, volumes); se_assembly_pattern copies occurrences along
-  a part's feature pattern or onto other occurrences of a part.
+- se_check_interference finds parts sharing space (pairs, volumes); se_measure gives the clearance between
+  occurrences or faces; se_assembly_pattern copies occurrences along a part's feature pattern or onto other
+  occurrences of a part.
+- se_physical_properties: mass, centre of gravity, inertia of parts/assemblies; sets a part's material.
 
 Drafts (drawings):
 - se_create_drawing makes a new draft of a saved part/assembly with standard views laid out and scaled to fit the
@@ -60,7 +63,7 @@ Safety: the user's own open documents may hold unsaved work. Create new document
 (se_new_document), and only modify, save or close the user's documents when they ask for it.
 """
 
-mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.8.0")
+mcp = MCPServer("solid-edge", instructions=INSTRUCTIONS, version="0.9.0")
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                               open_world_hint=False)
@@ -516,6 +519,31 @@ def se_assembly_pattern(action: Literal["list", "create", "delete"] = "list", na
 def se_delete_relation(index: int, document: str | None = None) -> dict[str, Any]:
     """Delete an assembly relation by its index from se_list_relations."""
     return _call(lambda app: asm_ops.delete_relation(app, document, index))
+
+
+@mcp.tool(annotations=RO)
+def se_measure(occurrence1: OccPath, occurrence2: OccPath, element1: Element | None = None,
+               element2: Element | None = None, document: str | None = None,
+               units: Units = "mm") -> dict[str, Any]:
+    """Minimum distance (clearance) in an assembly between two occurrences (whole parts or subassemblies; parts
+    inside subassemblies by path) or faces/planes on them (element = {"face": id} from se_list_faces or
+    {"plane": "top"}). Returns the distance, the two closest points and their delta. Changes nothing."""
+    return _call(lambda app: phys_ops.measure(app, document, occurrence1, occurrence2, element1, element2, units))
+
+
+@mcp.tool(annotations=WRITE)
+def se_physical_properties(document: str | None = None, material: str | None = None, library: str | None = None,
+                           density: float | None = None, list_materials: str | None = None,
+                           units: Units = "mm") -> dict[str, Any]:
+    """Mass, volume, area, centre of gravity and moments of inertia of a part or assembly (mass in kg, inertia in
+    kg*m^2, lengths in units). For a part, material (a name from Solid Edge's material libraries, e.g. "Steel",
+    "Aluminum, 6061-T6"; library optional) or density (kg/m^3) is stored in the part first (save it to keep it).
+    Assemblies sum their parts and list parts without a density. list_materials="<text>" (or "" for all) only
+    lists matching library materials."""
+    if list_materials is not None:
+        return _call(lambda app: phys_ops.list_materials(app, list_materials))
+    return _call(lambda app: phys_ops.physical_properties(app, document, material, library, density,
+                                                          units=units))
 
 
 # ---------------------------------------------------------------- drafts

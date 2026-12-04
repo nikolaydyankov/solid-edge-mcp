@@ -237,8 +237,8 @@ def part_geometry(app, document=None) -> dict:
             entry["physical_properties"] = (
                 {"density_kg_m3": density, "mass_kg": mass, "area_m2": area, "volume_m3": volume,
                  "center_of_gravity_m": jsonable(cog)} if density else
-                {"note": "not computed yet (no density set); open Physical Properties in Solid Edge or use a "
-                         "compute tool"})
+                {"note": "not computed yet (no density set); set a material or density with "
+                         "se_physical_properties"})
         except Exception as e:  # noqa: BLE001
             entry["physical_properties"] = {"error": str(e)}
         res["models"].append(entry)
