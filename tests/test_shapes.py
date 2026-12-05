@@ -1,4 +1,5 @@
-"""Live test for shell, draft, rib, loft and sweep (se_face_feature, se_sketch_feature): needs Solid Edge running.
+"""Live test for shell, draft, rib, loft (also between polygons and with guide curves) and sweep (also through
+several sections) (se_face_feature, se_sketch_feature): needs Solid Edge running.
 Builds each in NEW parts and checks exact volumes, edits of their sizes, and the error paths and their rollback.
 The parts are closed without saving; the user's own documents are not touched.
 
@@ -160,6 +161,38 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             [f["com_type"] for f in r["features"]].count("LoftedProtrusion") == 2 and len(r["features"]) == 3, r),
                    label="3 loft features, failed attempts left nothing")
 
+        # ---- loft between polygons, and with a guide curve
+        D = await new_part()
+        await call("se_sketch_feature", {**D, "kind": "loft", "sections": [
+            {"plane": "top", "shapes": [{"type": "regular_polygon", "center": [0, 0], "radius": 20, "sides": 4,
+                                         "rotation_deg": 45}]},
+            {"plane": "top", "offset": 30, "shapes": [{"type": "regular_polygon", "center": [0, 0], "radius": 20,
+                                                       "sides": 4, "rotation_deg": 45}]}]},
+                   check=volume(2 * 20 ** 2 * 30, 0.5), label="loft square -> square (polygons) = prism")
+        await call("se_sketch_feature", {**D, "kind": "loft", "sections": [
+            {"plane": "top", "offset": 30, "shapes": [{"type": "regular_polygon", "center": [0, 0], "radius": 10,
+                                                       "sides": 4, "rotation_deg": 45}]},
+            {"plane": "top", "offset": 50, "shapes": [{"type": "regular_polygon", "center": [0, 0], "radius": 10,
+                                                       "sides": 6}]}]},
+                   check=lambda r: expect(abs(r["body"]["range_max_mm"][2] - 50) < 0.01, r["body"]),
+                   label="added loft square -> hexagon (polygons)")
+        D = await new_part()
+        guide = {"plane": "front", "start": [20, 0],
+                 "segments": [{"arc_to": [20, 50], "center": [0, 25], "clockwise": False}]}
+        await call("se_sketch_feature", {**D, "kind": "loft", "guides": [{"start": [0, 0]}], "sections": [
+            {"plane": "top", "shapes": [{"type": "rectangle", "center": [0, 0], "width": 40, "height": 40}]},
+            {"plane": "top", "offset": 50, "shapes": [{"type": "rectangle", "center": [0, 0], "width": 40,
+                                                       "height": 40}]}]},
+                   expect_error=True, label="guide without segments refused")
+        await call("se_sketch_feature", {**D, "kind": "loft", "guides": [guide], "sections": [
+            {"plane": "top", "shapes": [{"type": "rectangle", "center": [0, 0], "width": 40, "height": 40}]},
+            {"plane": "top", "offset": 50, "shapes": [{"type": "rectangle", "center": [0, 0], "width": 40,
+                                                       "height": 40}]}]},
+                   check=lambda r: expect(r["guides"] == 1 and abs(r["body"]["range_max_mm"][0] - 32.0156) < 0.5
+                                          and abs(r["body"]["range_min_mm"][0] + 20) < 0.01
+                                          and r["body"]["volume_m3"] * 1e9 > 40 * 40 * 50, r["body"]),
+                   label="loft with an arc guide bulges the +x side out to ~32")
+
         # ---- sweeps
         D = await new_part()
         path = {"plane": "front", "start": [0, 0],
@@ -171,10 +204,15 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_sketch_feature", {**D, "kind": "sweep", "operation": "cut", "path": path, "sections": [
             {"plane": "top", "shapes": [{"type": "circle", "center": [0, 0], "radius": 3}]}]},
                    check=volume(PI * (25 - 9) * length), label="sweep cut r3 along the same path (a tube)")
-        await call("se_sketch_feature", {**D, "kind": "sweep", "path": path, "sections": [
-            {"plane": "top", "shapes": [{"type": "circle", "center": [0, 0], "radius": 3}]},
-            {"plane": "top", "offset": 5, "shapes": [{"type": "circle", "center": [0, 0], "radius": 3}]}]},
-                   expect_error=True, label="sweep with two sections refused")
+        D2 = await new_part()
+        await call("se_sketch_feature", {**D2, "kind": "sweep", "sections": [
+            {"plane": "top", "shapes": [{"type": "circle", "center": [0, 0], "radius": 5}]},
+            {"plane": "top", "offset": 50, "shapes": [{"type": "circle", "center": [0, 0], "radius": 10}]}],
+                                         "path": {"plane": "front", "start": [0, 0], "segments": [
+                                             {"line_to": [0, 50]}]}},
+                   check=lambda r: expect(r["sections"] == 2 and abs(r["body"]["range_max_mm"][0] - 10) < 0.2 and
+                                          PI * 25 * 50 < r["body"]["volume_m3"] * 1e9 < PI * 100 * 50, r),
+                   label="sweep through two sections: circle r5 -> r10 along a 50 line")
         await call("se_sketch_feature", {**D, "kind": "sweep", "sections": [
             {"plane": "top", "shapes": [{"type": "circle", "center": [0, 0], "radius": 3}]}]}, expect_error=True,
                    label="sweep without path refused")

@@ -35,15 +35,22 @@ def _abs(path: str) -> str:
 
 
 # ---------------------------------------------------------------- lifecycle
-def new_document(app, kind: str = "part", template: str | None = None) -> dict:
+def new_document(app, kind: str = "part", template: str | None = None, mode: str | None = None) -> dict:
     if kind not in PROGIDS:
         raise ValueError(f"kind must be one of {sorted(PROGIDS)}")
+    if mode is not None and mode not in ("synchronous", "ordered"):
+        raise ValueError("mode must be synchronous or ordered")
+    if mode is not None and kind != "part":
+        raise ValueError("mode applies to part documents only")
     with quiet(app):
         d = app.Documents.Add(PROGIDS[kind], _abs(template)) if template else app.Documents.Add(PROGIDS[kind])
+        if mode is not None:
+            d.ModelingMode = 1 if mode == "synchronous" else 2
     out = doc_brief(app, d)
     mm = safe(d, "ModelingMode")
     if mm is not None:
-        out["modeling_mode"] = api_docs.enum_name("ModelingModeConstants", mm)
+        out["modeling_mode"] = {1: "synchronous", 2: "ordered"}.get(mm) or api_docs.enum_name("ModelingModeConstants",
+                                                                                              mm)
     return out
 
 

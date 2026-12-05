@@ -15,6 +15,10 @@ Verified live on Solid Edge 2026 (see docs/guides/03-recipes-python.md):
   pattern fails as soon as copies leave the parent's immediate neighbourhood. Directions are the plane's +u / +v
   (same axes as sketches). AngleSpacing is radians; AxisPoint is a 3D point.
 * MirrorCopies.Add(plane, n, [features]).
+* Synchronous parts: Holes.AddSync(n, [profiles], side, igThroughAll 16 / igFinite 13, depth, holeData) takes all
+  the position profiles at once (the ordered Holes.Add* make a hole feature that cuts nothing there);
+  MirrorCopies.AddSync(n, [features], plane, False); patterns use the ordered calls. A synchronous feature that
+  leaves the body unchanged is removed and reported as failed.
 """
 from __future__ import annotations
 
@@ -26,11 +30,12 @@ import pywintypes
 from solid_edge_mcp.inspect_ops import safe
 from solid_edge_mcp.model_ops import (FEATURE_OK, IG_LEFT, IG_RIGHT, PROFILE_CLOSED, _feature_by_name, _part, _pt,
                                       _scale, _status_name, _Undo, body_summary, drawing_view, face_aligned_axis,
-                                      find_face, is_face_spec, plane_info, quiet, resolve_plane, sketch_plane)
+                                      find_face, is_face_spec, is_sync, plane_info, quiet, resolve_plane,
+                                      sketch_plane, sync_finish, sync_snapshot)
 
 # FeaturePropertyConstants
 HOLE_TYPES = {"simple": 33, "counterbore": 34, "countersink": 35}
-IG_TAPPED, IG_FULL, IG_FINITE = 37, 99, 13
+IG_TAPPED, IG_FULL, IG_FINITE, IG_THROUGH_ALL = 37, 99, 13, 16
 SMART_PATTERN, FIXED_OFFSET = 0, 2
 
 
@@ -166,6 +171,7 @@ def hole(app, document, positions, diameter: float | None = None, plane="top", o
     if d.Models.Count == 0:
         raise ValueError("The part has no body yet; create one (se_extrude) before adding holes.")
     model = d.Models.Item(1)
+    sync = is_sync(d)
     sides = {"reverse": [IG_LEFT], "normal": [IG_RIGHT], "auto": [IG_LEFT, IG_RIGHT]}[direction]
     with quiet(app):
         undo = _Undo()
@@ -193,6 +199,23 @@ def hole(app, document, positions, diameter: float | None = None, plane="top", o
                 # End() splits the points into one profile each and a hole only drills its own profile; the other
                 # points are added as a user-defined pattern of that hole, which merges into the same feature.
                 profiles = [ps.Profiles.Item(i) for i in range(1, ps.Profiles.Count + 1)]
+                if sync:
+                    snap = sync_snapshot(d)
+                    feat = model.Holes.AddSync(len(profiles), profiles, side,
+                                               IG_FINITE if depth is not None else IG_THROUGH_ALL,
+                                               depth * s if depth is not None else 0.0, hd)
+                    try:
+                        sync_finish(d, _Undo(), feat, snap, units)
+                    except ValueError:  # nothing drilled: try the other direction
+                        last = (safe(feat, "Name"), "the body did not change")
+                        tries.rollback()
+                        continue
+                    undo.objs += tries.objs
+                    data.update(count=len(pts), depth="through all" if depth is None else depth,
+                                direction="reverse" if side == IG_LEFT else "normal")
+                    return {"document": safe(d, "Name"), "feature": safe(feat, "Name"), "kind": "hole",
+                            "status": _status_name(safe(feat, "Status")), "modeling_mode": "synchronous",
+                            "hole": data, "sketch_plane": info, "body": body_summary(d, units)}
                 feat = (model.Holes.AddFinite(profiles[0], side, depth * s, hd) if depth is not None
                         else model.Holes.AddThroughAll(profiles[0], side, hd))
                 status = safe(feat, "Status")
@@ -237,13 +260,15 @@ def pattern(app, document, features: list[str], kind: str = "rectangular", plane
     feats = _features(d, features)
     P = d.Models.Item(1).Patterns
     undo = _Undo()
+    snap = sync_snapshot(d)
     with quiet(app):
         try:
             pl = _pattern_plane(d, plane)
             if kind == "rectangular":
                 if count_u < 1 or count_v < 1 or count_u * count_v < 2:
                     raise ValueError("count_u x count_v must give at least 2 instances")
-                if (count_u > 1 and not (spacing_u and spacing_u > 0)) or                         (count_v > 1 and not (spacing_v and spacing_v > 0)):
+                if ((count_u > 1 and not (spacing_u and spacing_u > 0))
+                        or (count_v > 1 and not (spacing_v and spacing_v > 0))):
                     raise ValueError("spacing_u / spacing_v are required (> 0) for directions with count > 1; "
                                      "copies go along +u / +v, so to go the other way pattern from the other end")
                 feat = _refused(lambda: P.AddByRectangularEx(len(feats), feats, pl, int(count_u), int(count_v),
@@ -269,6 +294,7 @@ def pattern(app, document, features: list[str], kind: str = "rectangular", plane
                 raise ValueError("kind must be rectangular or circular")
             _check(d, undo, feat, "Pattern copies must stay on the body (check spacing/center against the part, and "
                                   "that the plane is parallel to the features' sketch plane).")
+            sync_finish(d, undo, feat, snap, units)
             return {"document": safe(d, "Name"), "feature": safe(feat, "Name"), "kind": "pattern",
                     "status": _status_name(safe(feat, "Status")), "pattern": {**info, "features": features},
                     "body": body_summary(d, units)}
@@ -282,11 +308,15 @@ def mirror(app, document, features: list[str], plane="right", offset: float = 0.
     d = _part(app, document)
     feats = _features(d, features)
     undo = _Undo()
+    snap = sync_snapshot(d)
     with quiet(app):
         try:
             pl, _ = sketch_plane(d, undo, plane, offset, s)
-            feat = _refused(lambda: d.Models.Item(1).MirrorCopies.Add(pl, len(feats), feats))
+            mc = d.Models.Item(1).MirrorCopies
+            feat = _refused(lambda: mc.AddSync(len(feats), feats, pl, False) if snap is not None
+                            else mc.Add(pl, len(feats), feats))
             _check(d, undo, feat, "The mirrored copies must touch the body.")
+            sync_finish(d, undo, feat, snap, units)
             return {"document": safe(d, "Name"), "feature": safe(feat, "Name"), "kind": "mirror",
                     "status": _status_name(safe(feat, "Status")), "mirror_plane": safe(pl, "Name"),
                     "features": features, "body": body_summary(d, units)}

@@ -97,6 +97,21 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   features fail), `rename`, `reorder` (moved back when features fail) and `rollback` / roll forward (new features
   go in after the rolled-to feature). These work on any ordered part; `info` runs on every feature of the 8
   training parts. Tests: `tests/test_shapes.py`, `tests/test_editing.py`.
+- [x] **v0.14 Synchronous modelling, more part features** (36 tools) — synchronous parts: `se_document` new with
+  `mode`, `se_features` action `mode` (show / switch, feature counts per mode), and the feature tools build
+  synchronous features in a synchronous part (extrude, cut, revolve, hole, round, chamfer, pattern, mirror,
+  shell, draft, rib, loft, sweep, helix), returning the 3D dimensions the consumed sketch became. New tool
+  `se_sync_edit`: list and drive 3D dimensions (locked while they drive, edit direction origin / measure /
+  symmetric; `se_variables` set works too), move / rotate faces, change cylinder/cone/sphere radii, delete faces
+  (heals the body). Ordered-only edits (extent, sketch, reorder, rollback) refuse synchronous features; mixed parts
+  work. A modal "cannot be made" box that a sync edit can raise is clicked away and returned as the error instead
+  of blocking the server. More part features: `se_sketch_feature` kind `helix` (coil / thread groove from one
+  section and an axis: two of pitch, turns, height; right/left hand; base, add, cut), loft `guides` (open paths
+  from section to section), sweeps through several sections, `se_extrude thin_wall` (closed outline, wall inside
+  it; base or added). `se_features` `edit` changes pattern counts and spacing (rectangular count_u/v,
+  spacing_u/v; circular count, angle_deg) and `edit_sketch` redraws an extrude's or cut's sketch (also on faces;
+  the old sketch comes back when features fail). Fix: lofts between two polygons failed (origins went over as a
+  2D array). Tests: `tests/test_sync.py`, `tests/test_part_extras.py`, `tests/test_shapes.py`.
 
 ## Next
 
@@ -111,23 +126,32 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
 - [ ] External (cosmetic) threads on cylinders: `Threads.Add` / `AddEx` return E_INVALIDARG for every argument
   form tried (lists, typed VARIANT arrays, raw Invoke, nested arrays, edges as ends, HoleData types 33/37,
   ThreadSetting 164, ThreadDiameterOption); a 2003 Eng-Tips thread reports the same. Threaded holes work.
+- [ ] New 3D (PMI) dimensions in synchronous parts: `PMI.Dimensions.Add*` return None and add nothing, so only the
+  dimensions that come from consumed sketches can drive faces.
+- [ ] Thin-wall extrudes in synchronous mode: `AddWithThinWall` crashed Solid Edge (refused by the tool). Open
+  thin-wall profiles gave inconsistent volumes in ordered mode and fail as a base feature (not offered).
+- [ ] Synchronous radius changes on a hole feature's face: Solid Edge refuses them ("cannot be made, change the
+  Design Intent settings"); plain cut cylinders work. `FaceOffsets` / `FaceMoves` / `DeleteHoles` had no effect.
 
 ### Later
-- [ ] Synchronous modelling support (currently ordered mode only).
 - [ ] Physical properties relative to a coordinate system; user-defined (overridden) mass properties.
 - [ ] Event sinks for change notifications.
 - [ ] Hardening on real user files, beyond the training files: very large assemblies, families of parts,
   broken references, read-only/managed files, the modelling tools on existing parts.
-- [ ] Part feature follow-ups: editing pattern counts/spacing (`GetRectangularPatternData` raises on smart
-  patterns), helix/coil, lofts/sweeps with guide curves or several paths, thin-wall extrudes, editing a sketch's
-  geometry (not just its dimensions).
+- [ ] Synchronous follow-ups: live rules / design intent options, steering wheel moves along an edge, sync
+  sketches (2D sketches that stay editable), editing helix parameters (not readable through the API).
 
 ### Not planned
 - Sheet metal (tab, flange, bend, flat pattern + DXF): not used (decided 2026-12-05).
 
 ## Known limitations
 
-- Ordered part modelling only.
+- Synchronous parts: only the 3D dimensions from consumed sketches exist (named shapes keep their names, others
+  become Linear_3, Circle_Diameter_1, ...); positions to base planes are not drivable; face moves follow Solid
+  Edge's default live rules. Thin-wall extrudes are ordered-only.
+- Sketch redraws (`edit_sketch`): extrudes and extruded cuts whose sketch is one profile (Solid Edge splits
+  disjoint or overlapping loops into several profiles); a restored sketch loses its dimensions. Pattern edits:
+  rectangular and circular patterns made in ordered mode.
 - Sketch dimensions: polygons, regular polygons, paths and hole positions are not dimensioned (only kept
   horizontal/vertical); on inclined faces shapes are sized but fixed in place (no base plane to measure from).
   Feature extents keep Solid Edge's own variable names (`ExtrudedProtrusion_1_FiniteDepth`).

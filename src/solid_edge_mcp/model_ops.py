@@ -11,6 +11,14 @@ Conventions (verified live on Solid Edge 2026, see docs/guides/02-python-com-aut
   points out of the body.
 * Feature creation is atomic: if Solid Edge rejects the profile, raises, or creates the feature with a failed
   status, everything this call created (feature, profile, offset plane) is deleted again.
+* In a synchronous part (PartDocument.ModelingMode 1) the same calls build synchronous features, except revolves
+  (Models.AddFiniteRevolvedProtrusionSync / RevolvedProtrusions.AddFiniteSync / RevolvedCutouts.AddFiniteSync).
+  The sketch dimensions become 3D dimensions when the feature consumes the sketch; unnamed ones are renamed, so
+  the 3D dimensions the feature added are reported instead. A synchronous feature that leaves the body unchanged is
+  treated as failed. Thin-wall extrudes crash Solid Edge in synchronous mode and are refused.
+* Thin-wall extrudes (ordered): ExtrudedProtrusions.AddWithThinWall / Models.AddExtrudedProtrusionWithThinWall
+  (40 arguments; ThinWall True, ThicknessSide igLeft = inside the sketched outline) on closed profiles make tubes.
+  Open profiles gave inconsistent volumes and fail as a base feature, so they are not offered.
 """
 from __future__ import annotations
 
@@ -34,6 +42,8 @@ PROFILE_CLOSED, PROFILE_REFAXIS_REQUIRED, PROFILE_ALLOW_NESTED = 1, 16, 8192
 # KeypointIndexConstants
 LINE_START, LINE_END, ARC_START, ARC_END = 0, 1, 1, 2
 FEATURE_OK = 1216476310  # igFeatureOK
+IG_NONE = 44
+SYNC_MODE = 1  # ModelingModeConstants.seModelingModeSynchronous
 
 BASE_PLANES = {"top": "top", "xy": "top", "front": "front", "xz": "front", "right": "right", "yz": "right"}
 # normal of each base plane, used to find it regardless of template ordering
@@ -53,6 +63,44 @@ def _part(app, document):
     if safe(d, "Type") not in PART_LIKE:
         raise ValueError(f"{safe(d, 'Name')} is not a part/sheet metal document")
     return d
+
+
+def is_sync(d) -> bool:
+    return safe(d, "ModelingMode") == SYNC_MODE
+
+
+def sync_snapshot(d) -> dict | None:
+    """Before a feature in a synchronous part: the 3D dimension names and the volume, to report the dimensions the
+    feature adds and to notice a feature that changed nothing."""
+    if not is_sync(d):
+        return None
+    from solid_edge_mcp.sync_ops import dim_names  # local: sync_ops imports this module
+    vol = None
+    if d.Models.Count:
+        try:
+            vol = d.Models.Item(1).Body.Volume
+        except Exception:  # noqa: BLE001
+            pass
+    return {"dims": dim_names(d), "volume": vol}
+
+
+def sync_finish(d, undo, feature, snap: dict | None, units: str) -> list | None:
+    """After a feature in a synchronous part: remove it and raise if the body didn't change, else return the 3D
+    dimensions it added."""
+    if snap is None:
+        return None
+    from solid_edge_mcp.sync_ops import new_dims
+    try:
+        vol = d.Models.Item(1).Body.Volume
+    except Exception:  # noqa: BLE001
+        vol = None
+    if snap["volume"] is not None and vol is not None and abs(vol - snap["volume"]) < 1e-13:
+        name = safe(feature, "Name")
+        undo.add(feature)
+        undo.rollback()
+        raise ValueError(f"Solid Edge created {name} but the body did not change, so it was removed. A cut must "
+                         "intersect the body and added material must touch it.")
+    return new_dims(d, snap["dims"], units)
 
 
 @contextmanager
@@ -452,6 +500,7 @@ class _Undo:
 
 
 def _profile(d, undo: _Undo, plane, offset: float, shapes, s: float, axis=None, constrain: bool = True):
+    snap = sync_snapshot(d)
     pl, fr = sketch_plane(d, undo, plane, offset, s)
     ps = undo.add(d.ProfileSets.Add())
     pr = ps.Profiles.Add(pl)
@@ -482,6 +531,8 @@ def _profile(d, undo: _Undo, plane, offset: float, shapes, s: float, axis=None, 
         info = {**info, "dimensions": sk.dims}
         if sk.notes:
             info["notes"] = sk.notes
+    if snap is not None:
+        info = {**info, "_sync": snap}
     return pr, axis_obj, info, ps
 
 
@@ -495,17 +546,26 @@ def _finish(d, undo: _Undo, feature, kind: str, units: str, plane_info: dict, pr
                 " an added feature that doesn't touch the body creates a disjoint body; a revolve axis must lie in the"
                 " sketch plane outside the profile.")
         raise ValueError(f"Solid Edge created {name} but it failed ({_status_name(status)}); it was removed.{hint}")
-    # Solid Edge splits disjoint loops into separate profiles of the set; hide them all
-    for _, pr in items(profile_set.Profiles):
-        try:
-            pr.Visible = False
-        except Exception:  # noqa: BLE001
-            pass
     plane_info = dict(plane_info)
+    dims3d = sync_finish(d, undo, feature, plane_info.pop("_sync", None), units)
+    # Solid Edge splits disjoint loops into separate profiles of the set; hide them all
+    try:
+        for _, pr in items(profile_set.Profiles):
+            try:
+                pr.Visible = False
+            except Exception:  # noqa: BLE001
+                pass
+    except Exception:  # noqa: BLE001  (a synchronous feature consumes its sketch)
+        pass
     dims, notes = plane_info.pop("dimensions", None), plane_info.pop("notes", None)
     out = {"document": safe(d, "Name"), "feature": safe(feature, "Name"), "kind": kind,
            "status": _status_name(status), "sketch_plane": plane_info}
-    if dims is not None:
+    if dims3d is not None:
+        out["modeling_mode"] = "synchronous"
+        out["dimensions"] = dims3d
+        out["dimensions_note"] = ("3D dimensions of the synchronous feature: change them with se_sync_edit action "
+                                  "'set_dimension' (or se_variables); 'not drivable' ones can't move faces")
+    elif dims is not None:
         # driving sketch dimensions: change them with se_variables(action="set", name=..., value=...) to resize the feature
         out["sketch_dimensions"] = dims
     if notes:
@@ -515,9 +575,17 @@ def _finish(d, undo: _Undo, feature, kind: str, units: str, plane_info: dict, pr
 
 
 # ---------------------------------------------------------------- features
+def _thin_wall_args(pr, side: int, depth: float, thickness: float) -> tuple:
+    """Arguments of AddWithThinWall / AddExtrudedProtrusionWithThinWall: finite extent in direction 1, nothing in
+    direction 2, no treatments, thin wall inside the sketched outline (igLeft)."""
+    none2 = (IG_NONE, 0.0, IG_NONE, IG_NONE, 0.0, 0, IG_NONE, IG_NONE, 0.0, 0.0)
+    return ((1, [pr], IG_RIGHT, 13, side, depth, None, 0, None) + none2 + (IG_NONE, IG_NONE, 0.0, None, 0, None)
+            + none2 + (True, False, False, thickness, IG_LEFT))
+
+
 def extrude(app, document, shapes, plane="top", offset: float = 0.0, distance: float | None = None,
             direction: str | None = None, operation: str = "add", through_all: bool = False,
-            units: str = "mm", constrain: bool = True) -> dict:
+            units: str = "mm", constrain: bool = True, thin_wall: float | None = None) -> dict:
     s = _scale(units)
     if direction is None:  # on a face the normal points out of the body, so cuts default into it
         direction = "reverse" if operation == "cut" and is_face_spec(plane) else "normal"
@@ -533,11 +601,26 @@ def extrude(app, document, shapes, plane="top", offset: float = 0.0, distance: f
         raise ValueError("The part has no body yet; the first feature must be operation='add'.")
     if through_all and operation != "cut":
         raise ValueError("through_all is only for cuts")
+    if thin_wall is not None:
+        if thin_wall <= 0:
+            raise ValueError("thin_wall (the wall thickness) must be > 0")
+        if operation != "add":
+            raise ValueError("thin_wall is for added material (operation 'add')")
+        if is_sync(d):
+            raise ValueError("thin-wall extrudes crash Solid Edge in synchronous mode; switch the part to ordered "
+                             "(se_features action 'mode') or extrude solid and shell it (se_face_feature)")
     undo = _Undo()
     with quiet(app):
         try:
             pr, _, info, ps = _profile(d, undo, plane, offset, shapes, s, constrain=constrain)
             side = SIDE[direction]
+            if thin_wall is not None:
+                args = _thin_wall_args(pr, side, distance * s, thin_wall * s)
+                feat = (d.Models.AddExtrudedProtrusionWithThinWall(*args).ExtrudedProtrusions.Item(1) if base
+                        else d.Models.Item(1).ExtrudedProtrusions.AddWithThinWall(*args))
+                out = _finish(d, undo, feat, "extrude-thin-wall", units, info, ps)
+                out["thin_wall"] = thin_wall
+                return out
             if base:
                 model = d.Models.AddFiniteExtrudedProtrusion(1, [pr], side, distance * s)
                 feat = model.ExtrudedProtrusions.Item(1)
@@ -573,7 +656,14 @@ def revolve(app, document, shapes, axis, plane="front", offset: float = 0.0, ang
         try:
             pr, ax, info, ps = _profile(d, undo, plane, offset, shapes, s, axis=axis, constrain=constrain)
             side, ang = SIDE[direction], math.radians(angle_deg)
-            if base:
+            if is_sync(d):
+                if base:
+                    feat = d.Models.AddFiniteRevolvedProtrusionSync(1, [pr], ax, side, ang).RevolvedProtrusions.Item(1)
+                elif operation == "add":
+                    feat = d.Models.Item(1).RevolvedProtrusions.AddFiniteSync(pr, ax, IG_RIGHT, side, ang)
+                else:
+                    feat = d.Models.Item(1).RevolvedCutouts.AddFiniteSync(pr, ax, IG_LEFT, side, ang)
+            elif base:
                 model = d.Models.AddFiniteRevolvedProtrusion(1, [pr], ax, side, ang)
                 feat = model.RevolvedProtrusions.Item(1)
             elif operation == "add":
@@ -734,8 +824,15 @@ def set_variable(app, document, name: str, value: str, create: bool = False, uni
     V = d.Variables
     lst = V.Query(name, 2, 3, True)
     exists = safe(lst, "Count", 0) > 0
+    dim = None
+    if exists and safe(d, "Type") in PART_LIKE:
+        from solid_edge_mcp.sync_ops import pmi_dim  # a synchronous 3D dimension drives faces only while locked
+        dim = pmi_dim(d, safe(lst.Item(1), "DisplayName") or name)
     with quiet(app):
-        if exists:
+        if dim is not None:
+            from solid_edge_mcp.sync_ops import edit_locked
+            edit_locked(dim, lambda: V.Edit(safe(lst.Item(1), "DisplayName") or name, str(value)))
+        elif exists:
             V.Edit(safe(lst.Item(1), "DisplayName") or name, str(value))
         elif create:
             V.Add(name, str(value))

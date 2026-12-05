@@ -17,7 +17,7 @@ from pydantic import Field
 
 from solid_edge_mcp import __version__, api_docs, asm_ops, doc_ops, draft_ops, edit_ops, feature_ops
 from solid_edge_mcp import inspect_ops as ops
-from solid_edge_mcp import model_ops, phys_ops, shape_ops
+from solid_edge_mcp import model_ops, phys_ops, shape_ops, sync_ops
 from solid_edge_mcp.com_worker import SolidEdgeNotRunning, get_worker
 
 log = logging.getLogger("solid_edge_mcp")
@@ -56,8 +56,11 @@ Conventions:
 Parts: se_extrude / se_revolve sketch closed shapes on a base plane or a body face ("face:+z", "face:<id>" from
 se_list_faces) and build the feature in one atomic step; failures are rolled back and explained. Then se_hole,
 se_pattern, se_mirror, se_edges (round, chamfer), se_face_feature (shell, draft), se_sketch_feature (loft, sweep,
-rib). se_features edits existing features of any part (info, edit, rename, reorder, rollback). Sketched shapes get
-driving dimensions that se_variables can change later. Check results with se_screenshot and the returned volume / bounding box.
+rib, helix). se_features edits existing features of any part (info, edit, edit_sketch, rename, reorder, rollback,
+mode). Sketched shapes get driving dimensions that se_variables can change later. Synchronous parts (se_document
+new with mode "synchronous", or se_features action "mode") use the same feature tools; se_sync_edit changes their
+3D dimensions and moves, rotates or deletes faces. Check results with se_screenshot and the returned volume /
+bounding box.
 Assemblies: se_occurrences places and moves parts, se_list_faces gives face ids, se_relations constrains them
 (occurrence1 is the reference, occurrence2 moves; parts in subassemblies by path "sub.asm:1/plate.par:1").
 Drafts: se_create_drawing, then se_drawing_view, se_list_view_geometry + se_dimension, se_parts_list,
@@ -83,13 +86,36 @@ Part modelling (ordered features):
 - se_hole, se_pattern and se_mirror reference features by name (se_features lists them).
 - se_face_feature: shell (thickness, open faces) and draft (faces, angle, neutral plane). se_sketch_feature: loft
   through sections, sweep a section along a path, rib along an open path.
+- se_sketch_feature kind "helix": a coil or thread from one closed section and an axis line on a plane through
+  the axis (pitch, turns, height: give two); operation "cut" cuts a thread groove. Loft "guides" are open paths
+  from section to section that steer the blend; a sweep takes several sections along its path.
+- se_extrude thin_wall: a tube-like wall of that thickness inside the sketched outline instead of a solid.
 - Existing parts: se_features action "info" shows a feature's extent, parameters and dimensions (variable names);
-  "edit" changes extents and sizes (undone if features fail); "reorder", "rename"; "rollback" to a feature inserts
-  new features after it ("rollback" without a name rolls forward). External threads on cylinders aren't
-  available through the API.
+  "edit" changes extents and sizes and pattern counts / spacing (undone if features fail); "edit_sketch" redraws
+  an extrude's or cut's sketch with new shapes (restored if features fail); "reorder", "rename"; "rollback" to a
+  feature inserts new features after it ("rollback" without a name rolls forward). External threads on cylinders
+  aren't available through the API.
+- Synchronous modelling: see se_help("synchronous").
 - se_edges action "list" shows edge ids; "round" / "chamfer" take edge_ids and/or filters (feature, geometry,
   parallel_to, within_box).
 - se_physical_properties sets a part's material (or density) and reports mass, centre of gravity and inertia.""",
+    "synchronous": """\
+Synchronous modelling (parts):
+- A part is in ordered or synchronous mode (se_features action "mode" shows and switches it; se_document new takes
+  mode). New features follow the mode; a part can hold both kinds (synchronous ones come first in PathFinder).
+- The feature tools work the same in synchronous mode (extrude, cut, revolve, hole, round, chamfer, pattern, mirror,
+  shell, draft, rib, loft, sweep, helix); thin-wall extrudes are ordered-only. A synchronous feature consumes its
+  sketch: the sketch's dimensions become 3D dimensions on the body, returned as "dimensions". Named shapes keep
+  their names (plate_width); unnamed ones get names like Linear_3.
+- se_sync_edit action "dimensions" lists the 3D dimensions (status, locked, value); "set_dimension" changes one
+  (move: origin / measure / symmetric picks which side moves; lock keeps it locked afterwards). se_variables "set"
+  also works on them. Dimensions to the base planes are "not drivable".
+- Faces: "move" (distance along the first face's normal, or direction [x, y, z]; negative = the other way),
+  "rotate" (angle_deg about axis [[x,y,z],[x,y,z]]), "radius" (grow / shrink cylinders, cones, spheres by
+  distance), "delete" (remove faces such as holes or rounds and heal the body). Live rules keep connected faces
+  attached; connected "tip"/"lift" change how neighbours follow.
+- Synchronous features have no extent, sketch or order: se_features "edit", "edit_sketch", "reorder" and
+  "rollback" refuse them. New 3D dimensions can't be added through the API.""",
     "assembly": """\
 Assemblies:
 - se_occurrences action "place" adds a part/subassembly file (the first one is grounded); "move" sets a position /
@@ -214,6 +240,8 @@ def se_document(action: Literal["new", "open", "activate", "save", "close", "exp
                 kind: Annotated[Literal["part", "sheet_metal", "assembly", "draft"], Field(
                     description="new: document type")] = "part",
                 template: Annotated[str | None, Field(description="new: template path")] = None,
+                mode: Annotated[Literal["ordered", "synchronous"] | None, Field(
+                    description="new part: modelling mode (default the template's, normally ordered)")] = None,
                 overwrite: Annotated[bool, Field(description="save/export: replace an existing file")] = False,
                 save: Annotated[bool, Field(description="close: save first")] = False,
                 discard_changes: Annotated[bool, Field(description="close: drop unsaved changes")] = False
@@ -224,7 +252,7 @@ def se_document(action: Literal["new", "open", "activate", "save", "close", "exp
     in the format of path's extension (.stp/.step .igs .x_t .x_b .jt .stl .sat .3mf .obj for models; .pdf .dxf
     .dwg for drafts; .png .jpg .bmp .tif); the document is unchanged."""
     if action == "new":
-        return _call(lambda app: doc_ops.new_document(app, kind, template))
+        return _call(lambda app: doc_ops.new_document(app, kind, template, mode))
     if action == "open":
         _need(action, path=path)
         return _call(lambda app: doc_ops.open_document(app, path))
@@ -366,7 +394,7 @@ def se_run_python(code: str) -> dict[str, Any]:
 
 
 @tool(annotations=RO)
-def se_help(topic: Literal["modelling", "assembly", "drawing", "scripting", "toolsets"]) -> str:
+def se_help(topic: Literal["modelling", "synchronous", "assembly", "drawing", "scripting", "toolsets"]) -> str:
     """Detailed guidance on a workflow: modelling (sketch planes, faces, driving dimensions), assembly
     (occurrences, relations, patterns), drawing (views, dimensions, parts lists), scripting (COM API lookup,
     se_run_python), toolsets (loading only some tool groups)."""
@@ -400,18 +428,31 @@ FeatureNames = Annotated[list[str], Field(min_length=1, description='Feature nam
 
 
 @tool("part", annotations=DESTRUCTIVE)
-def se_features(action: Literal["list", "info", "edit", "rename", "reorder", "rollback", "delete",
-                                "suppress"] = "list",
+def se_features(action: Literal["list", "info", "edit", "edit_sketch", "rename", "reorder", "rollback", "delete",
+                                "suppress", "mode"] = "list",
                 name: Annotated[str | None, Field(
-                    description="feature name (all actions but list; rollback without name rolls forward)")] = None,
+                    description="feature name (all actions but list and mode; rollback without name rolls "
+                                "forward)")] = None,
                 distance: Annotated[float | None, Field(
                     description="edit: extrude/cut distance or finite hole depth")] = None,
                 direction: Annotated[Literal["normal", "reverse", "symmetric"] | None, Field(
                     description="edit: extrude/revolve direction")] = None,
                 through_all: Annotated[bool | None, Field(description="edit: extruded cut through all")] = None,
-                angle_deg: Annotated[float | None, Field(description="edit: revolve angle or draft angle")] = None,
+                angle_deg: Annotated[float | None, Field(
+                    description="edit: revolve angle, draft angle or circular pattern angle")] = None,
                 size: Annotated[float | None, Field(
                     description="edit: round radius, chamfer setback, shell or rib thickness")] = None,
+                count_u: Annotated[int | None, Field(description="edit: rectangular pattern count along u")] = None,
+                count_v: Annotated[int | None, Field(description="edit: rectangular pattern count along v")] = None,
+                spacing_u: Annotated[float | None, Field(description="edit: rectangular pattern step along u")] = None,
+                spacing_v: Annotated[float | None, Field(description="edit: rectangular pattern step along v")] = None,
+                count: Annotated[int | None, Field(description="edit: circular pattern count")] = None,
+                shapes: Annotated[list[dict[str, Any]] | None, Field(
+                    description="edit_sketch: the new closed shapes, as in se_extrude, in the sketch's plane "
+                                "coordinates")] = None,
+                constrain: Annotated[bool, Field(description="edit_sketch: add driving dimensions")] = True,
+                mode: Annotated[Literal["ordered", "synchronous"] | None, Field(
+                    description="mode: switch the part's modelling mode (omit to show it)")] = None,
                 new_name: Annotated[str | None, Field(description="rename: the new name")] = None,
                 target: Annotated[str | None, Field(description="reorder: feature to move next to")] = None,
                 before: Annotated[bool, Field(description="reorder: before target (false = after)")] = True,
@@ -422,11 +463,16 @@ def se_features(action: Literal["list", "info", "edit", "rename", "reorder", "ro
     type, status, suppression, mode. info: one feature's extent, parameters, its own dimensions and its sketch
     dimensions (variable names usable with se_variables). edit: change an extrude/cut (distance, direction,
     through_all), revolve (angle_deg, direction), finite hole depth (distance), round/chamfer/shell/rib size or
-    draft angle; a change that makes features fail is undone. rename. reorder: move before/after target.
-    rollback: roll the model back to a feature (new features go in after it); no name rolls forward to the end.
-    delete (dependent features may fail). suppress / unsuppress."""
+    draft angle, pattern counts/spacing (count_u, count_v, spacing_u, spacing_v; circular: count, angle_deg); a
+    change that makes features fail is undone. edit_sketch: redraw an extrude's or cut's sketch with new shapes
+    (the old sketch comes back if features fail). rename. reorder: move before/after target. rollback: roll the
+    model back to a feature (new features go in after it); no name rolls forward to the end. delete (dependent
+    features may fail). suppress / unsuppress. mode: show or switch ordered / synchronous modelling (synchronous
+    features are changed with se_sync_edit)."""
     if action == "list":
         return _call(lambda app: ops.feature_tree(app, document, include_ref_planes))
+    if action == "mode":
+        return _call(lambda app: sync_ops.set_mode(app, document, mode))
     if action == "rollback":
         return _call(lambda app: edit_ops.rollback(app, document, name, units))
     _need(action, name=name)
@@ -434,7 +480,11 @@ def se_features(action: Literal["list", "info", "edit", "rename", "reorder", "ro
         return _call(lambda app: edit_ops.feature_info(app, document, name, units))
     if action == "edit":
         return _call(lambda app: edit_ops.edit_feature(app, document, name, distance, direction, through_all,
-                                                       angle_deg, size, units))
+                                                       angle_deg, size, units, count_u, count_v, spacing_u,
+                                                       spacing_v, count))
+    if action == "edit_sketch":
+        _need(action, shapes=shapes)
+        return _call(lambda app: edit_ops.edit_sketch(app, document, name, shapes, constrain, units))
     if action == "rename":
         _need(action, new_name=new_name)
         return _call(lambda app: edit_ops.rename_feature(app, document, name, new_name))
@@ -456,7 +506,10 @@ def se_part_geometry(document: str | None = None) -> dict[str, Any]:
 def se_extrude(shapes: Shapes, distance: float | None = None, plane: Plane = "top", offset: float = 0.0,
                direction: Literal["normal", "reverse", "symmetric"] | None = None,
                operation: Literal["add", "cut"] = "add", through_all: bool = False,
-               document: str | None = None, units: Units = "mm", constrain: bool = True) -> dict[str, Any]:
+               document: str | None = None, units: Units = "mm", constrain: bool = True,
+               thin_wall: Annotated[float | None, Field(
+                   description="wall thickness: a thin-walled extrude (tube) inside the sketched outline instead "
+                               "of a solid; add only, ordered parts")] = None) -> dict[str, Any]:
     """Sketch closed shapes on a plane and extrude them: add material (the first feature of an empty part becomes
     the base body) or cut it (through_all=true cuts through the whole body). offset moves the sketch to a parallel
     plane along the plane normal. direction "normal" extrudes along the normal, "reverse" against it, "symmetric"
@@ -464,9 +517,9 @@ def se_extrude(shapes: Shapes, distance: float | None = None, plane: Plane = "to
     the normal points out of the body; see se_help("modelling") for face coordinates.
     constrain (default true) gives rectangles, circles and slots driving dimensions (size + position from the base
     planes), so the part can be resized later with se_variables. Returns feature name, sketch plane axes,
-    sketch_dimensions and the new body volume/bounding box."""
+    sketch_dimensions (3D "dimensions" in a synchronous part) and the new body volume/bounding box."""
     return _call(lambda app: model_ops.extrude(app, document, shapes, plane, offset, distance, direction, operation,
-                                               through_all, units, constrain))
+                                               through_all, units, constrain, thin_wall))
 
 
 @tool("part", annotations=WRITE)
@@ -586,25 +639,86 @@ SECTIONS_DOC = ('Cross-sections, one closed shape each: [{"plane": "top", "offse
 
 
 @tool("part", annotations=WRITE)
-def se_sketch_feature(kind: Literal["loft", "sweep", "rib"],
+def se_sketch_feature(kind: Literal["loft", "sweep", "rib", "helix"],
                       sections: Annotated[list[dict[str, Any]] | None, Field(description=SECTIONS_DOC)] = None,
                       path: Annotated[dict[str, Any] | None, Field(description=PATH_DOC)] = None,
+                      guides: Annotated[list[dict[str, Any]] | None, Field(
+                          description="loft: guide curves, open paths (as path) running from the first section to "
+                                      "the last through their outlines")] = None,
                       thickness: Annotated[float | None, Field(description="rib: thickness")] = None,
-                      operation: Annotated[Literal["add", "cut"], Field(description="loft/sweep")] = "add",
+                      axis: Annotated[list[list[float]] | None, Field(
+                          description="helix: axis line [[u1,v1],[u2,v2]] on the section's plane; the coil starts "
+                                      "at the section and climbs from the first point towards the second")] = None,
+                      pitch: Annotated[float | None, Field(description="helix: rise per turn")] = None,
+                      turns: Annotated[float | None, Field(description="helix: number of turns")] = None,
+                      height: Annotated[float | None, Field(description="helix: total length along the axis")] = None,
+                      hand: Annotated[Literal["right", "left"], Field(description="helix: winding")] = "right",
+                      operation: Annotated[Literal["add", "cut"], Field(description="loft/sweep/helix")] = "add",
                       document: str | None = None, units: Units = "mm") -> dict[str, Any]:
     """Features from several sketches. loft: blend through 2+ sections in order (e.g. a square on "top" to a circle
-    on "top" offset 50); a section's first vertex lines up with the next one's (circles have none). sweep: move one
-    section along path (the section sits at the path start, across it). rib: a web of thickness along an open path
-    on a plane through the body, extended to meet the body faces (e.g. a diagonal line in the corner of an L).
-    loft/sweep make the base body in an empty part; operation "cut" removes material."""
+    on "top" offset 50); a section's first vertex lines up with the next one's (circles have none); guides steer it.
+    sweep: move one or more sections along path (the first at the path start, across it; more in order along it).
+    rib: a web of thickness along an open path on a plane through the body, extended to meet the body faces (e.g. a
+    diagonal line in the corner of an L). helix: a coil of one section (sections = [one closed shape]) about axis on
+    the same plane; give two of pitch, turns, height; cut = thread groove (pitch larger than the section).
+    loft/sweep/helix make the base body in an empty part; operation "cut" removes material."""
     if kind == "loft":
         _need(kind, sections=sections)
-        return _call(lambda app: shape_ops.loft(app, document, sections, operation, units))
+        return _call(lambda app: shape_ops.loft(app, document, sections, operation, units, guides))
     if kind == "sweep":
         _need(kind, path=path, sections=sections)
         return _call(lambda app: shape_ops.sweep(app, document, path, sections, operation, units))
+    if kind == "helix":
+        _need(kind, sections=sections, axis=axis)
+        return _call(lambda app: shape_ops.helix(app, document, sections, axis, pitch, turns, height, hand,
+                                                 operation, units))
     _need(kind, path=path, thickness=thickness)
     return _call(lambda app: shape_ops.rib(app, document, path, thickness, units))
+
+
+@tool("part", annotations=WRITE)
+def se_sync_edit(action: Literal["dimensions", "set_dimension", "move", "rotate", "radius", "delete"] = "dimensions",
+                 name: Annotated[str | None, Field(
+                     description="set_dimension: 3D dimension name or 1-based index (from action dimensions)")] = None,
+                 value: Annotated[float | None, Field(
+                     description="set_dimension: new value (length in units, angles in degrees)")] = None,
+                 move: Annotated[Literal["origin", "measure", "symmetric"] | None, Field(
+                     description="set_dimension: which end moves (origin = the measured-to side stays, measure = "
+                                 "the origin side stays, symmetric = both)")] = None,
+                 lock: Annotated[bool | None, Field(
+                     description="set_dimension: keep the dimension locked afterwards (default: as it was)")] = None,
+                 faces: Faces = None,
+                 distance: Annotated[float | None, Field(
+                     description="move: distance (negative = the other way); radius: radius change (+ grows)")] = None,
+                 direction: Annotated[list[float] | None, Field(
+                     description="move: [x, y, z] direction (default the first face's normal)")] = None,
+                 angle_deg: Annotated[float | None, Field(description="rotate: angle")] = None,
+                 axis: Annotated[list[list[float]] | None, Field(
+                     description="rotate: axis [[x1,y1,z1],[x2,y2,z2]] in model coordinates (units)")] = None,
+                 connected: Annotated[Literal["extend", "tip", "lift"], Field(
+                     description="move/rotate: how connected faces follow")] = "extend",
+                 document: str | None = None, units: Units = "mm") -> dict[str, Any]:
+    """Edit synchronous geometry (the part must be in synchronous mode, see se_features action "mode").
+    dimensions: the 3D dimensions on the body (from consumed sketches), with status and value. set_dimension:
+    change one; it moves the faces it measures. move: push/pull faces (e.g. faces ["face:+z"], distance 5 makes
+    the part 5 taller). rotate: tilt faces about an axis. radius: grow or shrink cylindrical/conical/spherical
+    faces (holes, bosses) by distance. delete: remove faces (holes, rounds, bosses) and heal the body."""
+    if action == "dimensions":
+        return _call(lambda app: sync_ops.list_dimensions(app, document, units))
+    if action == "set_dimension":
+        _need(action, name=name, value=value)
+        return _call(lambda app: sync_ops.set_dimension(app, document, name, value, move, lock, units))
+    _need(action, faces=faces)
+    if action == "move":
+        _need(action, distance=distance)
+        return _call(lambda app: sync_ops.move_faces(app, document, faces, distance, direction, connected, units))
+    if action == "rotate":
+        _need(action, angle_deg=angle_deg, axis=axis)
+        return _call(lambda app: sync_ops.rotate_faces(app, document, faces, angle_deg, axis, connected, units))
+    if action == "radius":
+        _need(action, distance=distance)
+        return _call(lambda app: sync_ops.change_radius(app, document, faces, distance, units))
+    return _call(lambda app: sync_ops.delete_faces(app, document, faces, units))
 
 
 # ================================================================ assembly

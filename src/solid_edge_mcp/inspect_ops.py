@@ -134,6 +134,9 @@ def document_info(app, document=None) -> dict:
         out["features"] = safe(safe(d, "DesignEdgebarFeatures"), "Count")
         out["ref_planes"] = safe(safe(d, "RefPlanes"), "Count")
         out["sketches"] = safe(safe(d, "Sketches"), "Count")
+        mm = {1: "synchronous", 2: "ordered"}.get(safe(d, "ModelingMode"))
+        if mm:
+            out["modeling_mode"] = mm
         if models is not None and models.Count:
             body = safe(models.Item(1), "Body")
             vol = safe(body, "Volume")
@@ -177,7 +180,11 @@ def feature_tree(app, document=None, include_ref_planes: bool = False) -> dict:
             "suppressed": safe(f, "Suppress"),
             "modeling_mode": api_docs.enum_name("ModelingModeConstants", safe(f, "ModelingModeType")),
         })
-    return {"document": safe(d, "Name"), "count": len(feats), "features": feats}
+    out = {"document": safe(d, "Name"), "count": len(feats), "features": feats}
+    mm = {1: "synchronous", 2: "ordered"}.get(safe(d, "ModelingMode"))
+    if mm:
+        out["modeling_mode"] = mm
+    return out
 
 
 def variables(app, document=None, pattern: str = "*", kind: str = "both") -> dict:

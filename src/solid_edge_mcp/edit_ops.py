@@ -12,6 +12,13 @@ Verified live on Solid Edge 2026:
   (se_variables can set them).
 * Feature.Name is writable; Feature.Reorder(target, insert_before); Model.RollToFeature(feature, True) rolls the
   model back (later features become igFeatureRolledBack) and rolling to the last feature rolls forward again.
+* Patterns: Pattern.Profile.RectangularPatterns2d.Item(1) has XCount, YCount, XSpace, YSpace and
+  CircularPatterns2d.Item(1) has Count, AngularSpacing; setting them updates the pattern at once (calling
+  Profile.End afterwards leaves it in a warning state). Get/SetRectangularPatternData raise.
+* Sketch geometry: Feature.GetProfiles() gives the profile; deleting its Dimensions, Lines2d, Circles2d and Arcs2d
+  (in reverse), drawing new shapes and Profile.End(closed | nested) updates the feature and the features after it.
+* Synchronous features have no editable extent or order: they change through their 3D dimensions and faces
+  (sync_ops / se_sync_edit).
 """
 from __future__ import annotations
 
@@ -19,9 +26,13 @@ import math
 
 from win32com.client import dynamic
 
+from solid_edge_mcp import sketch_dims
 from solid_edge_mcp.inspect_ops import com_type, fmt, items, safe
-from solid_edge_mcp.model_ops import (FEATURE_OK, SIDE, _feature_by_name, _part, _scale, _status_name, body_summary,
-                                      quiet)
+from solid_edge_mcp.model_ops import (ARC_END, ARC_START, FEATURE_OK, LINE_END, LINE_START, PROFILE_ALLOW_NESTED,
+                                      PROFILE_CLOSED, SIDE, FaceFrame, _cross, _feature_by_name, _part, _scale,
+                                      _status_name, _vec, body_summary, draw_shapes, drawing_view, quiet,
+                                      resolve_plane)
+from solid_edge_mcp.sync_ops import feature_is_sync
 
 IG_FINITE, IG_THROUGH_ALL, IG_360, IG_BOTH = 13, 16, 17, 6
 EXTENT_NAMES = {13: "finite", 14: "to_next", 15: "from_to", 16: "through_all", 17: "full_360", 0: None}
@@ -117,6 +128,8 @@ def _params(f, ctype: str, s: float, units: str) -> dict:
             p["angles_deg"] = [round(math.degrees(a), 6) for a in angles]
         except Exception:  # noqa: BLE001
             pass
+    elif ctype == "Pattern":
+        p.update(_pattern_params(f, s, units))
     elif ctype == "Hole":
         hd = safe(f, "HoleData")
         if hd is not None:
@@ -130,10 +143,42 @@ def _params(f, ctype: str, s: float, units: str) -> dict:
     return p
 
 
+def _pattern2d(f):
+    """('rectangular' | 'circular', the 2D pattern object) of an ordered pattern, or (None, None)."""
+    pr = safe(f, "Profile")
+    if pr is None:
+        return None, None
+    for kind, coll in (("rectangular", "RectangularPatterns2d"), ("circular", "CircularPatterns2d")):
+        c = safe(pr, coll)
+        if c is not None and safe(c, "Count", 0):
+            return kind, c.Item(1)
+    return None, None
+
+
+def _circ_full(p2) -> bool:
+    return abs((safe(p2, "AngularSpacing") or 0.0) * (safe(p2, "Count") or 0) - 2 * math.pi) < 1e-6
+
+
+def _pattern_params(f, s: float, units: str) -> dict:
+    kind, p2 = _pattern2d(f)
+    if kind == "rectangular":
+        return {"pattern": kind, "count_u": safe(p2, "XCount"), "count_v": safe(p2, "YCount"),
+                f"spacing_u_{units}": round((safe(p2, "XSpace") or 0.0) / s, 6),
+                f"spacing_v_{units}": round((safe(p2, "YSpace") or 0.0) / s, 6)}
+    if kind == "circular":
+        n, sp = safe(p2, "Count") or 0, safe(p2, "AngularSpacing") or 0.0
+        total = sp * n if _circ_full(p2) else sp * (n - 1)
+        return {"pattern": kind, "count": n, "angle_deg": round(math.degrees(total), 6),
+                "spacing_deg": round(math.degrees(sp), 6)}
+    return {}
+
+
 EDITABLE = {"ExtrudedProtrusion": ["distance", "direction"], "ExtrudedCutout": ["distance", "direction", "through_all"],
             "RevolvedProtrusion": ["angle_deg", "direction"], "RevolvedCutout": ["angle_deg", "direction"],
             "Hole": ["distance"], "Round": ["size (radius)"], "Chamfer": ["size (setback)"],
-            "Thinwall": ["size (thickness)"], "Rib": ["size (thickness)"], "Draft": ["angle_deg"]}
+            "Thinwall": ["size (thickness)"], "Rib": ["size (thickness)"], "Draft": ["angle_deg"],
+            "Pattern": ["count_u", "count_v", "spacing_u", "spacing_v", "count", "angle_deg"]}
+SKETCH_EDITABLE = EXTRUDES
 
 
 def feature_info(app, document, name: str, units: str = "mm") -> dict:
@@ -153,9 +198,19 @@ def feature_info(app, document, name: str, units: str = "mm") -> dict:
     sk = _sketch_dims(d, f)
     if sk:
         out["sketch_dimensions"] = sk
+    if feature_is_sync(f):
+        out["modeling_mode"] = "synchronous"
+        out["edit"] = []
+        out["note"] = ("a synchronous feature has no editable extent or sketch: change it with se_sync_edit (3D "
+                       "dimensions: action 'dimensions' / 'set_dimension'; faces: 'move', 'rotate', 'radius', "
+                       "'delete')")
+        return out
     out["edit"] = EDITABLE.get(ctype, [])
+    if ctype in SKETCH_EDITABLE:
+        out["edit_sketch"] = True
     out["note"] = ("change any listed dimension with se_variables action 'set' (name, value with units); "
-                   "se_features action 'edit' changes the extent/size arguments listed in 'edit'")
+                   "se_features action 'edit' changes the extent/size arguments listed in 'edit'"
+                   + ("; action 'edit_sketch' redraws the sketch" if ctype in SKETCH_EDITABLE else ""))
     return out
 
 
@@ -168,9 +223,16 @@ def _apply_extent(f, t, side, value):
     f.ApplyDirection1Extent(t, side, value, None, 0)
 
 
+def _sync_refused(f, what: str):
+    if feature_is_sync(f):
+        raise ValueError(f"{safe(f, 'Name')} is a synchronous feature: it can't be {what}. Change synchronous "
+                         "geometry with se_sync_edit (3D dimensions or faces).")
+
+
 def edit_feature(app, document, name: str, distance: float | None = None, direction: str | None = None,
                  through_all: bool | None = None, angle_deg: float | None = None, size: float | None = None,
-                 units: str = "mm") -> dict:
+                 units: str = "mm", count_u: int | None = None, count_v: int | None = None,
+                 spacing_u: float | None = None, spacing_v: float | None = None, count: int | None = None) -> dict:
     s = _scale(units)
     if direction is not None and direction not in SIDE:
         raise ValueError("direction must be normal, reverse or symmetric")
@@ -178,9 +240,12 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
     f = _feature_by_name(d, name)
     ctype = _ctype(f)
     given = {k for k, v in (("distance", distance), ("direction", direction), ("through_all", through_all),
-                            ("angle_deg", angle_deg), ("size", size)) if v is not None}
+                            ("angle_deg", angle_deg), ("size", size), ("count_u", count_u), ("count_v", count_v),
+                            ("spacing_u", spacing_u), ("spacing_v", spacing_v), ("count", count)) if v is not None}
     if not given:
-        raise ValueError("give at least one of distance, direction, through_all, angle_deg, size")
+        raise ValueError("give at least one of distance, direction, through_all, angle_deg, size (patterns: "
+                         "count_u, count_v, spacing_u, spacing_v, count, angle_deg)")
+    _sync_refused(f, "edited with action 'edit'")
     allowed = {e.split(" ")[0] for e in EDITABLE.get(ctype, [])}
     if not allowed:
         dims = [x["name"] for x in _feature_dims(d, f) + _sketch_dims(d, f)]
@@ -189,7 +254,7 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
     extra = given - allowed
     if extra:
         raise ValueError(f"{name} is a {ctype}: {sorted(extra)} don't apply (editable: {EDITABLE[ctype]})")
-    for k, v in (("distance", distance), ("size", size)):
+    for k, v in (("distance", distance), ("size", size), ("spacing_u", spacing_u), ("spacing_v", spacing_v)):
         if v is not None and v <= 0:
             raise ValueError(f"{k} must be > 0")
     before = {x["feature"] for x in _failures(d)}
@@ -234,6 +299,8 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
     elif ctype in ("Thinwall", "Rib"):
         old = f.Thickness
         apply, revert = (lambda: setattr(f, "Thickness", size * s)), (lambda: setattr(f, "Thickness", old))
+    elif ctype == "Pattern":
+        apply, revert = _pattern_edit(f, name, s, count_u, count_v, spacing_u, spacing_v, count, angle_deg)
     elif ctype == "Draft":
         if not 0 < angle_deg < 89:
             raise ValueError("angle_deg must be in (0, 89)")
@@ -253,6 +320,202 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
                              "The new size may be too large for the neighbouring geometry, or a later feature "
                              "depends on faces the change removes.")
     out = feature_info(app, document, name, units)
+    out["body"] = body_summary(d, units)
+    return out
+
+
+def _pattern_edit(f, name, s, count_u, count_v, spacing_u, spacing_v, count, angle_deg):
+    kind, p2 = _pattern2d(f)
+    if kind is None:
+        raise ValueError(f"{name} has no editable pattern layout (only rectangular and circular patterns made in "
+                         "ordered mode can be edited); re-create it with se_pattern")
+    if kind == "rectangular":
+        wrong = [k for k, v in (("count", count), ("angle_deg", angle_deg)) if v is not None]
+        if wrong:
+            raise ValueError(f"{name} is a rectangular pattern: {wrong} apply to circular patterns "
+                             "(use count_u, count_v, spacing_u, spacing_v)")
+        props = ("XCount", "YCount", "XSpace", "YSpace")
+        old = {k: getattr(p2, k) for k in props}
+        new = dict(old)
+        if count_u is not None:
+            new["XCount"] = int(count_u)
+        if count_v is not None:
+            new["YCount"] = int(count_v)
+        if new["XCount"] < 1 or new["YCount"] < 1 or new["XCount"] * new["YCount"] < 2:
+            raise ValueError("count_u x count_v must give at least 2 instances")
+        if spacing_u is not None:
+            new["XSpace"] = spacing_u * s
+        if spacing_v is not None:
+            new["YSpace"] = spacing_v * s
+    else:
+        wrong = [k for k, v in (("count_u", count_u), ("count_v", count_v), ("spacing_u", spacing_u),
+                                ("spacing_v", spacing_v)) if v is not None]
+        if wrong:
+            raise ValueError(f"{name} is a circular pattern: {wrong} apply to rectangular patterns "
+                             "(use count, angle_deg)")
+        props = ("AngularSpacing", "Count")  # spacing first: only a Count change rebuilds the pattern
+        old = {k: getattr(p2, k) for k in props}
+        full = _circ_full(p2)
+        total = old["AngularSpacing"] * (old["Count"] if full else old["Count"] - 1)
+        n = int(count) if count is not None else old["Count"]
+        if n < 2:
+            raise ValueError("count must be >= 2")
+        if angle_deg is not None:
+            if not 0 < angle_deg <= 360:
+                raise ValueError("angle_deg must be in (0, 360]")
+            total, full = math.radians(angle_deg), abs(angle_deg - 360) < 1e-9
+        new = {"Count": n, "AngularSpacing": total / n if full else total / (n - 1)}
+
+    def put(vals):
+        changed = False
+        for k in props:
+            if getattr(p2, k) != vals[k]:
+                setattr(p2, k, vals[k])
+                changed = True
+        if kind == "circular" and changed and getattr(p2, "Count") == vals["Count"] and                 abs(getattr(p2, "AngularSpacing") - vals["AngularSpacing"]) < 1e-12:
+            # a new AngularSpacing alone isn't applied until the count is set again
+            p2.Count = vals["Count"] + 1
+            p2.Count = vals["Count"]
+    return (lambda: put(new)), (lambda: put(old))
+
+
+# ---------------------------------------------------------------- sketch geometry
+class _PlaneStub:
+    """Duck-typed reference plane (root point, normal, reference direction) for FaceFrame."""
+
+    def __init__(self, o, n, u):
+        self._o, self._n, self._u = o, n, u
+
+    def GetRootPoint(self):
+        return self._o
+
+    def GetNormal(self):
+        return self._n
+
+    def GetReferenceDirection(self):
+        return self._u
+
+
+def _profile_frame(pr):
+    """FaceFrame from the profile's own 2D axes: the coordinates the sketch was drawn in (model coordinates on
+    planes parallel to a base plane, whose native origin is the model origin for base-plane sketches but the face
+    centre for face sketches; u horizontal / v up the slope from the plane's root on inclined planes)."""
+    o = list(pr.Convert2DCoordinate(0, 0))
+    u, v = _vec(o, pr.Convert2DCoordinate(1, 0)), _vec(o, pr.Convert2DCoordinate(0, 1))
+    n = _cross(u, v)
+    return FaceFrame({"_normal": n, "_point": o, "id": None}, _PlaneStub(o, n, u), 0.0)
+
+
+def _geometry(pr) -> dict:
+    """The profile's lines, arcs and circles in its native 2D coordinates (to restore them)."""
+    g = {"lines": [], "arcs": [], "circles": []}
+    for _, ln in items(pr.Lines2d):
+        g["lines"].append((tuple(ln.GetStartPoint()), tuple(ln.GetEndPoint())))
+    for _, a in items(pr.Arcs2d):
+        st, en = tuple(a.GetStartPoint()), tuple(a.GetEndPoint())
+        if (safe(a, "SweepAngle") or 0.0) < 0:
+            st, en = en, st
+        g["arcs"].append((tuple(a.GetCenterPoint()), st, en))
+    for _, c in items(pr.Circles2d):
+        g["circles"].append((tuple(c.GetCenterPoint()), c.Radius))
+    return g
+
+
+def _clear(pr):
+    for coll in ("Dimensions", "Relations2d", "Lines2d", "Arcs2d", "Circles2d"):
+        c = safe(pr, coll)
+        if c is None:
+            continue
+        for i in range(safe(c, "Count", 0), 0, -1):
+            try:
+                c.Item(i).Delete()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def _restore(pr, g: dict):
+    """Redraw saved geometry and connect end points that meet (the old dimensions are not restored)."""
+    ends = []
+    for a, b in g["lines"]:
+        ln = pr.Lines2d.AddBy2Points(*a, *b)
+        ends += [(ln, LINE_START, a), (ln, LINE_END, b)]
+    for c, a, b in g["arcs"]:
+        arc = pr.Arcs2d.AddByCenterStartEnd(*c, *a, *b)
+        ends += [(arc, ARC_START, a), (arc, ARC_END, b)]
+    for c, r in g["circles"]:
+        pr.Circles2d.AddByCenterRadius(*c, r)
+    for i, (o1, k1, p1) in enumerate(ends):
+        for o2, k2, p2 in ends[i + 1:]:
+            if o1 is not o2 and abs(p1[0] - p2[0]) < 1e-9 and abs(p1[1] - p2[1]) < 1e-9:
+                try:
+                    pr.Relations2d.AddKeypoint(o1, k1, o2, k2)
+                except Exception:  # noqa: BLE001
+                    pass
+
+
+def edit_sketch(app, document, name: str, shapes, constrain: bool = True, units: str = "mm") -> dict:
+    s = _scale(units)
+    d = _part(app, document)
+    f = _feature_by_name(d, name)
+    ctype = _ctype(f)
+    _sync_refused(f, "redrawn (its sketch was consumed)")
+    if ctype not in SKETCH_EDITABLE:
+        raise ValueError(f"{name} is a {ctype}: only the sketches of extrudes and extruded cuts can be redrawn "
+                         "(re-create other features, or change their dimensions with se_variables)")
+    if not shapes:
+        raise ValueError("shapes is empty: give the new closed shapes, as for se_extrude")
+    try:
+        _, profs = f.GetProfiles()
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"{name}: Solid Edge doesn't give its sketch ({e})") from None
+    profs = _wrap(profs)
+    if len(profs) != 1:
+        raise ValueError(f"{name} is built from {len(profs)} sketch profiles; only single-profile sketches can be "
+                         "redrawn")
+    pr = profs[0]
+    fr = _profile_frame(pr)
+    old = _geometry(pr)
+    failed_before = {x["feature"] for x in _failures(d)}
+    flags = PROFILE_CLOSED | PROFILE_ALLOW_NESTED
+    with quiet(app):
+        _clear(pr)
+        try:
+            recs = draw_shapes(drawing_view(pr, fr), shapes, s)
+            sk = sketch_dims.constrain(d, pr, fr, recs, s, resolve_plane) if constrain else None
+            st = pr.End(flags)
+            if st != 0 and sk is not None and sk.created:
+                sketch_dims.rollback(sk)
+                st = pr.End(flags)
+            if st != 0:
+                raise ValueError(f"The new sketch is not valid (Profile.End returned {st}); the old sketch was "
+                                 "restored. Shapes must be closed loops that don't intersect each other.")
+            new_fail = [x["feature"] for x in _failures(d) if x["feature"] not in failed_before]
+            if safe(f, "Status") == FAILED or new_fail:
+                raise ValueError(f"The new sketch made {new_fail or [name]} fail, so the old sketch was restored "
+                                 "(without its dimensions). A cut must still intersect the body, and later features "
+                                 "may depend on edges of the old shape.")
+        except Exception:
+            _clear(pr)
+            try:
+                _restore(pr, old)
+                pr.End(flags)
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                pr.Visible = False
+            except Exception:  # noqa: BLE001
+                pass
+            raise
+        try:
+            pr.Visible = False
+        except Exception:  # noqa: BLE001
+            pass
+    out = {"document": safe(d, "Name"), "feature": safe(f, "Name"), "status": _status_name(safe(f, "Status")),
+           "shapes": len(shapes)}
+    if sk is not None:
+        out["sketch_dimensions"] = sk.dims
+        if sk.notes:
+            out["sketch_notes"] = sk.notes
     out["body"] = body_summary(d, units)
     return out
 
@@ -282,6 +545,8 @@ def reorder_feature(app, document, name: str, target: str, before: bool = True, 
     tgt = _feature_by_name(d, target)
     if safe(f, "Name") == safe(tgt, "Name"):
         raise ValueError("target must be another feature")
+    for g in (f, tgt):
+        _sync_refused(g, "reordered (synchronous features have no order)")
     order = _order(d)
     i = order.index(safe(f, "Name"))
     nxt = order[i + 1] if i + 1 < len(order) else None
@@ -314,6 +579,13 @@ def rollback(app, document, name: str | None = None, units: str = "mm") -> dict:
     model = d.Models.Item(1)
     feats = [f for _, f in items(d.DesignEdgebarFeatures) if com_type(f) != "RefPlane"]
     f = _feature_by_name(d, name) if name else feats[-1]
+    if name:
+        _sync_refused(f, "rolled to (synchronous features have no order)")
+    elif feature_is_sync(f):
+        ordered = [g for g in feats if not feature_is_sync(g)]
+        if not ordered:
+            raise ValueError("The part has only synchronous features; they have no order to roll back")
+        f = ordered[-1]
     with quiet(app):
         model.RollToFeature(f, True)
     rolled = [safe(g, "Name") for g in feats if safe(g, "Status") == ROLLED_BACK]

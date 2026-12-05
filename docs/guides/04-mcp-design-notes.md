@@ -51,7 +51,12 @@ The README lists the tools; the roadmap's v0.12 entry maps the old tool names to
 `se_face_feature` (shell, draft) and `se_sketch_feature` (loft, sweep, rib) as two `kind` tools rather than five,
 and editing as `se_features` actions (`info`, `edit`, `rename`, `reorder`, `rollback`) that work on any ordered
 part: `info` exposes each feature's dimensions by variable name so `se_variables` can change sizes the `edit`
-arguments don't cover.
+arguments don't cover. v0.14 added synchronous modelling without a parallel set of feature tools: the existing
+tools branch on the document's mode, return the 3D dimensions a consumed sketch became, and one new tool,
+`se_sync_edit`, covers what only exists in synchronous mode (driving 3D dimensions, face moves/rotations/radii,
+face deletes). Ordered-only actions refuse synchronous features with a pointer to `se_sync_edit`. Synchronous
+edits run under a guard that clicks away the modal message boxes Solid Edge opens when it can't make an edit,
+so a refused edit becomes an error instead of a COM call that blocks the server until someone clicks OK.
 
 Next: see [`roadmap.md`](../../roadmap.md).
 

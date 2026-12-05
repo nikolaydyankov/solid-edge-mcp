@@ -235,6 +235,82 @@ model.RollToFeature(feat, True)                      # later features igFeatureR
 * `Reorder` above a feature the moved one depends on raises; `com_type` of a shell is `ThinWall`.
 * A round larger than its faces (r40 on a 60 mm wide plate) can come back igFeatureOK with odd geometry.
 
+## More part features (v0.14) ✅
+
+```python
+from win32com.client import VARIANT
+import pythoncom
+# loft/sweep origins: a VARIANT array of VARIANTs; a plain [[u, v], [u, v]] list goes over as a 2D array and a loft
+# between two polygons then fails with E_FAIL
+origins = VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_VARIANT,
+                  [VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, [u, v]), VARIANT(pythoncom.VT_I4, 0)])
+coll.AddSimple(n, profs, [48] * n, origins, 1, 44, 44, len(guides), guides)   # guide curves: open path profiles
+doc.Models.AddLoftedProtrusion(n, profs, [48] * n, origins, 0, 1, 44, 0.0, None, 44, 0.0, None, 44, 0.0, 44, 0.0,
+                               len(guides), guides)
+doc.Models.AddSweptProtrusion(1, [path], [48], 2, profs, [48, 48], origins, 0, 1, 44, 0.0, None, 44, 0.0, None)
+# helix: the section and the axis line share one profile (SetAxisOfRevolution + End(closed | nested | refaxis))
+doc.Models.AddFiniteBaseHelix(axis, 29, 1, [pr], 2, height, pitch, turns, 2)   # igStart, side, igRight = right hand
+model.HelixProtrusions.AddFinite(axis, 29, 1, [pr], 2, height, pitch, turns, 2)
+model.HelixCutouts.AddFinite(axis, 29, 1, [pr], 1, height, pitch, turns, 2)
+# thin-wall extrude (40 arguments): closed outline, wall inside it (ThicknessSide igLeft 1)
+none2 = (44, 0.0, 44, 44, 0.0, 0, 44, 44, 0.0, 0.0)
+args = ((1, [pr], 2, 13, side, depth, None, 0, None) + none2 + (44, 44, 0.0, None, 0, None) + none2
+        + (True, False, False, thickness, 1))
+model.ExtrudedProtrusions.AddWithThinWall(*args)     # base: doc.Models.AddExtrudedProtrusionWithThinWall(*args)
+# pattern layout of an ordered pattern
+p2 = pattern.Profile.RectangularPatterns2d.Item(1)   # XCount, YCount, XSpace, YSpace: applied at once
+c2 = pattern.Profile.CircularPatterns2d.Item(1)      # set AngularSpacing first, then Count (only Count rebuilds)
+# redraw a sketch
+_, profs = feat.GetProfiles(); pr = win32com.client.dynamic.Dispatch(profs[0])
+for coll in (pr.Dimensions, pr.Relations2d, pr.Lines2d, pr.Arcs2d, pr.Circles2d):
+    for i in range(coll.Count, 0, -1): coll.Item(i).Delete()
+pr.Circles2d.AddByCenterRadius(u, v, r); pr.End(1 | 8192)   # the feature and the ones after it update
+```
+
+* Helix volume = section area x 2 pi x centroid radius x turns (the section stays in the axial plane). A cut whose
+  pitch equals the section height failed; keep the pitch larger. Helix parameters can't be read back.
+* Thin walls: open outlines gave inconsistent volumes and fail as a base feature; in synchronous mode
+  `AddWithThinWall` crashed Solid Edge.
+* `GetRectangularPatternData` / `SetRectangularPatternData` / `PatternMethod` raise on these patterns; calling
+  `Profile.End` after a pattern change leaves it in a warning state.
+* A face sketch's profile has its 2D origin at the face centre, not the model origin: map coordinates through
+  `Convert2DCoordinate(0, 0)` / `(1, 0)` / `(0, 1)` before redrawing.
+* Solid Edge splits disjoint or overlapping loops into separate profiles of the profile set (two overlapping
+  rectangles cut their union).
+
+## Synchronous modelling (v0.14) ✅
+
+```python
+doc.ModelingMode = 1                                 # 1 synchronous, 2 ordered; feature.ModelingModeType says which
+doc.Models.AddFiniteRevolvedProtrusionSync(1, [pr], axis, side, angle)          # base revolve
+model.RevolvedProtrusions.AddFiniteSync(pr, axis, 2, side, angle)               # RevolvedCutouts: igLeft 1
+model.Holes.AddSync(n, profiles, side, 16, 0.0, hole_data)   # 16 through all / 13 finite; ordered Holes.Add cuts nothing
+model.MirrorCopies.AddSync(n, feats, plane, False)
+model.Thinwalls.Add(4, t, model.Body.CreateCollection(1, n, faces))             # a Python list throws
+doc.Models.AddFiniteBaseHelixSync(...); model.HelixProtrusions.AddFiniteSync(...); HelixCutouts.AddFiniteSync(...)
+pmi = doc.PMI_ByModelState(); pmi = pmi[0] if isinstance(pmi, tuple) else pmi
+dim = pmi.Dimensions.Item(1)                         # VariableTableName, Value, StatusOfDimension, Constraint
+dim.Constraint = True; dim.SetPMIEditDirection(3); dim.Value = 0.12             # lock first, or nothing moves
+model.SyncLinearMove(n, faces, 0, 1, None, *start, *direction, None, distance, False, False)
+model.SyncRotate(n, faces, 0, 1, None, *axis_a, None, *axis_b, angle_rad, False, False)
+model.DeleteFaces.Add(face_or_collection)            # works, then raises E_NOINTERFACE: check the geometry
+```
+
+* Extrudes, cuts, rounds, chamfers, patterns, drafts, ribs, lofts and sweeps use the ordered calls; the feature
+  follows the document mode. A synchronous feature consumes its sketch: the sketch dimensions become PMI
+  dimensions; named ones keep their names, unnamed ones become `Linear_3`, `Circle_Diameter_1`.
+* `StatusOfDimension`: 4 driven (unlocked; value and `Variables.Edit` silently do nothing), 3 driving (locked),
+  6 not drivable (positions to base planes). `PMI.Dimensions.Add*` returns None and adds nothing.
+* `SyncRadiate` needs all 8 arguments including by-ref out arrays, so it goes through a raw `Invoke`:
+  `ole.Invoke(dispid, 0, 1, True, n, VARIANT(VT_ARRAY | VT_DISPATCH, faces), delta, True, VARIANT(VT_BYREF |
+  VT_I4, 0), VARIANT(VT_BYREF | VT_ARRAY | VT_R8, ()), VARIANT(VT_BYREF | VT_ARRAY | VT_I4, ()),
+  VARIANT(VT_BYREF | VT_ARRAY | VT_DISPATCH, ()))`.
+* An edit Solid Edge can't make (radius change on a hole feature's face) opens a modal "The requested
+  modification cannot be made" box even with `DisplayAlerts = False`, and the COM call waits for someone to
+  click OK. `sync_ops.DialogGuard` watches the Solid Edge process for new OK-only `#32770` boxes during the call,
+  clicks OK and fails with their text.
+* `FaceMoves.Add`, `FaceOffsets.Add` and `DeleteHoles` had no effect or failed.
+
 ## Variables (dimensions & user variables) ✅
 
 ```python
