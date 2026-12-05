@@ -1,6 +1,6 @@
 """Live test for the v0.10 drawing additions: needs Solid Edge running. Builds a plate with simple, counterbore,
 countersink and tapped holes plus a boss, and a plate-and-pins assembly, in a scratch folder, then through the MCP
-tools: hole callouts, centre marks on chosen circles, hole tables (whole view and chosen holes), revolved and
+tools: hole callouts, centre marks on chosen circles, hole tables (whole view and chosen holes), aligned and
 section-only section views, broken-out sections, and parts-list options (saved settings, columns, item numbering,
 balloons on a second view). Everything is closed without saving at the end; the user's own documents are not
 touched.
@@ -82,7 +82,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             await call("se_close_document", {"document": "holes.par"})
             doc = (await call("se_new_document", {"kind": "part"}))["name"]
             await call("se_extrude", {"document": doc, "distance": 30, "constrain": False,
-                                      "shapes": [{"type": "circle", "center": [0, 0], "diameter": 10}]}, label="pin")
+                                      "shapes": [{"type": "circle", "center": [0, 0], "diameter": 8}]}, label="pin")
             await call("se_save_document", {"document": doc, "path": pin, "overwrite": True})
             await call("se_close_document", {"document": "pin.par"})
             doc = (await call("se_new_document", {"kind": "assembly"}))["name"]
@@ -174,16 +174,27 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             # section types (vertical cut through the middle of the top view)
             mx = (top["range_mm"][0] + top["range_mm"][2]) / 2
             line = [[mx, top["range_mm"][1]], [mx, top["range_mm"][3]]]
-            r = await call("se_add_drawing_view", {**A, "parent": top["name"], "section_line": line,
-                                                   "section_type": "revolved"},
-                           check=lambda r: expect(r["view"].get("revolved_section") is True, r["view"]),
-                           label="revolved section view")
-            if r:
-                await call("se_delete_drawing_view", {**A, "view": r["view"]["name"]}, label="delete revolved")
+            # a cut with an angled segment: (-5,60) -> (60,60) -> (105,15) in model mm on the plan view
+            x0, y0, x1, _ = top["range_mm"]
+            k = (x1 - x0) / 120.0
+            bent = [[x0 + mx * k, y0 + my * k] for mx, my in ((-5, 60), (60, 60), (105, 15))]
+            widths = {}
+            for kind in ("standard", "aligned"):
+                r = await call("se_add_drawing_view", {**A, "parent": top["name"], "section_line": bent,
+                                                       "section_type": kind},
+                               check=lambda r, kind=kind: expect((r["view"].get("aligned_section") is True) ==
+                                                                 (kind == "aligned"), r["view"]),
+                               label=f"{kind} section along a bent cutting line")
+                if r:
+                    widths[kind] = r["view"]["model_size_mm"][0]
+                    await call("se_delete_drawing_view", {**A, "view": r["view"]["name"]}, label=f"delete {kind}")
+            await call("se_status", {}, check=lambda r: expect(
+                15 < widths.get("aligned", 0) - widths.get("standard", 0) < 25, widths),
+                label="aligned section ~20 mm wider: the 45-degree segment unrolled (63.6 mm) vs projected (45 mm)")
             r = await call("se_add_drawing_view", {**A, "parent": top["name"], "section_line": line,
                                                    "section_only": True},
                            check=lambda r: expect(r["view"].get("section_only") is True and
-                                                  "revolved_section" not in r["view"], r["view"]),
+                                                  "aligned_section" not in r["view"], r["view"]),
                            label="section-only view")
             sec = r["view"]["name"] if r else None
 

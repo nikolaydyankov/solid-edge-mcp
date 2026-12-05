@@ -486,10 +486,13 @@ def add_relation(app, document, kind: str, occurrence1, element1, occurrence2, e
         raise ValueError(f"{kind} needs element1 and element2")
     pair = kind == "center_plane"
     if pair:
+        if not isinstance(element2, (list, tuple)):   # one face centred: Solid Edge takes it twice
+            element2 = [element2, element2]
         for nm, e in (("element1", element1), ("element2", element2)):
             if not isinstance(e, (list, tuple)) or len(e) != 2:
-                raise ValueError(f"center_plane needs two planar faces/planes in {nm} (a list of 2): occurrence2's "
-                                 "pair is centred between occurrence1's pair")
+                raise ValueError(f"center_plane needs two planar faces/planes in element1 and one or two in "
+                                 f"element2 (got {nm}={e!r}): occurrence2's face, or the middle of its pair, is "
+                                 "centred between occurrence1's pair")
     elif isinstance(element1, (list, tuple)) and not isinstance(element1, dict) or             isinstance(element2, (list, tuple)) and not isinstance(element2, dict):
         raise ValueError("lists of elements are only accepted for center_plane")
     if kind == "gear":
@@ -790,33 +793,90 @@ def _layout_point(plane: str, u: float, v: float, off: float):
     return {"top": (u, v, off), "right": (off, u, v), "front": (u, -off, v)}[plane]
 
 
-def _curve_layout(asm, points, plane: str, offset: float):
-    """Assembly layout (sketch) with a polyline through points (model m, sketch coordinates); returns (layout,
-    offset plane or None, curves, anchor vertex at the first point)."""
+def _curve_segments(curve, s):
+    """Parse a curve spec: a start point [u, v] followed by points [u, v] (straight segments) and/or arc segments
+    {"arc_to": [u, v], "center": [u, v], "clockwise": false}. Returns (start, [(kind, end, center, cw)], length) in
+    model m."""
+    if not curve or len(curve) < 2:
+        raise ValueError("curve needs a start point and at least one more point or arc segment")
+
+    def pt(p, what):
+        try:
+            u, v = (float(c) * s for c in p)
+        except (TypeError, ValueError):
+            raise ValueError(f"curve {what} must be [u, v], got {p!r}") from None
+        return (u, v)
+
+    if isinstance(curve[0], dict):
+        raise ValueError("curve must start with a point [u, v]")
+    start = cur = pt(curve[0], "start")
+    segs, length = [], 0.0
+    for i, item in enumerate(curve[1:], 1):
+        if isinstance(item, dict):
+            if "arc_to" not in item or "center" not in item:
+                raise ValueError(f"curve[{i}]: an arc segment needs arc_to and center")
+            end, c = pt(item["arc_to"], f"[{i}].arc_to"), pt(item["center"], f"[{i}].center")
+            r1, r2 = math.dist(c, cur), math.dist(c, end)
+            if r1 < 1e-7 or abs(r1 - r2) > 1e-6 * max(1.0, r1 / s):
+                raise ValueError(f"curve[{i}]: arc start and end are not equidistant from its center "
+                                 f"({r1 / s:g} vs {r2 / s:g})")
+            cw = bool(item.get("clockwise"))
+            a = (math.atan2(end[1] - c[1], end[0] - c[0]) - math.atan2(cur[1] - c[1], cur[0] - c[0])) % (2 * math.pi)
+            if cw:
+                a = (2 * math.pi - a) % (2 * math.pi)
+            if a < 1e-9:
+                raise ValueError(f"curve[{i}]: zero-length arc")
+            segs.append(("arc", end, c, cw))
+            length += r1 * a
+        else:
+            end = pt(item, f"[{i}]")
+            if math.dist(cur, end) < 1e-7:
+                raise ValueError(f"curve[{i}]: two identical consecutive points")
+            segs.append(("line", end, None, False))
+            length += math.dist(cur, end)
+        cur = end
+    return start, segs, length
+
+
+def _curve_layout(asm, curve, plane: str, offset: float, s: float, name: str):
+    """Assembly layout (sketch) holding the curve (see _curve_segments), on a base plane or a parallel plane offset
+    along its normal; the layout and plane are named after the pattern so deleting the pattern can remove them.
+    Returns (layout, offset plane or None, curves, anchor vertex at the start point, length m)."""
     if plane not in ASM_PLANE_INDEX:
         raise ValueError(f"curve_plane must be one of {list(ASM_PLANE_INDEX)}")
-    if len(points) < 2:
-        raise ValueError("curve needs at least 2 points [u, v]")
+    start, segs, length = _curve_segments(curve, s)
     base = asm.AsmRefPlanes.Item(ASM_PLANE_INDEX[plane])
     extra = None
     if offset:
         extra = asm.AsmRefPlanes.AddParallelByDistance(base, abs(offset), 2 if offset > 0 else 1)
+        try:
+            extra.Name = f"{name} plane"
+        except Exception:  # noqa: BLE001
+            pass
     st = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_VARIANT, pythoncom.Empty)
     lay = _wrap(_raw(asm.Layouts, "Add", (extra or base)._oleobj_, False, st))
     try:
+        try:
+            lay.Name = f"{name} curve"
+        except Exception:  # noqa: BLE001
+            pass
         pr = lay.Profile
-        L = pr.Lines2d
-        for a, b in zip(points, points[1:]):
-            if math.dist(a, b) < 1e-7:
-                raise ValueError("curve has two identical consecutive points")
-            L.AddBy2Points(a[0], a[1], b[0], b[1])
-        for i in range(1, L.Count):
-            pr.Relations2d.AddKeypoint(L.Item(i), 1, L.Item(i + 1), 0)
-        # finish the sketch (no validation: the polyline is open); without End the pattern fails intermittently
+        elems, cur = [], start   # (element, keypoint at the segment start, keypoint at its end)
+        for kind, end, c, cw in segs:
+            if kind == "line":
+                elems.append((pr.Lines2d.AddBy2Points(cur[0], cur[1], end[0], end[1]), 0, 1))
+            elif cw:   # Arcs2d.AddByCenterStartEnd runs counter-clockwise from start to end
+                elems.append((pr.Arcs2d.AddByCenterStartEnd(c[0], c[1], end[0], end[1], cur[0], cur[1]), 2, 1))
+            else:
+                elems.append((pr.Arcs2d.AddByCenterStartEnd(c[0], c[1], cur[0], cur[1], end[0], end[1]), 1, 2))
+            cur = end
+        for (e1, _, k1), (e2, k2, _) in zip(elems, elems[1:]):
+            pr.Relations2d.AddKeypoint(e1, k1, e2, k2)
+        # finish the sketch (no validation: the curve is open); without End the pattern fails intermittently
         pr.End(0)
         cb = pr.CurveBody
         curves = [cb.Curves.Item(i) for i in range(1, cb.Curves.Count + 1)]
-        want = _layout_point(plane, points[0][0], points[0][1], offset)
+        want = _layout_point(plane, start[0], start[1], offset)
         best = None
         for c in curves:
             cv = c.CurveVertices
@@ -830,7 +890,7 @@ def _curve_layout(asm, points, plane: str, offset: float):
     except Exception:
         _delete_layout(lay, extra)
         raise
-    return lay, extra, curves, best[1]
+    return lay, extra, curves, best[1], length
 
 
 def _delete_layout(lay, extra):
@@ -858,10 +918,24 @@ def assembly_pattern(app, document=None, action: str = "list", name: str | None 
         if not match:
             raise ValueError(f"no assembly pattern {name!r}; patterns: {names}")
         before = asm.Occurrences.Count
+        removed = []
         with quiet(app):
             AP.Delete(match[0])
-        return {"document": safe(asm, "Name"), "deleted": match[0],
-                "occurrences_removed": before - asm.Occurrences.Count, "patterns": AP.Count}
+            # the layout sketch (and offset plane) made for an along_curve pattern are named after it
+            for coll, label in ((asm.Layouts, f"{match[0]} curve"), (asm.AsmRefPlanes, f"{match[0]} plane")):
+                for _, o in items(coll):
+                    if safe(o, "Name") == label:
+                        try:
+                            o.Delete()
+                            removed.append(label)
+                        except Exception:  # noqa: BLE001
+                            pass
+                        break
+        out = {"document": safe(asm, "Name"), "deleted": match[0],
+               "occurrences_removed": before - asm.Occurrences.Count, "patterns": AP.Count}
+        if removed:
+            out["also_removed"] = removed
+        return out
     if action != "create":
         raise ValueError("action must be list, create or delete")
     if not occurrences:
@@ -919,13 +993,13 @@ def assembly_pattern(app, document=None, action: str = "list", name: str | None 
                                  "to_occurrence must be occurrences of the same part.") from e
         elif kind == "along_curve":
             if not curve or count is None or spacing is None:
-                raise ValueError("along_curve needs curve ([[u, v], ...] on curve_plane), count (positions including "
-                                 "the source) and spacing")
+                raise ValueError("along_curve needs curve ([[u, v], ...] on curve_plane, arcs as {arc_to, center}), "
+                                 "count (positions including the source) and spacing")
             if int(count) < 2 or spacing <= 0:
                 raise ValueError("count must be >= 2 and spacing > 0")
             s = _scale(units)
-            pts = [(float(p[0]) * s, float(p[1]) * s) for p in curve]
-            lay, extra, curves, anchor = _curve_layout(asm, pts, curve_plane, float(curve_offset) * s)
+            lay, extra, curves, anchor, length = _curve_layout(asm, curve, curve_plane, float(curve_offset) * s, s,
+                                                               name)
             occs = _obj_array(src)
             nothing = VARIANT(pythoncom.VT_DISPATCH, None)
             try:
@@ -937,7 +1011,6 @@ def assembly_pattern(app, document=None, action: str = "list", name: str | None 
             except Exception as e:
                 _delete_layout(lay, extra)
                 raise ValueError(f"Solid Edge refused the pattern along the curve ({e})") from e
-            length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
             info.update({"curve_plane": curve_plane, "curve_offset": curve_offset, "count": int(count),
                          "spacing": spacing, "rotate": bool(rotate), "layout": safe(lay, "Name"),
                          f"curve_length_{units}": round(length / s, 6)})

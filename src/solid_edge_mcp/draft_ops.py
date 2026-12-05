@@ -166,7 +166,7 @@ def view_brief(v, index=None, units="mm") -> dict:
         out["cutting_planes"] = [{"label": safe(cp, "Caption"), "section_view": safe(safe(cp, "SectionView"), "Name")}
                                  for _, cp in items(cps)]
     if safe(v, "RevolvedSection"):
-        out["revolved_section"] = True
+        out["aligned_section"] = True
     if safe(v, "SectionOnly"):
         out["section_only"] = True
     bos = safe(v, "BrokenOutSectionProfiles")
@@ -499,7 +499,7 @@ def _aligned_spot(d, sh, pv, sv, u):
     return k0, False
 
 
-SECTION_TYPES = {"standard": 0, "revolved": 1}   # DraftSectionViewType
+SECTION_TYPES = {"standard": 0, "aligned": 1, "revolved": 1}   # DraftSectionViewType (1 = Solid Edge's "revolved")
 
 
 def _add_section(d, sh, pv, line, direction: str | None, position,
@@ -507,7 +507,8 @@ def _add_section(d, sh, pv, line, direction: str | None, position,
                  section_only: bool = False) -> tuple[Any, list[str]]:
     """Cutting plane on parent view pv along `line` (paper mm points) and its section view, placed aligned with
     the parent on the side the drawing standard puts it (first angle: the side the arrows point to).
-    section_type "revolved" turns the cut face into the parent's plane; section_only shows just the cut faces."""
+    section_type "aligned" (Solid Edge's "revolved" section) rotates angled segments of the cutting line into the
+    plane of the fold segment, so the section is unrolled along the line; section_only shows just the cut faces."""
     if section_type not in SECTION_TYPES:
         raise ValueError(f"section_type must be one of {list(SECTION_TYPES)}")
     if not line or len(line) < 2:

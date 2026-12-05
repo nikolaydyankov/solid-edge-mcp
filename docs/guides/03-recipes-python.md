@@ -362,7 +362,8 @@ library's types; only raw `Invoke` keeps them. The same trick reads `[in,out] SA
   occurrences). A later mate on one member moves the whole set.
 * **Centre plane.** `AddCenterPlane(place1, place2, target1, target2, p1, p2, p3, p4)` with two placement faces
   (references on the moving occurrence) and two target faces, plus a point on each (model m): the placement pair
-  is centred between the target pair. One placement face with `None` for the second fails.
+  is centred between the target pair. One placement face with `None` (or Nothing + an empty point array) for the
+  second fails; pass the **same face twice** (and its point twice) to centre that face itself.
 * **Gear.** `AddGear(ref1, ref2, gearType, ratioType, r1, r2, flip)`: gearType 0 rotary-rotary, 1 rack, 2 linear;
   ratioType 0 turns, 1 teeth. Two pins already axial in two holes solve with status
   `igRelation3dStatusSolved`.
@@ -380,8 +381,18 @@ library's types; only raw `Invoke` keeps them. The same trick reads `[in,out] SA
   spacing, 0, occs, Nothing, 0, 0.0, 0, 0, 0.0, rotate 0/1, 0, Nothing, name)`. Count includes the source; copies
   sit at that distance along the polyline (round corners). The anchor must be a curve end vertex at the source.
   Fit spacing (offset type 0) errors, and the left side with fit crashed Solid Edge ("server threw an exception").
+  Arcs work too (`Arcs2d.AddByCenterStartEnd`, keypoints start 1 / end 2): copies are spaced along the arc length
+  and with transform 1 turned with the tangent. `Layout.Name` and `AsmRefPlane.Name` are writable: name them after
+  the pattern, since `AssemblyPatterns.Delete(name)` leaves the layout and its plane behind.
   `AssemblyPattern.Delete()` fails; use `AssemblyPatterns.Delete(name)`.
-* **Adjustable subassemblies.** Setting `Occurrence.Adjustable = True` reads back False. A relation from a top-level
+* **Cam.** `Relations3d.AddPlanarCam(follower_ref, [cam_face_refs])` works with dynamic dispatch (a pin's
+  cylinder on the side faces of a slot-shaped cam: status solved), but the follower always ends up on the
+  material side of the cam faces: 10 mm from the slot's spine (inside a solid cam of radius 15) whatever the start
+  position, and inside the block next to a groove cam. `CamFollowerRelation3d` has no flip/offset. A single arc
+  face as the cam made Solid Edge throw ("The server threw an exception"). Not exposed.
+* **Adjustable subassemblies.** Setting `Occurrence.Adjustable = True` reads back False (dynamic put and raw
+  `DISPATCH_PROPERTYPUT` alike); `hasattr(occ, "SetAdjustable")` is True only because dynamic dispatch probes names
+  lazily: calling it raises AttributeError. A relation from a top-level
   part to a nested reference (`asm.CreateReference(sub, sub_doc.CreateReference(inner, face))`) moved the inner
   occurrence but made the subassembly document dirty; not exposed.
 
@@ -452,7 +463,7 @@ pr.EndEdit()
 cp.FoldSegment = 1                             # 1-based segment that sets the view direction
 cp.ViewSide = 1                                # SectionViewProfileSide: 1 left / 2 right of the line
 cp.GetFoldLineWithViewDirection()              # (x1, y1, x2, y2, ex, ey): (ex, ey) points to the EYE
-sv = cp.CreateView(0)                          # DraftSectionViewType: 0 standard, 1 revolved
+sv = cp.CreateView(0)                          # DraftSectionViewType: 0 standard, 1 revolved (= aligned)
 sv.Update()                                    # igXSectionView, caption "SECTION A-A"
 # centre marks / lines: switch the radius range checks off, or circles get nothing
 view.RetrieveCenterLinesCenterMarks(True, "", True, True, False, False, True, True, True, True, True, True,
@@ -512,8 +523,16 @@ pl.Cell(row, col).value                        # data rows 1..Rows.Count; Column
   another view: `pl.Active = True`, `draft.PartsLists.Add(view, "", 1, 0)` (balloons only), `pl.Update()`; this
   resets the numbering, so set it again. A failed `Add` that leaves a list behind takes the later auto balloons:
   delete it.
-* **Revolved / section-only.** `cutting_plane.CreateView(1)` makes a revolved section; `section_view.SectionOnly =
+* **Aligned ("revolved") / section-only.** `cutting_plane.CreateView(1)` makes what Solid Edge calls a revolved
+  section view: angled segments of the cutting line are rotated into the fold segment's plane (an aligned section;
+  a plate cut along (0,60)-(60,60)-(105,15) gives a 127 mm wide section instead of the 107 mm projection). It is
+  not a rotated-in-place section. `DrawingView.RevolvedSection` reads True. Section-only: `section_view.SectionOnly =
   True` then `Update()`.
+* **Parts hidden in assembly views.** In a view with `ShowEdgesHiddenByOtherParts = False` (e.g. an iso view
+  from `AddAssemblyView`), a part that **overlaps** another (a d10 pin in a d8 hole) loses almost all its edges:
+  `view.ModelMembers` → the assembly member → `.ModelMembers` per part shows the pin with 0 lines and 1 ellipse;
+  with the pin moved clear, 2 lines and 2 ellipses. Folded views from the front view had the property True and
+  showed it. Not a bug in the view: fix the model's interference.
 * **Broken-out sections.** `view.BrokenOutSectionProfiles.Add(view)`, draw on its `Profile` (`BeginEdit`,
   `Lines2d` in sheet coordinates joined with keypoint relations, `EndEdit`), set `Depth` (model m), `view.Update()`.
   Delete: put `bo.Profile` in `draft.SelectSet` and `Delete()` (adding the profile object itself: E_NOINTERFACE).

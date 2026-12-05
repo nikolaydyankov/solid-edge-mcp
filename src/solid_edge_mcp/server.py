@@ -488,8 +488,8 @@ def se_add_relation(kind: Literal["mate", "align", "axial", "angle", "tangent", 
     fitting base plane), flip measures the other way round; tangent: a cylinder/cone/sphere face touches a face
     (offset = gap, flip = other side); gear: couples the motion of two cylinder faces (gear_type rotary-rotary,
     rack = rotary-linear, linear-linear) by gear_ratio or gear_teeth - both parts need that freedom (e.g. axial
-    relations only); center_plane: element1 and element2 are pairs of planar faces, occurrence2's pair is centred
-    between occurrence1's pair; rigid_set: occurrence1 and occurrence2 (one or a list) move as one body (no
+    relations only); center_plane: element1 is a pair of planar faces/planes, element2 one planar face (centred
+    itself) or a pair (the middle of the pair is centred) between occurrence1's pair; rigid_set: occurrence1 and occurrence2 (one or a list) move as one body (no
     elements). occurrence1 is the reference (keep it grounded), occurrence2 moves; its ground is removed first unless
     unground_second=false. Faces of parts inside subassemblies are addressed by path ("sub.asm:1/plate.par:1"); the
     top-level occurrence of occurrence2's path is what moves. Unsolvable relations are removed again and reported."""
@@ -520,8 +520,10 @@ def se_assembly_pattern(action: Literal["list", "create", "delete"] = "list", na
                         pattern_occurrence: OccPath | None = None, feature_pattern: str | None = None,
                         reference_feature: str | None = None, from_occurrence: Occ | None = None,
                         to_occurrences: list[str] | None = None,
-                        curve: Annotated[list[list[float]] | None, Field(
-                            min_length=2, description="along_curve: polyline [[u, v], ...] on curve_plane (top: "
+                        curve: Annotated[list[list[float] | dict[str, Any]] | None, Field(
+                            min_length=2, description="along_curve: start point [u, v], then points (straight "
+                                                      "segments) and/or arcs {\"arc_to\": [u, v], \"center\": "
+                                                      "[u, v], \"clockwise\": false}, on curve_plane (top: "
                                                       "[x, y], front: [x, z], right: [y, z])")] = None,
                         curve_plane: Literal["top", "front", "right"] = "top", curve_offset: float = 0.0,
                         count: Annotated[int | None, Field(
@@ -534,10 +536,10 @@ def se_assembly_pattern(action: Literal["list", "create", "delete"] = "list", na
     its name (default: the part's only pattern), reference_feature = the patterned feature the sources sit on
     (default: the pattern's first input feature). kind "duplicate": copy the sources, as positioned relative to
     from_occurrence, onto each of to_occurrences (other occurrences of the same part). kind "along_curve": count
-    positions `spacing` apart along a polyline drawn in an assembly sketch on curve_plane (offset along its normal:
-    top +Z, front -Y, right +X), starting at the curve's first point (the source keeps its place; copies are moved
-    by the distance along the curve; rotate=true also turns them with the curve). Delete removes the pattern and
-    its copies."""
+    positions `spacing` apart along a curve of lines and arcs drawn in an assembly sketch on curve_plane (offset
+    along its normal: top +Z, front -Y, right +X), starting at the curve's first point (the source keeps its place; copies are moved
+    by the distance along the curve; rotate=true also turns them with the curve). Delete removes the pattern, its
+    copies and the sketch (and offset plane) made for an along_curve pattern."""
     return _call(lambda app: asm_ops.assembly_pattern(app, document, action, name, occurrences, kind,
                                                       pattern_occurrence, feature_pattern, reference_feature,
                                                       from_occurrence, to_occurrences, units, curve, curve_plane,
@@ -625,9 +627,11 @@ def se_add_drawing_view(model: str | None = None, orientation: Orientation | Non
                         section_direction: Annotated[Literal["up", "down", "left", "right"] | None, Field(
                             description="Direction of sight on the sheet (the way the cutting-line arrows point), "
                                         "across the cutting line. Default: whichever side has room.")] = None,
-                        section_type: Annotated[Literal["standard", "revolved"], Field(
-                            description="revolved: the cut face is turned into the parent's plane (rotated "
-                                        "section)")] = "standard",
+                        section_type: Annotated[Literal["standard", "aligned", "revolved"], Field(
+                            description="aligned (Solid Edge calls it revolved; both names work): angled segments "
+                                        "of a stepped cutting line are rotated into the plane of the longest "
+                                        "segment, so the section shows the true length along the line; standard "
+                                        "projects every segment straight")] = "standard",
                         section_only: Annotated[bool, Field(
                             description="show only the cut faces, nothing behind the cutting plane")] = False,
                         sheet: SheetRef = None, document: str | None = None,

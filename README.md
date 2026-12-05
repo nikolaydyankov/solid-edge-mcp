@@ -3,10 +3,10 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.10.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
+Status: **v0.11.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
 extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, variables), assemblies (place, move, ground,
 mate/align/axial/angle/tangent/centre-plane/gear relations and rigid sets, also to parts inside subassemblies,
-interference checks, clearances, assembly patterns incl. along a curve), physical properties (materials, mass, centre of gravity, inertia), drawings (auto-scaled standard views, detail, section, revolved and broken-out views,
+interference checks, clearances, assembly patterns incl. along a curve), physical properties (materials, mass, centre of gravity, inertia), drawings (auto-scaled standard views, detail, section (stepped or aligned) and broken-out views,
 dimensions, centre marks, hole callouts and hole tables, parts lists with balloons, title-block properties, sheets, PDF/DXF export), document lifecycle,
 screenshots and a Python escape hatch.
 
@@ -64,10 +64,10 @@ screenshots and a Python escape hatch.
 | `se_move_occurrence` | Absolute position/rotation, or relative translation |
 | `se_ground_occurrence`, `se_delete_occurrence` | Ground/unground; remove an occurrence |
 | `se_list_faces` | Faces of a part or occurrence with ids, outward normals, plane offsets, cylinder axes/radii (assembly coordinates for occurrences; parts inside subassemblies by path `sub.asm:1/plate.par:1`); filter by geometry, normal, radius |
-| `se_add_relation` | Mate / align planar faces or reference planes (with offset), axial-align cylinders, angle between planes, tangent (cylinder on a face), centre plane (a pair of faces centred between a pair), gear (ratio or teeth) and rigid sets; elements may be on parts inside subassemblies; the second occurrence moves and is ungrounded; unsolvable relations are rolled back |
+| `se_add_relation` | Mate / align planar faces or reference planes (with offset), axial-align cylinders, angle between planes, tangent (cylinder on a face), centre plane (a face, or the middle of a pair, centred between a pair), gear (ratio or teeth) and rigid sets; elements may be on parts inside subassemblies; the second occurrence moves and is ungrounded; unsolvable relations are rolled back |
 | `se_list_relations`, `se_delete_relation` | Relations with occurrences, offsets, angles and solve status; delete by index |
 | `se_check_interference` | Whole assembly, or occurrences against the others / the visible ones / a list / each other (parts inside subassemblies by path): status, interfering pairs, interference volume and centre |
-| `se_assembly_pattern` | Copy occurrences along a part's feature pattern (pins into every hole) or onto other occurrences of a part, or along a polyline curve at fixed spacing; list; delete with its copies |
+| `se_assembly_pattern` | Copy occurrences along a part's feature pattern (pins into every hole) or onto other occurrences of a part, or along a curve of lines and arcs at fixed spacing; list; delete with its copies (and the curve's sketch) |
 | `se_measure` | Minimum distance (clearance) between two occurrences, faces or planes, with the closest points; subassemblies measured part by part |
 
 ### Physical properties
@@ -82,7 +82,7 @@ screenshots and a Python escape hatch.
 |---|---|
 | `se_create_drawing` | New draft of a saved part/assembly: standard views (default front, top, right, iso) projected for the template's standard, laid out clear of the title block, at the largest ISO scale that fits; optional model dimensions and centre marks/lines |
 | `se_drawing_info` | Sheets (size, background), views (orientation, scale, position/box in paper mm, model, source view, cutting lines), dimensions and parts lists |
-| `se_add_drawing_view` | Base view (model + orientation), projected view (parent + orientation/fold), detail view (parent + center + radius; independent, so it can be dimensioned) or section view (parent + cutting line, straight or stepped, labelled A-A, B-B…, placed in line with the parent for the projection standard; revolved or section-only) |
+| `se_add_drawing_view` | Base view (model + orientation), projected view (parent + orientation/fold), detail view (parent + center + radius; independent, so it can be dimensioned) or section view (parent + cutting line, straight or stepped, labelled A-A, B-B…, placed in line with the parent for the projection standard; aligned (angled segments unrolled) or section-only) |
 | `se_edit_drawing_view`, `se_delete_drawing_view` | Move, rescale (projected children follow), caption, add/remove broken-out sections; delete (a section view with its cutting line) |
 | `se_update_drawing_views` | Update out-of-date views after model changes |
 | `se_list_view_geometry` | A view's lines/circles/arcs with ids, sheet positions and model sizes |
@@ -159,7 +159,7 @@ Or run a suite on its own:
 .\.venv\Scripts\python tests\test_physical.py --stdio   # materials, mass/cog/inertia, assembly totals, clearances
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 .\.venv\Scripts\python tests\test_drawing_content.py --stdio # sections, centre marks, detail dims, properties, parts list
-.\.venv\Scripts\python tests\test_drawing_extras.py --stdio # hole callouts/tables, revolved/broken-out sections, parts list options
+.\.venv\Scripts\python tests\test_drawing_extras.py --stdio # hole callouts/tables, aligned/broken-out sections, parts list options
 ```
 
 `test_modeling.py` never touches your open documents: `--keep` leaves its part open, and `--out DIR` sets where the

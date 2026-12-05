@@ -132,13 +132,24 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                                            "element1": pair_plate[0], "occurrence2": "bar.par:1",
                                            "element2": pair_bar}, expect_error=True,
                        label="centre plane with a single face rejected")
-            await call("se_add_relation", {**A, "kind": "center_plane", "occurrence1": "plate.par:1",
-                                           "element1": pair_plate, "occurrence2": "bar.par:1", "element2": pair_bar},
-                       check=lambda r: expect(r["relation"]["status"] == "igRelation3dStatusSolved", r),
-                       label="centre plane: bar centred across the plate")
+            cp = await call("se_add_relation", {**A, "kind": "center_plane", "occurrence1": "plate.par:1",
+                                                "element1": pair_plate, "occurrence2": "bar.par:1",
+                                                "element2": pair_bar},
+                            check=lambda r: expect(r["relation"]["status"] == "igRelation3dStatusSolved", r),
+                            label="centre plane: bar centred across the plate")
             bar_at = await where("bar.par:1")
             await call("se_status", {}, check=lambda r: expect(close(bar_at, [10, 30, 10]), bar_at),
                        label="bar now spans y 30..50 (centre 40 = plate centre)")
+            if cp:
+                await call("se_delete_relation", {**A, "index": cp["relation"]["index"]}, label="delete it")
+            await call("se_add_relation", {**A, "kind": "center_plane", "occurrence1": "plate.par:1",
+                                           "element1": pair_plate, "occurrence2": "bar.par:1",
+                                           "element2": pair_bar[0]},
+                       check=lambda r: expect(r["relation"]["status"] == "igRelation3dStatusSolved", r),
+                       label="centre plane with one face: the bar's front face centred")
+            bar_at = await where("bar.par:1")
+            await call("se_status", {}, check=lambda r: expect(close(bar_at, [10, 40, 10]), bar_at),
+                       label="bar front face now at y 40 (bar spans 40..60)")
 
             # ---- gear between two pins standing in two holes
             for xy in ([20, 60], [100, 60]):
@@ -207,7 +218,27 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                                                "occurrences": ["pin.par:4"], "curve": curve, "count": 3}, expect_error=True,
                        label="along_curve without spacing rejected")
             await call("se_assembly_pattern", {**A, "action": "delete", "name": "Along"},
-                       check=lambda r: expect(r["occurrences_removed"] == 4, r), label="delete the curve pattern")
+                       check=lambda r: expect(r["occurrences_removed"] == 4 and
+                                              r.get("also_removed") == ["Along curve", "Along plane"], r),
+                       label="delete the curve pattern with its sketch and plane")
+            arc = [[0, 0], [60, 0], {"arc_to": [100, 40], "center": [60, 40]}]
+            want = [[25, 0, 200], [50, 0, 200], [74.651, 2.78, 200], [93.659, 18.388, 200]]
+            await call("se_assembly_pattern", {**A, "action": "create", "kind": "along_curve",
+                                               "occurrences": ["pin.par:4"], "curve": arc, "curve_offset": 200,
+                                               "count": 5, "spacing": 25, "rotate": True, "name": "Arc"},
+                       check=lambda r: expect(
+                           all(close(a, b, 0.01) for a, b in zip(sorted(o["position_mm"] for o in r["new_occurrences"]),
+                                                                 want)) and
+                           abs(r["curve_length_mm"] - (60 + 3.14159265 * 20)) < 1e-3 and
+                           close(sorted(r["new_occurrences"], key=lambda o: o["position_mm"])[-1]["rotation_deg"],
+                                 [0, 0, 57.296], 0.01), r),
+                       label="line + quarter arc: copies 25 mm apart, measured along the arc, turned with it")
+            await call("se_assembly_pattern", {**A, "action": "create", "kind": "along_curve",
+                                               "occurrences": ["pin.par:4"], "count": 3, "spacing": 10,
+                                               "curve": [[0, 0], {"arc_to": [50, 0], "center": [20, 0]}]},
+                       expect_error=True, label="arc whose ends are not equidistant from its centre rejected")
+            await call("se_assembly_pattern", {**A, "action": "delete", "name": "Arc"},
+                       check=lambda r: expect(r["occurrences_removed"] == 4, r), label="delete the arc pattern")
             await call("se_screenshot", {**A, "renderer": "model", "save_to": os.path.join(out_dir, "extras.png")},
                        label="screenshot")
         finally:

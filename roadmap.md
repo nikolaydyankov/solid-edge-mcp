@@ -55,21 +55,30 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   Solid Edge's own hole text per circle, laid out outside the view; non-holes skipped), centre marks on chosen
   circles (kind `center_mark`), hole tables (`se_hole_table`: a view's holes or chosen ones, origin at a hole or a
   corner, ISO/ANSI saved settings), parts-list options (saved settings, columns, item start/increment, balloons on
-  another view, `edit` action), revolved and section-only section views, broken-out sections (`se_edit_drawing_view
+  another view, `edit` action), aligned (Solid Edge: "revolved") and section-only section views, broken-out sections (`se_edit_drawing_view
   broken_out`: rectangle or polygon, depth, remove). Assemblies: `se_add_relation` kinds `rigid_set`,
   `center_plane` (pair of faces centred between a pair) and `gear` (ratio or teeth; rotary/rack/linear),
   interference sets naming parts inside subassemblies (`sub.asm:1/pin.par:1`), `se_assembly_pattern` kind
   `along_curve` (polyline on a base or offset plane, fixed spacing). Blind tapped holes now get a thread as deep as
   the hole. Tests: `tests/test_drawing_extras.py`, `tests/test_assembly_extras.py`.
+- [x] **v0.11 Follow-ups** — `section_type: "aligned"` (what Solid Edge calls a revolved section: angled
+  cutting-line segments rotated into the fold plane; v0.10 had described it wrongly), centre-plane relations
+  with one face, curve patterns with arcs (`{"arc_to", "center"}` segments) and deleting a curve pattern also
+  removes its sketch and offset plane. Investigated and not exposed: cam relations, adjustable subassemblies
+  (see below). The "pins missing from the iso view" seen in v0.10 was the test fixture: pins wider than their
+  holes overlap the plate, and Solid Edge hides the overlapping part's edges in views that don't show edges
+  hidden by other parts.
 
 ## Next
 
-### v0.10.x Follow-ups
-- [ ] Aligned sections (cutting line with an angled segment); hole callouts for inch threads.
-- [ ] Relations moving a part inside a subassembly (adjustable subassemblies: setting `Adjustable` from the API
-  has no effect; a relation to a nested part moves it but dirties the subassembly file).
-- [ ] Cam relations (planar/barrel cams need the cam's face chain); centre plane with a single placement face.
-- [ ] Assembly patterns along arcs/splines and with "fit" spacing (the API errors or crashes Solid Edge for fit).
+### Open follow-ups (blocked by the API, revisit with a newer Solid Edge)
+- [ ] Relations moving a part inside a subassembly: `Occurrence.Adjustable = True` reads back False (property
+  put, raw put alike) and there is no other API to make a subassembly adjustable; a relation to a nested part moves
+  it but dirties the subassembly file.
+- [ ] Cam relations: `AddPlanarCam` solves, but always puts the follower on the material side of the cam faces
+  (inside a solid cam, inside the material of a groove cam) with no flip; a single cam face made Solid Edge throw.
+- [ ] Assembly patterns with "fit" spacing (errors, or crashes Solid Edge on the left side) and along splines.
+- [ ] Hole callouts for inch threads (untested: no inch thread tables used yet).
 
 ### Later
 - [ ] Sheet metal (tab, flange, bend, flat pattern + DXF).
@@ -111,8 +120,7 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   can't be repositioned from the top level. Angle relations always measure counter-clockwise about the measure
   plane (`flip` reverses).
 - Assembly patterns: no rectangular/circular patterns of occurrences without a part feature pattern (the API has
-  none); the copies follow the pattern associatively. Along a curve: straight polylines with fixed spacing only;
-  deleting the pattern leaves its layout sketch in the assembly.
+  none); the copies follow the pattern associatively. Along a curve: lines and arcs with fixed spacing only.
 - Rigid sets take top-level occurrences; gear relations need the two cylinders already constrained (e.g. axial).
 - Never run makepy/gencache for Solid Edge type libraries on this machine (it changes COM call behaviour); the
   server forces late binding regardless.
@@ -133,7 +141,7 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
 5. ~~**Weak visual feedback.**~~ Done in v0.6.1: screenshots work while Solid Edge is minimized.
-6. **Tool count is growing (56 after v0.10; section views, centre marks, model dimensions, angle/tangent
+6. **Tool count is growing (56 after v0.11; section views, centre marks, model dimensions, angle/tangent
    relations and subassembly paths went into existing tools).** Every tool description costs context on every request. Merge related tools
    (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
    for the long tail.
@@ -142,4 +150,4 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    runs all of them, to catch regressions as the server grows.
 
 Suggested order: ~~sketching on faces (v0.6)~~ → ~~a screenshot that works while minimized (v0.6.1)~~ → ~~sketch dimensions and
-constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~ → ~~assemblies continued (v0.8)~~ → ~~physical properties and measuring (v0.9)~~ → ~~drawing/assembly follow-ups (v0.10)~~.
+constraints (v0.6.2)~~ → ~~read-only tests against real files (v0.6.3)~~ → ~~drawing content (v0.7)~~ → ~~assemblies continued (v0.8)~~ → ~~physical properties and measuring (v0.9)~~ → ~~drawing/assembly follow-ups (v0.10, v0.11)~~.
