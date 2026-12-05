@@ -30,6 +30,8 @@ SUITES = [
     ("test_modeling", "bracket: extrudes, revolve, rounds, chamfers, variables, export"),
     ("test_features", "holes, patterns, mirror copies (exact volumes)"),
     ("test_faces", "features sketched on faces, associativity"),
+    ("test_shapes", "shell, draft, rib, loft, sweep (exact volumes)"),
+    ("test_editing", "feature info, edit, rename, reorder, rollback"),
     ("test_sketch_dims", "driving sketch dimensions, edits via variables"),
     ("test_assembly", "place parts, mates/aligns/axial relations"),
     ("test_assembly_advanced", "interference, assembly patterns, subassembly faces, angle/tangent"),

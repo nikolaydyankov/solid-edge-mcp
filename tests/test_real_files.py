@@ -97,8 +97,19 @@ async def main(stdio: bool, root: str, files: list[str], out_dir: str) -> int:
             if kind != "draft":
                 await call("se_variables", D, check=lambda r: f"{r['count']} variables", label="variables")
             if kind in ("part", "sheet_metal"):
-                await call("se_features", D, check=lambda r: f"{len(r['features'])} features",
-                           label="feature tree")
+                tree = await call("se_features", D, check=lambda r: f"{len(r['features'])} features",
+                                  label="feature tree")
+                bad, n_dims = [], 0
+                for feat in (tree or {}).get("features", []):
+                    res = await client.call_tool("se_features", {**D, "action": "info", "name": feat["name"]})
+                    if res.is_error:
+                        bad.append((feat["name"], getattr(res.content[0], "text", "")[:80]))
+                        continue
+                    info = json.loads(res.content[-1].text)
+                    n_dims += len(info["dimensions"]) + len(info.get("sketch_dimensions", []))
+                ok = not bad
+                failures += not ok
+                print(f"[{'ok' if ok else 'FAIL'}] info on every feature: {n_dims} dimensions {bad[:3]}")
                 await call("se_part_geometry", D, check=lambda r: expect(r["models"][0]["volume_m3"] > 0, r)
                            or r["models"][0]["volume"], label="geometry")
                 await call("se_list_faces", {**D, "limit": 5}, check=lambda r: expect(r["faces"], r), label="faces")

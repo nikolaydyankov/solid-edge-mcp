@@ -38,16 +38,20 @@ Implications of the API research for the server design. Not a spec yet — a che
 * Wrap batch edits in `DelayCompute`/`ScreenUpdating` toggles with `try/finally` restore.
 * Prefer creating new documents for generated geometry; return the document name so the user can find it.
 
-## Status (v0.12)
+## Status (v0.13)
 
-The tool surface is 33 tools in four tool sets (core, part, assembly, drawing; `SE_MCP_TOOLSETS` picks which
+The tool surface is 35 tools in four tool sets (core, part, assembly, drawing; `SE_MCP_TOOLSETS` picks which
 load). Related operations share one tool with an `action` argument (`se_document`, `se_occurrences`,
 `se_relations`, `se_drawing_view`, `se_dimension`, ...), because every advertised schema costs context on every
 request in clients that load all tools up front. Long workflow guidance lives in `se_help(topic)` instead of the
 server instructions. The advertised schemas are compacted after registration (pydantic's titles and
 `anyOf [X, null]` for optional arguments removed); arguments are still validated by the full pydantic model.
 The generic `se_get/se_call/se_set` layer was replaced by `se_inspect` (read) + `se_run_python` (write).
-The README lists the tools; the roadmap's v0.12 entry maps the old tool names to the new ones.
+The README lists the tools; the roadmap's v0.12 entry maps the old tool names to the new ones. v0.13 added
+`se_face_feature` (shell, draft) and `se_sketch_feature` (loft, sweep, rib) as two `kind` tools rather than five,
+and editing as `se_features` actions (`info`, `edit`, `rename`, `reorder`, `rollback`) that work on any ordered
+part: `info` exposes each feature's dimensions by variable name so `se_variables` can change sizes the `edit`
+arguments don't cover.
 
 Next: see [`roadmap.md`](../../roadmap.md).
 

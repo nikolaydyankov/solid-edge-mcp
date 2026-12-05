@@ -88,6 +88,15 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   `se_drawing_view` action add/edit/delete/update;
   `se_add_dimension` / `se_delete_dimension` -> `se_dimension` action add/delete.
   Test: `tests/test_tools.py` (no Solid Edge needed).
+- [x] **v0.13 More part features, editing existing features** (35 tools) — `se_face_feature` (shell with open
+  faces or closed, inside/outside; draft about a neutral plane or face, tapering inward/outward) and
+  `se_sketch_feature` (loft through 2+ sections, sweep along an open line/arc path, both add/cut/base body; rib
+  along an open path, extended to the body). `se_features` gains `info` (extent, parameters, the feature's own
+  and its sketch's dimensions with variable names), `edit` (extrude/cut distance, direction, through all; revolve
+  angle; hole depth; round radius; chamfer setback; shell/rib thickness; draft angle; undone when it makes
+  features fail), `rename`, `reorder` (moved back when features fail) and `rollback` / roll forward (new features
+  go in after the rolled-to feature). These work on any ordered part; `info` runs on every feature of the 8
+  training parts. Tests: `tests/test_shapes.py`, `tests/test_editing.py`.
 
 ## Next
 
@@ -99,14 +108,22 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   (inside a solid cam, inside the material of a groove cam) with no flip; a single cam face made Solid Edge throw.
 - [ ] Assembly patterns with "fit" spacing (errors, or crashes Solid Edge on the left side) and along splines.
 - [ ] Hole callouts for inch threads (untested: no inch thread tables used yet).
+- [ ] External (cosmetic) threads on cylinders: `Threads.Add` / `AddEx` return E_INVALIDARG for every argument
+  form tried (lists, typed VARIANT arrays, raw Invoke, nested arrays, edges as ends, HoleData types 33/37,
+  ThreadSetting 164, ThreadDiameterOption); a 2003 Eng-Tips thread reports the same. Threaded holes work.
 
 ### Later
-- [ ] Sheet metal (tab, flange, bend, flat pattern + DXF).
 - [ ] Synchronous modelling support (currently ordered mode only).
 - [ ] Physical properties relative to a coordinate system; user-defined (overridden) mass properties.
 - [ ] Event sinks for change notifications.
 - [ ] Hardening on real user files, beyond the training files: very large assemblies, families of parts,
   broken references, read-only/managed files, the modelling tools on existing parts.
+- [ ] Part feature follow-ups: editing pattern counts/spacing (`GetRectangularPatternData` raises on smart
+  patterns), helix/coil, lofts/sweeps with guide curves or several paths, thin-wall extrudes, editing a sketch's
+  geometry (not just its dimensions).
+
+### Not planned
+- Sheet metal (tab, flange, bend, flat pattern + DXF): not used (decided 2026-12-05).
 
 ## Known limitations
 
@@ -124,6 +141,9 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   ~1500 exact edges the rest come from the mesh (creases), and big assemblies take ~10 s (JigSaw: 26 parts,
   72k triangles, 11.5 s).
 - Holes: no inch thread tables tested, no from-to / through-next extents.
+- Feature edits: a round larger than its faces can come out igFeatureOK with odd geometry (Solid Edge doesn't
+  flag it), so check the returned volume/bounding box. Hole edits change finite depths only. Loft/sweep sections
+  take one closed shape each, and a section's first vertex is its loft start point.
 - Drawings: section views are always placed in line with the parent (sideways moves drag the parent); when no
   aligned spot is free the tool says so instead of breaking alignment. Parts lists don't report their sheet
   (assumed to be the active one); columns can be hidden but not added. Hole callouts can't be moved afterwards

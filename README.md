@@ -3,8 +3,9 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.12.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
-extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, variables), assemblies (place, move, ground,
+Status: **v0.13.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
+extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, shell, draft, rib, loft, sweep, variables),
+editing existing features of any part (extents, sizes, rename, reorder, roll back), assemblies (place, move, ground,
 mate/align/axial/angle/tangent/centre-plane/gear relations and rigid sets, also to parts inside subassemblies,
 interference checks, clearances, assembly patterns incl. along a curve), physical properties (materials, mass, centre of gravity, inertia), drawings (auto-scaled standard views, detail, section (stepped or aligned) and broken-out views,
 dimensions, centre marks, hole callouts and hole tables, parts lists with balloons, title-block properties, sheets, PDF/DXF export), document lifecycle,
@@ -12,7 +13,7 @@ screenshots and a Python escape hatch.
 
 ## Tools
 
-33 tools in four tool sets. Tools that cover several related operations take an `action` argument (for example
+35 tools in four tool sets. Tools that cover several related operations take an `action` argument (for example
 `se_occurrences` with `list`, `place`, `move`, `ground` or `delete`).
 
 ### Tool sets
@@ -25,8 +26,8 @@ client's server config to a comma-separated list of `part`, `assembly` and `draw
     "args": ["-m", "solid_edge_mcp"], "env": { "SE_MCP_TOOLSETS": "part,drawing" } } } }
 ```
 
-All tools together advertise about 50k characters of schema (roughly 12k tokens); one tool set with the core
-is about 24k characters. This matters most for clients that send every tool's schema with each request.
+All tools together advertise about 55k characters of schema (roughly 14k tokens); one tool set with the core
+is 24k–29k characters. This matters most for clients that send every tool's schema with each request.
 
 ### Core (always loaded)
 
@@ -47,7 +48,7 @@ is about 24k characters. This matters most for clients that send every tool's sc
 
 | Tool | What it does |
 |---|---|
-| `se_features` | `list` features in PathFinder order with type, status, suppression, ordered/sync; `delete`; `suppress` / unsuppress |
+| `se_features` | Works on any ordered part, also ones not built with these tools. `list` features in PathFinder order with type, status, suppression, ordered/sync; `info` on one feature: extent, parameters, its own and its sketch's dimensions (variable names for `se_variables`); `edit` an extrude/cut (distance, direction, through all), revolve angle, hole depth, round radius, chamfer setback, shell/rib thickness or draft angle (undone if it makes features fail); `rename`; `reorder` before/after another feature; `rollback` to a feature (new features go in after it) and forward again; `delete`; `suppress` / unsuppress |
 | `se_part_geometry` | Per body: bounding box, size, volume, face/edge counts, stored physical properties |
 | `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all. Rectangles, circles and slots get driving sketch dimensions (named after the shape's `name`), so the part can be resized later with `se_variables` |
 | `se_revolve` | Same shapes revolved about an axis line in the sketch, add or cut |
@@ -55,6 +56,8 @@ is about 24k characters. This matters most for clients that send every tool's sc
 | `se_hole` | Simple, counterbore, countersink or tapped (ISO metric `M8`…) holes at sketch points on a plane: through-all or blind with drill-point angle; drills into the body automatically, several points become one feature |
 | `se_pattern` | Rectangular (count/spacing along the plane's u and v) or circular (count, angle, center) pattern of features |
 | `se_mirror` | Mirror features about a base plane or a plane offset from it |
+| `se_face_feature` | `shell`: hollow the body to a wall thickness (inside or outside), leaving chosen faces open; `draft`: tilt side faces by an angle about a neutral plane or face, tapering inward or outward |
+| `se_sketch_feature` | `loft` through two or more sections (add, cut, or the base body); `sweep` a section along an open line/arc path (add, cut, or the base body); `rib` along an open path, extended to meet the body |
 | `se_list_faces` | Faces of a part or occurrence with ids, outward normals, plane offsets, cylinder axes/radii (assembly coordinates for occurrences; parts inside subassemblies by path `sub.asm:1/plate.par:1`); filter by geometry, normal, radius. Also in `assembly` |
 | `se_physical_properties` | Mass, volume, area, centre of gravity, inertia (about the origin, principal) of a part or assembly; sets a part's material from Solid Edge's libraries or a density; lists library materials; flags assembly parts without density. Also in `assembly` |
 
@@ -82,6 +85,9 @@ is about 24k characters. This matters most for clients that send every tool's sc
 | `se_sheet` | Add, resize, rename or activate sheets (applies the matching title-block background) |
 
 Export drawings with `se_document` action `export` to `.pdf`, `.dxf` or `.dwg`.
+
+External threads on cylinders are not available: Solid Edge's API refuses them (threaded holes are, through
+`se_hole`).
 
 Version 0.12 merged the earlier single-purpose tools into these (for example `se_place_part` became
 `se_occurrences` action `place`, `se_add_relation` became `se_relations` action `add`); see the
@@ -131,7 +137,7 @@ For other clients, run `D:\solid-edge-mcp\.venv\Scripts\python.exe -m solid_edge
 With Solid Edge running and a part open, run every suite with one command:
 
 ```powershell
-.\.venv\Scripts\python tests\run_all.py              # all suites over stdio, ~4 min; summary + failing checks
+.\.venv\Scripts\python tests\run_all.py              # all suites over stdio, ~5 min; summary + failing checks
 .\.venv\Scripts\python tests\run_all.py --only draft,drawing_content   # a subset (--skip, --list, --failfast)
 ```
 
@@ -146,8 +152,10 @@ Or run a suite on its own:
 .\.venv\Scripts\python tests\test_modeling.py --stdio   # builds a bracket in a NEW part, checks volumes, closes it
 .\.venv\Scripts\python tests\test_features.py --stdio   # holes, patterns, mirror on a NEW plate, exact volumes, closes it
 .\.venv\Scripts\python tests\test_faces.py --stdio      # features on all six faces + an inclined face, associativity
+.\.venv\Scripts\python tests\test_shapes.py --stdio     # shell, draft, rib, loft, sweep in NEW parts, exact volumes
+.\.venv\Scripts\python tests\test_editing.py --stdio    # feature info/edit/rename/reorder/rollback, undo of failing edits
 .\.venv\Scripts\python tests\test_sketch_dims.py --stdio # named sketch dimensions, resized via se_variables
-.\.venv\Scripts\python tests\test_real_files.py --stdio # read-only tools on 17 Siemens training files (see its docstring)
+.\.venv\Scripts\python tests\test_real_files.py --stdio # read-only tools on 17 Siemens training files, info on every feature
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_assembly_advanced.py --stdio # interference, patterns, subassembly faces, angle/tangent
 .\.venv\Scripts\python tests\test_assembly_extras.py --stdio # rigid sets, centre-plane/gear relations, subassembly interference, curve patterns

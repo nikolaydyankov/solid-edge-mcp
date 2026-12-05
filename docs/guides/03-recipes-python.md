@@ -190,6 +190,51 @@ model.UserDefinedPatterns.AddByProfiles(len(profiles), profiles, hole)   # the o
 * Mirror: `model.MirrorCopies.Add(plane, n, feats)`.
 * Failed features have `Status == 1216476311` (igFeatureFailed); OK is `1216476310`.
 
+## Shell, draft, rib, loft, sweep (v0.13) ✅
+
+```python
+model.Thinwalls.Add(4, 0.003, [top_face])            # igInside, 3 mm, open faces; omit the list for a closed shell
+model.Drafts.Add(plane_or_planar_face, n, faces, [rad] * n, side)   # side igInside 4 / igOutside 5
+pr.Lines2d.AddBy2Points(...); pr.End(0)              # open profile (validation 0) for ribs and sweep paths
+model.Ribs.Add(pr, 9, 12, material_side, 3, 0.005)   # igExtend, igThkNormalToProfilePlane, side 1/2, igSymmetric
+model.LoftedProtrusions.AddSimple(n, profiles, [48] * n, origins, 1, 44, 44)   # also LoftedCutouts
+doc.Models.AddLoftedProtrusion(n, profiles, [48] * n, origins, 0, 1, 44, 0.0, None, 44, 0.0, None, 44, 0.0, 44, 0.0)
+model.SweptProtrusions.Add(1, [path], [48], 1, [section], [48], [origin], 0, 1, 44, 0.0, None, 44, 0.0, None)
+doc.Models.AddSweptProtrusion(<same arguments>)      # base feature; SweptCutouts.Add for cuts
+```
+
+* Drafts: igInside makes the part grow going along the neutral plane's normal, igOutside shrink. With a face as
+  the neutral plane its outward normal counts. `se_face_feature` picks the side from where the body's centre lies.
+  Faces from `ExtrudedProtrusion.SideFaces` or `Body.Faces`; side 1/2 (igLeft/igRight) raise E_FAIL.
+* Ribs: which `MaterialSide` reaches the body depends on the line direction; try igRight, then igLeft (the other
+  comes back igFeatureFailed). The line is extended to the faces it runs towards.
+* Loft/sweep origins: a 2D point per section in the profile's own coordinates (a vertex, e.g.
+  `Lines2d.Item(1).GetStartPoint()`), `0` for circles. `SegmentMaps` = 0.
+* Threads on cylinders (`Threads.Add(holedata, 1, [cylinder], [end_face])`) fail with E_INVALIDARG whatever the
+  argument types; not usable.
+
+## Editing existing features (v0.13) ✅
+
+```python
+t, side, depth = ext.GetDirection1Extent()           # extrude/cutout; revolves give an angle
+ext.ApplyDirection1Extent(13, 3, 0.03, None, 0)      # igFinite, igSymmetric, 30 mm; 5th arg (by-ref flags) required
+cut.ApplyDirection1Extent(16, side, 0.0, None, 0)    # igThroughAll (side igBoth 6 when symmetric)
+rev.ApplyDirection1Extent(17, side, 2 * math.pi, None, 0)   # igThreeHundredAndSixty
+n, radii = rnd.GetConstantRadii(); rnd.SetConstantRadii(n, [0.004] * n)   # one radius per edge set
+chamfer.ChamferSetbackValue1 = 0.002; thinwall.Thickness = 0.002; rib.Thickness = 0.008; hole.Depth = 0.012
+n, angles = draft.GetDraftAngles(); draft.SetDraftAngles(n, [0.1] * n)
+n, dims = feat.GetDimensions()                       # raw PyIDispatch: wrap with win32com.client.dynamic.Dispatch
+feat.Name = "Bore"; feat.Reorder(target, True)       # insert before target
+model.RollToFeature(feat, True)                      # later features igFeatureRolledBack; roll to the last to undo
+```
+
+* Reading `ExtrudedProtrusion.Depth` raises E_FAIL; writing it works. Use `GetDirection1Extent` to read.
+* Feature dimensions are variables named `<Feature>_FiniteDepth`, `Round_1_Radii1`, `Thinwall_1_Thickness`,
+  `Draft_1_Angles1`, ...; `Profile.Dimensions` (from `GetProfiles`) holds the sketch dimensions.
+* New features created while rolled back go in right after the rolled-to feature.
+* `Reorder` above a feature the moved one depends on raises; `com_type` of a shell is `ThinWall`.
+* A round larger than its faces (r40 on a 60 mm wide plate) can come back igFeatureOK with odd geometry.
+
 ## Variables (dimensions & user variables) ✅
 
 ```python
