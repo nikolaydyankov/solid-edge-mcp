@@ -225,7 +225,7 @@ def hole(app, document, positions, diameter: float | None = None, plane="top", o
 # ---------------------------------------------------------------- patterns & mirror
 def _features(d, names):
     if not names:
-        raise ValueError("features must name at least one feature (see se_feature_tree)")
+        raise ValueError("features must name at least one feature (see se_features)")
     return [_feature_by_name(d, n) for n in names]
 
 

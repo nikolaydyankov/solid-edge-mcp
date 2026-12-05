@@ -70,7 +70,7 @@ def save_document(app, document=None, path: str | None = None, overwrite: bool =
             want = NATIVE_EXT.get(safe(d, "Type"))
             if want and Path(p).suffix.lower() != want:
                 raise ValueError(f"A {DOC_TYPES.get(safe(d, 'Type'))} document must be saved as {want}; "
-                                 "use se_export for other formats")
+                                 "use se_document action 'export' for other formats")
             if os.path.exists(p) and not overwrite:
                 raise ValueError(f"{p} exists; pass overwrite=true to replace it")
             os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -106,7 +106,7 @@ def close_document(app, document=None, save: bool = False, discard_changes: bool
     d = resolve_document(app, document)
     name, dirty = safe(d, "Name"), bool(safe(d, "Dirty"))
     if save and not safe(d, "Path"):
-        raise ValueError(f"{name} has never been saved; use se_save_document with a path first")
+        raise ValueError(f"{name} has never been saved; use se_document action 'save' with a path first")
     if dirty and not save and not discard_changes:
         raise ValueError(f"{name} has unsaved changes. Pass save=true to save them or discard_changes=true to lose "
                          "them (ask the user first if this is their document).")
@@ -201,7 +201,7 @@ def set_properties(app, document=None, properties: dict | None = None) -> dict:
     out = {"document": safe(d, "Name"), "changed": changed, "dirty": safe(d, "Dirty"),
            "property_sets": {sn: {safe(p, "Name"): jsonable(safe(p, "Value")) for _, p in items(fresh[sn])
                                   if safe(p, "Value") not in (None, "")} for sn in sorted(touched) if sn in fresh},
-           "note": "the properties are in the open document; save it (se_save_document) to keep them"}
+           "note": "the properties are in the open document; save it (se_document action 'save') to keep them"}
     if safe(d, "Type") == 2:
         out["note"] += "; the title block shows them through property text such as %{Title}"
     return out

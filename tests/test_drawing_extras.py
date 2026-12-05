@@ -63,7 +63,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         plate, pin, asm = (os.path.join(out_dir, f) for f in ("holes.par", "pin.par", "pins.asm"))
         try:
             # ---- part: 120 x 80 x 10 plate, holes, then a d12 boss (not a hole) at (60, 62)
-            doc = (await call("se_new_document", {"kind": "part"}))["name"]
+            doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
             D = {"document": doc}
             await call("se_extrude", {**D, "distance": 10, "shapes": [
                 {"type": "rectangle", "corner": [0, 0], "width": 120, "height": 80}]}, label="plate")
@@ -78,20 +78,20 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                                    "kind": "countersink", "countersink_diameter": 20}, label="countersink")
             await call("se_extrude", {**D, "distance": 5, "offset": 10, "constrain": False, "shapes": [
                 {"type": "circle", "center": [60, 62], "diameter": 12}]}, label="boss")
-            await call("se_save_document", {**D, "path": plate, "overwrite": True})
-            await call("se_close_document", {"document": "holes.par"})
-            doc = (await call("se_new_document", {"kind": "part"}))["name"]
+            await call("se_document", {"action": "save", **D, "path": plate, "overwrite": True})
+            await call("se_document", {"action": "close", "document": "holes.par"})
+            doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
             await call("se_extrude", {"document": doc, "distance": 30, "constrain": False,
                                       "shapes": [{"type": "circle", "center": [0, 0], "diameter": 8}]}, label="pin")
-            await call("se_save_document", {"document": doc, "path": pin, "overwrite": True})
-            await call("se_close_document", {"document": "pin.par"})
-            doc = (await call("se_new_document", {"kind": "assembly"}))["name"]
-            await call("se_place_part", {"document": doc, "path": plate}, label="place plate")
+            await call("se_document", {"action": "save", "document": doc, "path": pin, "overwrite": True})
+            await call("se_document", {"action": "close", "document": "pin.par"})
+            doc = (await call("se_document", {"action": "new", "kind": "assembly"}))["name"]
+            await call("se_occurrences", {"action": "place", "document": doc, "path": plate}, label="place plate")
             for xy in ([20, 20], [100, 20]):
-                await call("se_place_part", {"document": doc, "path": pin, "position": [xy[0], xy[1], -10]},
+                await call("se_occurrences", {"action": "place", "document": doc, "path": pin, "position": [xy[0], xy[1], -10]},
                            label=f"place pin at {xy}")
-            await call("se_save_document", {"document": doc, "path": asm, "overwrite": True})
-            await call("se_close_document", {"document": "pins.asm"})
+            await call("se_document", {"action": "save", "document": doc, "path": asm, "overwrite": True})
+            await call("se_document", {"action": "close", "document": "pins.asm"})
 
             # ---- part drawing
             r = await call("se_create_drawing", {"model": plate, "views": ["front", "top"], "sheet_size": "A3",
@@ -131,18 +131,18 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                 expect(not any(overlap(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:]), boxes)
                 return f"{texts}"
 
-            await call("se_add_dimension", {**T, "kind": "hole_callout"}, check=callouts,
+            await call("se_dimension", {**T, "kind": "hole_callout"}, check=callouts,
                        label="hole callouts on every hole (boss skipped), outside the view")
-            await call("se_add_dimension", {**T, "kind": "hole_callout", "element1": boss}, expect_error=True,
+            await call("se_dimension", {**T, "kind": "hole_callout", "element1": boss}, expect_error=True,
                        label="hole callout on the boss rejected")
-            await call("se_add_dimension", {**T, "kind": "hole_callout", "element1": "line:1"}, expect_error=True,
+            await call("se_dimension", {**T, "kind": "hole_callout", "element1": "line:1"}, expect_error=True,
                        label="hole callout on a line rejected")
 
             # centre marks on chosen circles
             two = [circle_at(20, 20), circle_at(100, 20)]
-            await call("se_add_dimension", {**T, "kind": "center_mark", "element1": two},
+            await call("se_dimension", {**T, "kind": "center_mark", "element1": two},
                        check=lambda r: expect(r["center_marks_added"] == 2, r), label="centre marks on two circles")
-            await call("se_add_dimension", {**T, "kind": "center_mark"}, expect_error=True,
+            await call("se_dimension", {**T, "kind": "center_mark"}, expect_error=True,
                        label="centre mark without element rejected")
 
             # hole tables
@@ -180,18 +180,18 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             bent = [[x0 + mx * k, y0 + my * k] for mx, my in ((-5, 60), (60, 60), (105, 15))]
             widths = {}
             for kind in ("standard", "aligned"):
-                r = await call("se_add_drawing_view", {**A, "parent": top["name"], "section_line": bent,
+                r = await call("se_drawing_view", {**A, "parent": top["name"], "section_line": bent,
                                                        "section_type": kind},
                                check=lambda r, kind=kind: expect((r["view"].get("aligned_section") is True) ==
                                                                  (kind == "aligned"), r["view"]),
                                label=f"{kind} section along a bent cutting line")
                 if r:
                     widths[kind] = r["view"]["model_size_mm"][0]
-                    await call("se_delete_drawing_view", {**A, "view": r["view"]["name"]}, label=f"delete {kind}")
+                    await call("se_drawing_view", {"action": "delete", **A, "view": r["view"]["name"]}, label=f"delete {kind}")
             await call("se_status", {}, check=lambda r: expect(
                 15 < widths.get("aligned", 0) - widths.get("standard", 0) < 25, widths),
                 label="aligned section ~20 mm wider: the 45-degree segment unrolled (63.6 mm) vs projected (45 mm)")
-            r = await call("se_add_drawing_view", {**A, "parent": top["name"], "section_line": line,
+            r = await call("se_drawing_view", {**A, "parent": top["name"], "section_line": line,
                                                    "section_only": True},
                            check=lambda r: expect(r["view"].get("section_only") is True and
                                                   "aligned_section" not in r["view"], r["view"]),
@@ -201,23 +201,23 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             # broken-out section on the front view around the counterbore at x=20
             fx0, fy0, fx1, fy1 = front["range_mm"]
             box = [[fx0 + 6.35 + 8, fy0 + 3], [fx0 + 6.35 + 32, fy1 - 3]]
-            await call("se_edit_drawing_view", {**A, "view": front["name"], "broken_out": box,
+            await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "broken_out": box,
                                                 "broken_out_depth": 60},
                        check=lambda r: expect(next(v for v in r["views"] if v["name"] == front["name"])
                                               ["broken_out_sections"] == 1, r), label="broken-out section 60 mm deep")
-            await call("se_edit_drawing_view", {**A, "view": front["name"], "broken_out": box}, expect_error=True,
+            await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "broken_out": box}, expect_error=True,
                        label="broken-out without depth rejected")
-            await call("se_edit_drawing_view", {**A, "view": front["name"], "broken_out": [[1, 1], [5, 5]],
+            await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "broken_out": [[1, 1], [5, 5]],
                                                 "broken_out_depth": 5}, expect_error=True,
                        label="broken-out outside the view rejected")
             await call("se_screenshot", {**A, "save_to": os.path.join(out_dir, "part_drawing.png")},
                        label="screenshot of the part drawing")
-            await call("se_edit_drawing_view", {**A, "view": front["name"], "remove_broken_out": True},
+            await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "remove_broken_out": True},
                        check=lambda r: expect("broken_out_sections" not in
                                               next(v for v in r["views"] if v["name"] == front["name"]), r),
                        label="broken-out section removed")
             if sec:
-                await call("se_delete_drawing_view", {**A, "view": sec}, label="delete section-only view")
+                await call("se_drawing_view", {"action": "delete", **A, "view": sec}, label="delete section-only view")
 
             # ---- assembly drawing: parts list options
             r = await call("se_create_drawing", {"model": asm, "views": ["front", "top", "iso"], "sheet_size": "A3"},
@@ -254,7 +254,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         finally:
             if not keep:
                 for name in opened:
-                    await call("se_close_document", {"document": name, "discard_changes": True},
+                    await call("se_document", {"action": "close", "document": name, "discard_changes": True},
                                label=f"close {name}")
     print("FAILURES:", failures)
     return failures

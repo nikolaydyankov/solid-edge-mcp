@@ -25,6 +25,7 @@ TRAINING = os.path.join(ROOT, "scratchpad", "Training")
 
 # cheapest first, so a broken setup shows up within seconds
 SUITES = [
+    ("test_tools", "tool sets, compact schemas, argument checks (no Solid Edge needed)"),
     ("test_live", "read-only tools on the active document"),
     ("test_modeling", "bracket: extrudes, revolve, rounds, chamfers, variables, export"),
     ("test_features", "holes, patterns, mirror copies (exact volumes)"),

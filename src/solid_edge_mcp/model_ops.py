@@ -506,7 +506,7 @@ def _finish(d, undo: _Undo, feature, kind: str, units: str, plane_info: dict, pr
     out = {"document": safe(d, "Name"), "feature": safe(feature, "Name"), "kind": kind,
            "status": _status_name(status), "sketch_plane": plane_info}
     if dims is not None:
-        # driving sketch dimensions: change them with se_set_variable(name, value) to resize the feature
+        # driving sketch dimensions: change them with se_variables(action="set", name=..., value=...) to resize the feature
         out["sketch_dimensions"] = dims
     if notes:
         out["sketch_notes"] = notes
@@ -683,7 +683,7 @@ def list_edges(app, document=None, feature=None, geometry=None, parallel_to=None
     return {"document": safe(d, "Name"), "source": f"{feature}.Edges" if feature else "Body.Edges",
             "count": len(edges), "edges": edges,
             "note": "ids are valid until the model changes; pass the same feature/filter arguments with edge_ids "
-                    "to se_round / se_chamfer"}
+                    "to se_edges round / chamfer"}
 
 
 def _edge_feature(app, document, kind: str, size: float, feature, geometry, parallel_to, within_box, edge_ids,
@@ -696,7 +696,7 @@ def _edge_feature(app, document, kind: str, size: float, feature, geometry, para
     d = _part(app, document)
     found = find_edges(d, feature, geometry, parallel_to, within_box, edge_ids, units)
     if not found:
-        raise ValueError("No edges matched the filter; use se_list_edges to see the edges")
+        raise ValueError("No edges matched the filter; use se_edges action 'list' to see the edges")
     edges = [e for _, e, _ in found]
     model = d.Models.Item(1)
     undo = _Undo()

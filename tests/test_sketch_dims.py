@@ -80,9 +80,9 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             await call("se_part_geometry", D, check=check, label=label)
 
         async def setvar(name, value, expected_dv, label):
-            await call("se_set_variable", {**D, "name": name, "value": value}, check=changes(expected_dv), label=label)
+            await call("se_variables", {"action": "set", **D, "name": name, "value": value}, check=changes(expected_dv), label=label)
 
-        doc = (await call("se_new_document", {"kind": "part"}))["name"]
+        doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
         D = {"document": doc}
         # centred plate, centre (30, 0): y = 0 is a point-on relation, not a dimension
         await call("se_extrude", {**D, "distance": 10, "shapes": [
@@ -107,14 +107,14 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             {"type": "regular_polygon", "center": [80, 20], "radius": 3, "sides": 6}]},
             check=lambda r: expect(r["sketch_dimensions"] == [] and r["sketch_notes"], r) or
             changes(-6 * 3 * 3 * math.sqrt(3) / 4 * 2)(r), label="hexagon: not dimensioned, says so")
-        n = len((await call("se_feature_tree", D, label="feature tree"))["features"])
+        n = len((await call("se_features", D, label="feature tree"))["features"])
         await call("se_extrude", {**D, "operation": "cut", "distance": 1, "shapes": [
             {"type": "circle", "center": [70, -20], "diameter": 3, "name": "plate"}]},
             expect_error=True, label="duplicate variable name rejected")
         await call("se_extrude", {**D, "operation": "cut", "distance": 1, "shapes": [
             {"type": "circle", "center": [70, -20], "diameter": 3, "name": "1st"}]},
             expect_error=True, label="invalid name rejected")
-        await call("se_feature_tree", D, check=lambda r: expect(len(r["features"]) == n, r),
+        await call("se_features", D, check=lambda r: expect(len(r["features"]) == n, r),
                    label="rejected sketches were rolled back")
 
         # edits through the variable table
@@ -128,17 +128,17 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await setvar("tab_height", "6 mm", 20 * 1 * 4, "tab_height 5 -> 6")
         await call("se_variables", {**D, "pattern": "tab_*"},
                    check=lambda r: expect(len(r["variables"]) == 4, r), label="se_variables lists tab_*")
-        await call("se_feature_tree", D, check=lambda r: expect(all(f.get("status") in (None, "igFeatureOK")
+        await call("se_features", D, check=lambda r: expect(all(f.get("status") in (None, "igFeatureOK")
                                                                     for f in r["features"]),
                                                                 [(f["name"], f.get("status")) for f in r["features"]]),
                    label="all features OK after the edits")
         await call("se_screenshot", {**D, "view": "iso", "renderer": "model",
                                      "save_to": os.path.join(out_dir, "sketch_dims.png")}, label="screenshot")
         if not keep:
-            await call("se_close_document", {**D, "discard_changes": True}, label="close (discard)")
+            await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close (discard)")
 
         # ---- revolve: a shaft on the front plane about X; the corner at the origin is tied by relations
-        sdoc = (await call("se_new_document", {"kind": "part"}, label="new part for the shaft"))["name"]
+        sdoc = (await call("se_document", {"action": "new", "kind": "part"}, label="new part for the shaft"))["name"]
         D = {"document": sdoc}
         await call("se_revolve", {**D, "plane": "front", "axis": [[0, 0], [50, 0]], "shapes": [
             {"type": "rectangle", "corner": [0, 0], "width": 50, "height": 10, "name": "shaft"}]},
@@ -157,7 +157,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             check=dims({"ramp_diameter": 6}), label="d6 cut on the inclined face")
         await setvar("ramp_diameter", "8 mm", -PI * (16 - 9) * 2, "ramp_diameter 6 -> 8")
         if not keep:
-            await call("se_close_document", {**D, "discard_changes": True}, label="close shaft (discard)")
+            await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close shaft (discard)")
     print("FAILURES:", failures)
     return failures
 

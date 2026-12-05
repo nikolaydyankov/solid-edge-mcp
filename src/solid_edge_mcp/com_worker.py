@@ -110,7 +110,7 @@ class ComWorker:
         except pythoncom.com_error as e:
             if not start_if_needed:
                 raise SolidEdgeNotRunning(
-                    "Solid Edge is not running. Start it, or call se_connect with start=true."
+                    "Solid Edge is not running. Start it, or call se_status with start=true."
                 ) from e
             self._app = win32com.client.dynamic.Dispatch(PROGID)
             self._app.Visible = True

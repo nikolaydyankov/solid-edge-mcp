@@ -160,7 +160,7 @@ def feature_tree(app, document=None, include_ref_planes: bool = False) -> dict:
     d = resolve_document(app, document)
     t = safe(d, "Type")
     if t not in PART_LIKE:
-        hint = (" (use se_assembly_occurrences / se_list_relations)" if t in ASSEMBLY_LIKE else
+        hint = (" (use se_occurrences / se_relations)" if t in ASSEMBLY_LIKE else
                 " (use se_drawing_info)" if t == 2 else "")
         raise ValueError(f"feature_tree needs a part/sheet metal document; {safe(d, 'Name')} is "
                          f"{DOC_TYPES.get(t, t)}{hint}")
@@ -361,7 +361,7 @@ def inspect_path(app, path: str, snapshot: bool = True) -> dict:
             if kind == "method" and lname != "item":
                 raise ValueError(f"{tname}.{name} is a method; call it with parentheses (only Get*/Item allowed)")
             if info is None and tname is not None and api_docs.index().types.get(tname.lower()):
-                raise AttributeError(f"{tname} has no member {name!r} (check se_api_describe('{tname}'))")
+                raise AttributeError(f"{tname} has no member {name!r} (check se_api action='describe' name='{tname}')")
             obj = getattr(obj, name)
             if callable(obj) and not hasattr(obj, "_oleobj_"):
                 raise ValueError(f"{tname}.{name} needs arguments; use {name}(...)")

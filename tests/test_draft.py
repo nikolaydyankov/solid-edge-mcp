@@ -61,15 +61,15 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
 
         # ---- the part
         plate = os.path.join(out_dir, "plate.par")
-        doc = (await call("se_new_document", {"kind": "part"}))["name"]
+        doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
         await call("se_extrude", {"document": doc, "distance": 10, "shapes":
                                   [{"type": "rectangle", "corner": [0, 0], "width": 120, "height": 80}] +
                                   [{"type": "circle", "center": c, "diameter": 10}
                                    for c in ([20, 20], [100, 20], [20, 60], [100, 60])]}, label="plate")
         await call("se_extrude", {"document": doc, "distance": 15, "offset": 10, "shapes":
                                   [{"type": "circle", "center": [60, 40], "diameter": 30}]}, label="boss")
-        await call("se_save_document", {"document": doc, "path": plate, "overwrite": True})
-        await call("se_close_document", {"document": "plate"})
+        await call("se_document", {"action": "save", "document": doc, "path": plate, "overwrite": True})
+        await call("se_document", {"action": "close", "document": "plate"})
 
         # ---- error paths that must not leave a draft behind
         await call("se_create_drawing", {"model": plate, "views": ["front", "back"]}, expect_error=True,
@@ -122,53 +122,53 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             expect(w["range_mm"][3] >= fbox[3] - 6.35 + 8, f"width dim not above the view: {w['range_mm']} {fbox}")
             expect(h["range_mm"][0] <= fbox[0] + 6.35 - 8, f"height dim not left of the view: {h['range_mm']} {fbox}")
 
-        await call("se_add_dimension", {**A, "view": front, "kind": "overall"}, check=outside_front,
+        await call("se_dimension", {**A, "view": front, "kind": "overall"}, check=outside_front,
                    label="front overall: 120 above, 25 left of the view")
-        await call("se_add_dimension", {**A, "view": top, "kind": "overall"},
+        await call("se_dimension", {**A, "view": top, "kind": "overall"},
                    check=lambda r: expect(sorted(d["value"] for d in r["added"]) == [80.0, 120.0], r["added"]),
                    label="plan overall: 120 x 80")
-        await call("se_add_dimension", {**A, "view": top, "kind": "diameter", "element1": hole_id},
+        await call("se_dimension", {**A, "view": top, "kind": "diameter", "element1": hole_id},
                    check=lambda r: expect(r["added"][0]["value"] == 10.0, r), label="hole diameter 10")
-        await call("se_add_dimension", {**A, "view": top, "kind": "distance", "element1": left["id"],
+        await call("se_dimension", {**A, "view": top, "kind": "distance", "element1": left["id"],
                                         "element2": hole_id, "orientation": "horizontal", "offset": 22},
                    check=lambda r: expect(abs(r["added"][0]["value"] - want) < 1e-3, (want, r["added"])),
                    label=f"edge -> hole center = {want}")
-        await call("se_add_dimension", {**A, "view": top, "kind": "diameter", "element1": left["id"]},
+        await call("se_dimension", {**A, "view": top, "kind": "diameter", "element1": left["id"]},
                    expect_error=True, label="diameter of a line rejected")
-        await call("se_add_dimension", {**A, "view": top, "kind": "length", "element1": "line:999"},
+        await call("se_dimension", {**A, "view": top, "kind": "length", "element1": "line:999"},
                    expect_error=True, label="unknown element rejected")
         info = await call("se_drawing_info", A, check=lambda r: expect(len(r["sheets"][0]["dimensions"]) == 6,
                                                                        r["sheets"][0]["dimensions"]),
                           label="6 dimensions")
-        await call("se_delete_dimension", {**A, "index": 6},
+        await call("se_dimension", {"action": "delete", **A, "index": 6},
                    check=lambda r: expect(r["dimensions_on_sheet"] == 5, r), label="delete dimension 6")
 
         # ---- more views
-        det = await call("se_add_drawing_view", {**A, "parent": top, "detail_center": hole["center_mm"],
+        det = await call("se_drawing_view", {**A, "parent": top, "detail_center": hole["center_mm"],
                                                  "detail_radius": 12},
                          check=lambda r: expect(r["view"]["type"] == "igDetailView" and
                                                 inside(r["view"]["range_mm"], sheet_box), r["view"]),
                          label="detail view placed on the sheet")
-        await call("se_add_drawing_view", {**A, "parent": front, "orientation": "left"},
+        await call("se_drawing_view", {**A, "parent": front, "orientation": "left"},
                    check=lambda r: expect(r["view"]["orientation"] == "left", r["view"]),
                    label="projected left view (folded to the right side for the standard)")
-        await call("se_delete_drawing_view", {**A, "view": "6"},
+        await call("se_drawing_view", {"action": "delete", **A, "view": "6"},
                    check=lambda r: expect(r["views_on_sheet"] == 5, r), label="delete it")
-        await call("se_edit_drawing_view", {**A, "view": front, "scale": 0.5},
+        await call("se_drawing_view", {"action": "edit", **A, "view": front, "scale": 0.5},
                    check=lambda r: expect(next(v for v in r["views"] if v["name"] == top)["scale"] == 0.5,
                                           r["views"]), label="scale 1:2 on front propagates to top")
-        await call("se_edit_drawing_view", {**A, "view": views["iso"]["name"], "position": [120, 85],
+        await call("se_drawing_view", {"action": "edit", **A, "view": views["iso"]["name"], "position": [120, 85],
                                             "caption": "ISOMETRIC"},
                    check=lambda r: expect(next(v for v in r["views"] if v["orientation"] == "iso")["caption"] ==
                                           "ISOMETRIC", r["views"]), label="move iso view + caption")
-        await call("se_edit_drawing_view", {**A, "view": front, "scale": 1.0}, label="back to 1:1")
-        await call("se_update_drawing_views", {**A, "force": True},
+        await call("se_drawing_view", {"action": "edit", **A, "view": front, "scale": 1.0}, label="back to 1:1")
+        await call("se_drawing_view", {"action": "update", **A, "force": True},
                    check=lambda r: expect(len(r["updated"]) == 5, r), label="force update")
 
         await call("se_sheet", {**A, "action": "add", "name": "Iso", "size": "A4"},
                    check=lambda r: expect(r["sheet"]["size"] == "A4" and r["sheets"] == ["Sheet1", "Iso"], r),
                    label="add A4 sheet")
-        await call("se_add_drawing_view", {**A, "orientation": "iso", "scale": 1.0},
+        await call("se_drawing_view", {**A, "orientation": "iso", "scale": 1.0},
                    check=lambda r: expect(r["sheet"] == "Iso", r), label="iso view on sheet 2 (model link reused)")
         await call("se_screenshot", {**A, "sheet": "Iso", "save_to": os.path.join(out_dir, "sheet2.png")},
                    label="screenshot sheet 2")
@@ -178,12 +178,12 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
 
         # ---- output
         for ext in ("pdf", "dxf"):
-            await call("se_export", {**A, "path": os.path.join(out_dir, f"plate.{ext}"), "overwrite": True},
+            await call("se_document", {"action": "export", **A, "path": os.path.join(out_dir, f"plate.{ext}"), "overwrite": True},
                        check=lambda r: expect(r["bytes"] > 1000, r), label=f"export {ext}")
-        await call("se_save_document", {**A, "path": os.path.join(out_dir, "plate.dft"), "overwrite": True},
+        await call("se_document", {"action": "save", **A, "path": os.path.join(out_dir, "plate.dft"), "overwrite": True},
                    label="save drawing")
         if not keep:
-            await call("se_close_document", {"document": "plate.dft"}, label="close drawing")
+            await call("se_document", {"action": "close", "document": "plate.dft"}, label="close drawing")
             await call("se_status", {}, check=lambda r: expect([d["name"] for d in r["documents"]] == before,
                                                                r["documents"]), label="only the user's documents open")
     print("FAILURES:", failures)

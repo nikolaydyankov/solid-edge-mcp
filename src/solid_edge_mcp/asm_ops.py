@@ -343,7 +343,7 @@ def list_faces(app, document=None, occurrence=None, geometry=None, normal=None, 
                 break
     return {"source": src, "coordinates": "assembly" if m else "part", "count": len(out), "faces": out,
             "note": "face ids are Solid Edge Face.ID values (stable while the part's topology is unchanged); "
-                    "use them as {\"face\": id} in se_add_relation, or in a part as plane \"face:<id>\" to "
+                    "use them as {\"face\": id} in se_relations, or in a part as plane \"face:<id>\" to "
                     "sketch on a planar face"}
 
 
@@ -474,7 +474,7 @@ def add_relation(app, document, kind: str, occurrence1, element1, occurrence2, e
     moves)."""
     s = _scale(units)
     if kind not in RELATION_KINDS:
-        raise ValueError(f"kind must be one of {', '.join(RELATION_KINDS)} (use se_ground_occurrence for ground)")
+        raise ValueError(f"kind must be one of {', '.join(RELATION_KINDS)} (use se_occurrences action 'ground' for ground)")
     if kind == "angle" and angle_deg is None:
         raise ValueError("angle needs angle_deg")
     asm = _asm(app, document)
@@ -579,7 +579,7 @@ def add_relation(app, document, kind: str, occurrence1, element1, occurrence2, e
         out["measure_element"] = measure
     if not _is_grounded(o1):
         out["note"] = (f"{safe(o1, 'Name')} (occurrence1) is not grounded, so the solver may have moved it instead "
-                       "of occurrence2; ground it (se_ground_occurrence) to keep it in place.")
+                       "of occurrence2; ground it (se_occurrences action 'ground') to keep it in place.")
     return out
 
 
@@ -587,7 +587,7 @@ def delete_relation(app, document, index: int, units: str = "mm") -> dict:
     asm = _asm(app, document)
     rels = asm.Relations3d
     if not 1 <= int(index) <= rels.Count:
-        raise ValueError(f"relation index must be 1..{rels.Count} (see se_list_relations)")
+        raise ValueError(f"relation index must be 1..{rels.Count} (see se_relations action 'list')")
     r = rels.Item(int(index))
     brief = relation_brief(r, units)
     with quiet(app):

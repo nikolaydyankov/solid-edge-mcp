@@ -38,18 +38,16 @@ Implications of the API research for the server design. Not a spec yet — a che
 * Wrap batch edits in `DelayCompute`/`ScreenUpdating` toggles with `try/finally` restore.
 * Prefer creating new documents for generated geometry; return the document name so the user can find it.
 
-## Status (v0.7)
+## Status (v0.12)
 
-Done: session/document lifecycle, inspection, API search/describe, part modelling (sketches on base planes or
-model faces, with driving dimensions on rectangles/circles/slots, `se_extrude`, `se_revolve`,
-`se_round`, `se_chamfer`, `se_hole`, `se_pattern`, `se_mirror`, `se_set_variable`, delete/suppress), `se_list_edges`, `se_screenshot` (also while minimized), `se_run_python`,
-assemblies (`se_place_part`, `se_move_occurrence`, `se_ground_occurrence`, `se_delete_occurrence`,
-`se_list_faces`, `se_add_relation` mate/align/axial, `se_list_relations`, `se_delete_relation`),
-drafts (`se_create_drawing` with auto-scaled standard views, `se_drawing_info`, `se_add_drawing_view` base /
-projected / detail / section, `se_edit_drawing_view`, `se_delete_drawing_view`, `se_update_drawing_views`,
-`se_list_view_geometry`, `se_add_dimension` incl. centre marks/lines and model dimensions, `se_delete_dimension`,
-`se_parts_list` with balloons, `se_sheet`; PDF/DXF/DWG via `se_export`), `se_set_properties` (title blocks).
+The tool surface is 33 tools in four tool sets (core, part, assembly, drawing; `SE_MCP_TOOLSETS` picks which
+load). Related operations share one tool with an `action` argument (`se_document`, `se_occurrences`,
+`se_relations`, `se_drawing_view`, `se_dimension`, ...), because every advertised schema costs context on every
+request in clients that load all tools up front. Long workflow guidance lives in `se_help(topic)` instead of the
+server instructions. The advertised schemas are compacted after registration (pydantic's titles and
+`anyOf [X, null]` for optional arguments removed); arguments are still validated by the full pydantic model.
 The generic `se_get/se_call/se_set` layer was replaced by `se_inspect` (read) + `se_run_python` (write).
+The README lists the tools; the roadmap's v0.12 entry maps the old tool names to the new ones.
 
 Next: see [`roadmap.md`](../../roadmap.md).
 

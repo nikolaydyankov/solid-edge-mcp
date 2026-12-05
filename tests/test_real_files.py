@@ -86,7 +86,7 @@ async def main(stdio: bool, root: str, files: list[str], out_dir: str) -> int:
             kind = KIND[os.path.splitext(path)[1].lower()]
             before = stamp(path)
             print(f"--- {rel} ({kind})")
-            o = await call("se_open_document", {"path": path},
+            o = await call("se_document", {"action": "open", "path": path},
                            check=lambda r: expect(r["type"] == kind, r["type"]), label="open")
             if not o:
                 continue
@@ -97,19 +97,19 @@ async def main(stdio: bool, root: str, files: list[str], out_dir: str) -> int:
             if kind != "draft":
                 await call("se_variables", D, check=lambda r: f"{r['count']} variables", label="variables")
             if kind in ("part", "sheet_metal"):
-                await call("se_feature_tree", D, check=lambda r: f"{len(r['features'])} features",
+                await call("se_features", D, check=lambda r: f"{len(r['features'])} features",
                            label="feature tree")
                 await call("se_part_geometry", D, check=lambda r: expect(r["models"][0]["volume_m3"] > 0, r)
                            or r["models"][0]["volume"], label="geometry")
                 await call("se_list_faces", {**D, "limit": 5}, check=lambda r: expect(r["faces"], r), label="faces")
-                await call("se_list_edges", {**D, "limit": 5}, check=lambda r: expect(r["edges"], r), label="edges")
+                await call("se_edges", {**D, "limit": 5}, check=lambda r: expect(r["edges"], r), label="edges")
             if kind == "assembly":
-                await call("se_feature_tree", D, expect_error=True,
-                           check=lambda t: expect("se_assembly_occurrences" in t, t), label="feature tree refused")
-                occ = await call("se_assembly_occurrences", {**D, "max_depth": 3, "limit": 2000},
+                await call("se_features", D, expect_error=True,
+                           check=lambda t: expect("se_occurrences" in t, t), label="feature tree refused")
+                occ = await call("se_occurrences", {**D, "max_depth": 3, "limit": 2000},
                                  check=lambda r: expect(r["returned"] > 0, r) or f"{r['returned']} occurrences",
                                  label="occurrences")
-                await call("se_list_relations", D, check=lambda r: f"{r['count']} relations", label="relations")
+                await call("se_relations", D, check=lambda r: f"{r['count']} relations", label="relations")
             if kind == "draft":
                 await call("se_drawing_info", D, check=lambda r: f"{len(r['sheets'])} sheet(s), "
                            f"{sum(len(s['views']) for s in r['sheets'])} view(s)", label="drawing info")
@@ -127,7 +127,7 @@ async def main(stdio: bool, root: str, files: list[str], out_dir: str) -> int:
                                                  "save_to": base + ".model.png"},
                                check=lambda r: expect(r["triangles"] > 0, r) or
                                f"{r['triangles']} triangles in {r['seconds']} s", label="screenshot (model)")
-            await call("se_close_document", {**D, "discard_changes": True}, label="close (discard)")
+            await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close (discard)")
             await call("se_status", {}, check=lambda r: expect(names(r["documents"]) == initial, r["documents"]),
                        label="nothing left open")
             if stamp(path) != before:

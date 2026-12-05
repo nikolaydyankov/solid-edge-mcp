@@ -1,5 +1,5 @@
 """Driving dimensions and relations for generated sketches, so a part can be changed later by editing a sketch
-dimension (se_set_variable) instead of only feature extents.
+dimension (se_variables action "set") instead of only feature extents.
 
 Verified live on Solid Edge 2026:
 * Dimensions are added to the profile before Profile.End: Dimensions.AddLength(line) / AddCircularDiameter(circle

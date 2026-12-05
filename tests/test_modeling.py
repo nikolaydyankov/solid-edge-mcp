@@ -36,7 +36,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
     async with Client(target) as client:
         async def call(name, args, expect_error=False, check=None, label=""):
             nonlocal failures
-            if doc and "document" not in args and name not in ("se_new_document", "se_run_python"):
+            if doc and "document" not in args and name != "se_run_python" and args.get("action") != "new":
                 args = {**args, "document": doc}
             res = await client.call_tool(name, args)
             texts = [getattr(c, "text", "") for c in res.content]
@@ -59,7 +59,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             print(f"[{'ok' if ok else 'FAIL'}] {label or name} {note}\n    {shown}")
             return data
 
-        r = await call("se_new_document", {"kind": "part"})
+        r = await call("se_document", {"action": "new", "kind": "part"})
         doc = r["name"]
         print("test document:", doc)
 
@@ -99,33 +99,33 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_extrude", {"shapes": [{"type": "circle", "center": [60, 40], "radius": 5}],
                                   "offset": -5, "operation": "cut", "distance": 2, "direction": "reverse"},
                    expect_error=True, label="cut that misses the body -> rolled back")
-        await call("se_feature_tree", {}, check=lambda r, _: (
+        await call("se_features", {}, check=lambda r, _: (
             None if [f["name"] for f in r["features"]][-1].startswith("ExtrudedCutout") and r["count"] == 5
             else (_ for _ in ()).throw(AssertionError(f"unexpected tree {[f['name'] for f in r['features']]}"))),
             label="tree unchanged after rollback")
         await call("se_extrude", {"shapes": [{"type": "polygon", "points": [[0, 0], [10, 10], [10, 0], [0, 10]]}],
                                   "distance": 5}, expect_error=True, label="self-intersecting profile rejected")
 
-        await call("se_list_edges", {"parallel_to": "z", "within_box": [[-1, -1, -1], [121, 81, 11]]},
+        await call("se_edges", {"parallel_to": "z", "within_box": [[-1, -1, -1], [121, 81, 11]]},
                    check=lambda r, _: f"{r['count']} vertical plate edges", label="list vertical plate edges")
-        await call("se_round", {"radius": 5}, expect_error=True, label="round without filter refused")
-        r = await call("se_round", {"radius": 5, "parallel_to": "z", "within_box": [[-1, -1, -1], [121, 81, 0.1 + 10]]},
+        await call("se_edges", {"action": "round", "radius": 5}, expect_error=True, label="round without filter refused")
+        r = await call("se_edges", {"action": "round", "radius": 5, "parallel_to": "z", "within_box": [[-1, -1, -1], [121, 81, 0.1 + 10]]},
                        label="round plate corners")
-        await call("se_list_edges", {"geometry": "circle", "within_box": [[44, 24, 29.9], [76, 56, 30.1]]},
+        await call("se_edges", {"geometry": "circle", "within_box": [[44, 24, 29.9], [76, 56, 30.1]]},
                    check=lambda r, _: f"{r['count']} circles on boss top", label="list boss top circles")
-        await call("se_chamfer", {"setback": 1, "geometry": "circle", "within_box": [[44, 24, 29.9], [76, 56, 30.1]]},
+        await call("se_edges", {"action": "chamfer", "setback": 1, "geometry": "circle", "within_box": [[44, 24, 29.9], [76, 56, 30.1]]},
                    label="chamfer boss top")
 
-        await call("se_set_variable", {"name": "ExtrudedProtrusion_2_FiniteDepth", "value": "25 mm"},
+        await call("se_variables", {"action": "set", "name": "ExtrudedProtrusion_2_FiniteDepth", "value": "25 mm"},
                    check=lambda r, _: (None if abs(r["body"]["range_max_mm"][2] - 35) < 1e-6
                                        else (_ for _ in ()).throw(AssertionError(r["body"]))),
                    label="boss height 20 -> 25 mm via variable")
-        await call("se_set_variable", {"name": "Plate_T", "value": "10 mm", "create": True}, label="add user variable")
-        await call("se_set_variable", {"name": "Nope_Var", "value": "1 mm"}, expect_error=True,
+        await call("se_variables", {"action": "set", "name": "Plate_T", "value": "10 mm", "create": True}, label="add user variable")
+        await call("se_variables", {"action": "set", "name": "Nope_Var", "value": "1 mm"}, expect_error=True,
                    label="unknown variable rejected")
-        await call("se_suppress_feature", {"name": "Chamfer_1"}, label="suppress chamfer")
-        await call("se_suppress_feature", {"name": "Chamfer_1", "suppress": False}, label="unsuppress chamfer")
-        await call("se_feature_tree", {}, check=lambda r, _: ", ".join(
+        await call("se_features", {"action": "suppress", "name": "Chamfer_1"}, label="suppress chamfer")
+        await call("se_features", {"action": "suppress", "name": "Chamfer_1", "suppress": False}, label="unsuppress chamfer")
+        await call("se_features", {}, check=lambda r, _: ", ".join(
             f"{f['name']}:{f.get('status')}" for f in r["features"]), label="feature tree")
 
         shot = os.path.join(out_dir, "se_mcp_test_bracket.png")
@@ -133,7 +133,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    check=lambda r, imgs: (f"{len(imgs)} image(s)" if imgs else
                                           (_ for _ in ()).throw(AssertionError("no image"))), label="screenshot")
         step = os.path.join(out_dir, "se_mcp_test_bracket.stp")
-        await call("se_export", {"path": step, "overwrite": True},
+        await call("se_document", {"action": "export", "path": step, "overwrite": True},
                    check=lambda r, _: f"{r['bytes']} bytes", label="export STEP")
         await call("se_run_python", {"code": f"d = app.Documents.Item('{doc}')\nresult = d.Models.Item(1).Body.Volume\n"
                                              "print('features', d.DesignEdgebarFeatures.Count)"},
@@ -143,8 +143,8 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    (_ for _ in ()).throw(AssertionError(r)), label="run_python error is reported")
 
         if not keep:
-            await call("se_close_document", {}, expect_error=True, label="close refuses unsaved changes")
-            await call("se_close_document", {"discard_changes": True}, label="close test document (discard)")
+            await call("se_document", {"action": "close"}, expect_error=True, label="close refuses unsaved changes")
+            await call("se_document", {"action": "close", "discard_changes": True}, label="close test document (discard)")
     print("FAILURES:", failures)
     return failures
 

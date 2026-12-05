@@ -258,7 +258,7 @@ def _fold_for(parent, target: str, convention: dict) -> str:
         if dot(t, axis) > 0.99:
             return direction if convention.get("third_angle", True) else OPPOSITE[direction]
     raise ValueError(f"a {target} view cannot be folded from this view (it is not adjacent); add it as a separate "
-                     "base view with se_add_drawing_view(model=..., orientation=...)")
+                     "base view with se_drawing_view(action='add', model=..., orientation=...)")
 
 
 def _fold(sh, parent, target: str, convention: dict, x=None, y=None):

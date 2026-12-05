@@ -69,6 +69,26 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   holes overlap the plate, and Solid Edge hides the overlapping part's edges in views that don't show edges
   hidden by other parts.
 
+- [x] **v0.12 Tool consolidation** — 56 tools merged into 33, grouped into tool sets (core always loaded;
+  `SE_MCP_TOOLSETS=part,assembly,drawing` picks the rest), and compact advertised schemas (no generated titles,
+  optional arguments without `anyOf [X, null]`). Advertised size 79.9k -> 49.8k characters for all tools, about
+  24k for core + one set; server instructions 3.6k -> 1.8k characters, with the detail moved to `se_help(topic)`.
+  Renamed tools (old -> new):
+  `se_new_document` / `se_open_document` / `se_activate_document` / `se_save_document` / `se_close_document` /
+  `se_export` -> `se_document` action new/open/activate/save/close/export;
+  `se_connect` -> `se_status(start=true)`; `se_selection` -> `se_status(selection=true)`;
+  `se_set_properties` -> `se_properties` action set; `se_set_variable` -> `se_variables` action set;
+  `se_api_search` / `se_api_describe` -> `se_api` action search/describe;
+  `se_feature_tree` / `se_delete_feature` / `se_suppress_feature` -> `se_features` action list/delete/suppress;
+  `se_list_edges` / `se_round` / `se_chamfer` -> `se_edges` action list/round/chamfer;
+  `se_assembly_occurrences` / `se_place_part` / `se_move_occurrence` / `se_ground_occurrence` /
+  `se_delete_occurrence` -> `se_occurrences` action list/place/move/ground/delete;
+  `se_list_relations` / `se_add_relation` / `se_delete_relation` -> `se_relations` action list/add/delete;
+  `se_add_drawing_view` / `se_edit_drawing_view` / `se_delete_drawing_view` / `se_update_drawing_views` ->
+  `se_drawing_view` action add/edit/delete/update;
+  `se_add_dimension` / `se_delete_dimension` -> `se_dimension` action add/delete.
+  Test: `tests/test_tools.py` (no Solid Edge needed).
+
 ## Next
 
 ### Open follow-ups (blocked by the API, revisit with a newer Solid Edge)
@@ -141,10 +161,9 @@ Gaps found in a review of v0.1–v0.5. These are about using the server on real 
    optionally links to variables) to generated sketches.
 4. **Features start only on base or offset planes.** Most real parts need features on existing faces (v0.6).
 5. ~~**Weak visual feedback.**~~ Done in v0.6.1: screenshots work while Solid Edge is minimized.
-6. **Tool count is growing (56 after v0.11; section views, centre marks, model dimensions, angle/tangent
-   relations and subassembly paths went into existing tools).** Every tool description costs context on every request. Merge related tools
-   (one tool with a `kind` parameter) before the list passes ~60, and lean on `se_api_search` + `se_run_python`
-   for the long tail.
+6. ~~**Tool count is growing.**~~ Done in v0.12: 56 tools merged into 33 action tools, tool sets via
+   `SE_MCP_TOOLSETS`, compact schemas (79.9k -> 49.8k characters advertised). Keep adding new operations as
+   actions of existing tools where they fit, and lean on `se_api` + `se_run_python` for the long tail.
 7. ~~**No single test run.**~~ Done: `tests/run_all.py` runs every live suite (own process, logs, summary, leftover
    check). Originally: the tests are separate live scripts that need Solid Edge running. Add one command that
    runs all of them, to catch regressions as the server grows.

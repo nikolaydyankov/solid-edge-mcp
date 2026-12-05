@@ -71,9 +71,9 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                         (d is None or abs(e.get("radius_mm", 0) * 2 - d) < 1e-4)]
                 expect(hits, f"no circle edge centred at {center}")
                 return f"{len(hits)} circle edge(s) at {center}"
-            await call("se_list_edges", {**D, "geometry": "circle", "limit": 2000}, check=check, label=label)
+            await call("se_edges", {**D, "geometry": "circle", "limit": 2000}, check=check, label=label)
 
-        doc = (await call("se_new_document", {"kind": "part"}))["name"]
+        doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
         D = {"document": doc}
         r = await call("se_extrude", {**D, "distance": 10, "shapes": [{"type": "rectangle", "corner": [0, 0],
                                                                         "width": 120, "height": 80}]}, label="plate")
@@ -147,21 +147,21 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    label="errors left the body unchanged")
 
         # associativity: a thicker plate lifts the boss (sketched on the plate's top face)
-        await call("se_set_variable", {**D, "name": "ExtrudedProtrusion_1_FiniteDepth", "value": "15 mm"},
+        await call("se_variables", {"action": "set", **D, "name": "ExtrudedProtrusion_1_FiniteDepth", "value": "15 mm"},
                    label="plate 10 -> 15 mm")
         await call("se_part_geometry", D, check=lambda r: expect(abs(r["models"][0]["range_max_m"][2] * 1000 - 25) < 1e-6,
                                                                  [r["models"][0]["range_min_m"], r["models"][0]["range_max_m"]]), label="boss top now z=25")
-        await call("se_feature_tree", D, check=lambda r: expect(all(f.get("status") in (None, "igFeatureOK")
+        await call("se_features", D, check=lambda r: expect(all(f.get("status") in (None, "igFeatureOK")
                                                                     for f in r["features"]),
                                                                 [(f["name"], f.get("status")) for f in r["features"]]),
                    label="all features OK after the change")
         await call("se_screenshot", {**D, "view": "iso", "save_to": os.path.join(out_dir, "faces.png")},
                    label="screenshot")
         if not keep:
-            await call("se_close_document", {**D, "discard_changes": True}, label="close (discard)")
+            await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close (discard)")
 
         # ---- an inclined face: u runs horizontally along it, v up the slope, origin at the face centre
-        wdoc = (await call("se_new_document", {"kind": "part"}, label="new part for the wedge"))["name"]
+        wdoc = (await call("se_document", {"action": "new", "kind": "part"}, label="new part for the wedge"))["name"]
         W = {"document": wdoc}
         r = await call("se_extrude", {**W, "plane": "front", "distance": 40, "shapes": [
             {"type": "polygon", "points": [[0, 0], [80, 0], [80, 20], [0, 50]]}]}, label="wedge")
@@ -189,7 +189,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_pattern", {**W, "features": ["Hole_1"], "plane": f"face:{slope['id']}", "count_u": 2,
                                   "spacing_u": 10}, expect_error=True, label="pattern on an inclined face refused")
         if not keep:
-            await call("se_close_document", {**W, "discard_changes": True}, label="close wedge (discard)")
+            await call("se_document", {"action": "close", **W, "discard_changes": True}, label="close wedge (discard)")
     print("FAILURES:", failures)
     return failures
 

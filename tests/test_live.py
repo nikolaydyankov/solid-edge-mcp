@@ -16,16 +16,16 @@ from mcp import Client, StdioServerParameters
 CALLS = [
     ("se_status", {}),
     ("se_document_info", {}),
-    ("se_feature_tree", {}),
+    ("se_features", {}),
     ("se_variables", {}),
     ("se_properties", {"property_set": "SummaryInformation"}),
     ("se_part_geometry", {}),
-    ("se_assembly_occurrences", {}),  # expected error on a part
-    ("se_selection", {}),
+    ("se_occurrences", {}),  # expected error on a part
+    ("se_status", {"selection": True}),
     ("se_inspect", {"path": "ActiveDocument.Models.Item(1).Body"}),
     ("se_inspect", {"path": "ActiveDocument.Close()"}),  # expected refusal
-    ("se_api_search", {"query": "occurrence transform", "limit": 3}),
-    ("se_api_describe", {"name": "Models.AddFiniteExtrudedProtrusion", "include_example": False}),
+    ("se_api", {"query": "occurrence transform", "limit": 3}),
+    ("se_api", {"action": "describe", "name": "Models.AddFiniteExtrudedProtrusion", "include_example": False}),
 ]
 
 
@@ -42,7 +42,7 @@ async def main(stdio: bool) -> int:
         for name, args in CALLS:
             res = await client.call_tool(name, args)
             text = " ".join(getattr(c, "text", "") for c in res.content)
-            expected_error = name == "se_assembly_occurrences" or args.get("path", "").endswith("Close()")
+            expected_error = name == "se_occurrences" or args.get("path", "").endswith("Close()")
             ok = bool(res.is_error) == expected_error
             failures += not ok
             print(f"[{'ok' if ok else 'FAIL'}] {name} {json.dumps(args)} error={res.is_error}\n    {text[:300]}")

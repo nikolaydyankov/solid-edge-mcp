@@ -164,7 +164,7 @@ def describe(name: str, include_example: bool = True, max_chars: int = 12000) ->
         import difflib
         names = [t.name for t in ix.types.values()]
         close = difflib.get_close_matches(type_name, names, n=8, cutoff=0.7)
-        return {"error": f"Unknown type '{type_name}'. Try se_api_search.",
+        return {"error": f"Unknown type '{type_name}'. Try se_api (action 'search').",
                 "suggestions": close or [r["name"] for r in search(type_name, limit=8)]}
 
     if not member:

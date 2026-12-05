@@ -85,7 +85,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             v = r["models"][0]["volume_m3"] * 1e9
             expect(abs(v - vol["v"]) < 1e-6, f"volume changed: {v} vs {vol['v']}")
 
-        doc = (await call("se_new_document", {"kind": "part"}))["name"]
+        doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
         D = {"document": doc}
         r = await call("se_extrude", {**D, "distance": 10, "shapes": [{"type": "rectangle", "corner": [0, 0],
                                                                         "width": 120, "height": 80}]}, label="plate")
@@ -118,7 +118,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_hole", {**top, "positions": [[30, 30]], "diameter": 5, "kind": "counterbore"},
                    expect_error=True, label="counterbore without sizes rejected")
         await unchanged("errors left the body unchanged")
-        tree = await call("se_feature_tree", D, label="feature tree")
+        tree = await call("se_features", D, label="feature tree")
         n_features = len(tree["features"])
 
         # ---- patterns
@@ -147,11 +147,11 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                         check=removes(cyl(6, 10)), label="d6 hole at x=6")
         await call("se_mirror", {**D, "features": [mh["feature"]], "plane": "right", "offset": 60},
                    check=removes(cyl(6, 10)), label="mirror about x = 60 (copy at x = 114)")
-        await call("se_list_edges", {**D, "geometry": "circle", "limit": 1000},
+        await call("se_edges", {**D, "geometry": "circle", "limit": 1000},
                    check=lambda r: expect(any(abs(e.get("center_mm", [0])[0] - 114) < 1e-6
                                               for e in r["edges"]), "no circle edge at x = 114"),
                    label="mirrored hole is at x = 114")
-        await call("se_feature_tree", D, check=lambda r: expect(len(r["features"]) == n_features + 7,
+        await call("se_features", D, check=lambda r: expect(len(r["features"]) == n_features + 7,
                                                                 [f["name"] for f in r["features"]]),
                    label="7 more features, none failed")
         await call("se_screenshot", {**D, "view": "iso", "save_to": os.path.join(out_dir, "features.png")},
@@ -161,7 +161,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    check=lambda r: expect(r["renderer"] == "model" and r["triangles"] > 100 and r["bytes"] > 5000, r),
                    label="screenshot with the offscreen model renderer")
         if not keep:
-            await call("se_close_document", {**D, "discard_changes": True}, label="close (discard)")
+            await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close (discard)")
     print("FAILURES:", failures)
     return failures
 

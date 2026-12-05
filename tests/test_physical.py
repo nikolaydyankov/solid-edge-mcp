@@ -58,7 +58,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         P = {n: os.path.join(out_dir, n) for n in ("block_steel.par", "block_alu.par", "block_none.par", "sub.asm")}
 
         async def block(material=None):
-            d = (await call("se_new_document", {"kind": "part"}))["name"]
+            d = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
             await call("se_extrude", {"document": d, "distance": 10, "shapes": [
                 {"type": "rectangle", "corner": [0, 0], "width": 100, "height": 50}]}, label="block 100 x 50 x 10")
             if material:
@@ -102,25 +102,25 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                            check=lambda r: expect(r["material"] == "Steel" and
                                                   abs(r["mass_kg"] - r["density_kg_m3"] * VOL) < 1e-9, r),
                            label="material Steel: mass = library density x volume")
-        await call("se_save_document", {**D, "path": P["block_steel.par"], "overwrite": True})
-        await call("se_close_document", {"document": "block_steel"})
+        await call("se_document", {"action": "save", **D, "path": P["block_steel.par"], "overwrite": True})
+        await call("se_document", {"action": "close", "document": "block_steel"})
         d = await block("Aluminum, 6061-T6")
         alu = await call("se_physical_properties", {"document": d}, label="aluminium block")
-        await call("se_save_document", {"document": d, "path": P["block_alu.par"], "overwrite": True})
-        await call("se_close_document", {"document": "block_alu"})
+        await call("se_document", {"action": "save", "document": d, "path": P["block_alu.par"], "overwrite": True})
+        await call("se_document", {"action": "close", "document": "block_alu"})
         d = await block()
-        await call("se_save_document", {"document": d, "path": P["block_none.par"], "overwrite": True})
-        await call("se_close_document", {"document": "block_none"})
-        sub = (await call("se_new_document", {"kind": "assembly"}))["name"]
-        await call("se_place_part", {"document": sub, "path": P["block_alu.par"]}, label="sub: aluminium block")
-        await call("se_save_document", {"document": sub, "path": P["sub.asm"], "overwrite": True})
-        await call("se_close_document", {"document": "sub"})
+        await call("se_document", {"action": "save", "document": d, "path": P["block_none.par"], "overwrite": True})
+        await call("se_document", {"action": "close", "document": "block_none"})
+        sub = (await call("se_document", {"action": "new", "kind": "assembly"}))["name"]
+        await call("se_occurrences", {"action": "place", "document": sub, "path": P["block_alu.par"]}, label="sub: aluminium block")
+        await call("se_document", {"action": "save", "document": sub, "path": P["sub.asm"], "overwrite": True})
+        await call("se_document", {"action": "close", "document": "sub"})
 
         # ---- assembly totals
-        asm = (await call("se_new_document", {"kind": "assembly"}))["name"]
+        asm = (await call("se_document", {"action": "new", "kind": "assembly"}))["name"]
         A = {"document": asm}
-        await call("se_place_part", {**A, "path": P["block_steel.par"]}, label="steel block at the origin")
-        await call("se_place_part", {**A, "path": P["block_alu.par"], "position": [0, 0, 30]},
+        await call("se_occurrences", {"action": "place", **A, "path": P["block_steel.par"]}, label="steel block at the origin")
+        await call("se_occurrences", {"action": "place", **A, "path": P["block_alu.par"], "position": [0, 0, 30]},
                    label="aluminium block 20 mm above")
         ms, ma = steel["mass_kg"], alu["mass_kg"]
         zc = (ms * 5 + ma * 35) / (ms + ma)
@@ -143,7 +143,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                                   "occurrence2": "block_alu.par:1", "element2": "plane:top"},
                    check=lambda r: expect(abs(r["distance_mm"] - 20) < 1e-3, r),
                    label="steel top face to the aluminium block's top plane (its bottom): 20 mm")
-        await call("se_place_part", {**A, "path": P["block_none.par"], "position": [300, 0, 0]},
+        await call("se_occurrences", {"action": "place", **A, "path": P["block_none.par"], "position": [300, 0, 0]},
                    label="block without material at x=300")
         await call("se_measure", {**A, "occurrence1": "block_steel.par:1", "occurrence2": "block_none.par:1"},
                    check=lambda r: expect(abs(r["distance_mm"] - 200) < 1e-6 and
@@ -154,7 +154,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    check=lambda r: expect(any("block_none" in f.lower() for f in r["parts_without_density"]) and
                                           "warning" in r, r),
                    label="warning lists the part without density")
-        await call("se_place_part", {**A, "path": P["sub.asm"], "position": [0, 100, 0]},
+        await call("se_occurrences", {"action": "place", **A, "path": P["sub.asm"], "position": [0, 100, 0]},
                    label="subassembly with an aluminium block at y=100")
         await call("se_measure", {**A, "occurrence1": "block_steel.par:1", "occurrence2": "sub.asm:1/block_alu.par:1"},
                    check=lambda r: expect(abs(r["distance_mm"] - 50) < 1e-6, r),
@@ -166,7 +166,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_measure", {**A, "occurrence1": "block_steel.par:1", "occurrence2": "nope:1"}, expect_error=True,
                    label="unknown occurrence rejected")
         if not keep:
-            await call("se_close_document", {"document": asm, "discard_changes": True}, label="close (discard)")
+            await call("se_document", {"action": "close", "document": asm, "discard_changes": True}, label="close (discard)")
     print("FAILURES:", failures)
     return failures
 

@@ -3,7 +3,7 @@
 An [MCP](https://modelcontextprotocol.io) server that lets Claude work with **Siemens Solid Edge** (tested with
 Solid Edge 2026, v226) through its COM automation API. It attaches to the Solid Edge session you have open.
 
-Status: **v0.11.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
+Status: **v0.12.** Inspection, API documentation, part modelling (sketches on base planes or model faces,
 extrude/revolve, rounds, chamfers, holes, patterns, mirror copies, variables), assemblies (place, move, ground,
 mate/align/axial/angle/tangent/centre-plane/gear relations and rigid sets, also to parts inside subassemblies,
 interference checks, clearances, assembly patterns incl. along a curve), physical properties (materials, mass, centre of gravity, inertia), drawings (auto-scaled standard views, detail, section (stepped or aligned) and broken-out views,
@@ -12,86 +12,80 @@ screenshots and a Python escape hatch.
 
 ## Tools
 
-### Inspect (read-only)
+33 tools in four tool sets. Tools that cover several related operations take an `action` argument (for example
+`se_occurrences` with `list`, `place`, `move`, `ground` or `delete`).
+
+### Tool sets
+
+The core tools are always loaded. To load only some of the other groups, set `SE_MCP_TOOLSETS` in the MCP
+client's server config to a comma-separated list of `part`, `assembly` and `drawing` (default: all):
+
+```json
+{ "mcpServers": { "solid-edge": { "command": "D:\\solid-edge-mcp\\.venv\\Scripts\\python.exe",
+    "args": ["-m", "solid_edge_mcp"], "env": { "SE_MCP_TOOLSETS": "part,drawing" } } } }
+```
+
+All tools together advertise about 50k characters of schema (roughly 12k tokens); one tool set with the core
+is about 24k characters. This matters most for clients that send every tool's schema with each request.
+
+### Core (always loaded)
 
 | Tool | What it does |
 |---|---|
-| `se_status` | Version, active environment, open documents |
-| `se_connect` | Connect; `start=true` launches Solid Edge if needed |
+| `se_status` | Version, active environment, open documents; `start=true` launches Solid Edge; `selection=true` adds the current selection |
+| `se_document` | `new` (part / sheet metal / assembly / draft, optional template), `open`, `activate`, `save` (in place or Save As; won't overwrite without `overwrite=true`), `close` (refuses unsaved changes unless `save` or `discard_changes`), `export` (STEP, IGES, Parasolid, JT, STL, 3MF, PDF, DXF/DWG, images… by extension) |
 | `se_document_info` | Type, path, dirty flag, counts (features/volume, occurrences, sheets…) |
-| `se_feature_tree` | Part/sheet-metal features in PathFinder order with type, status, suppression, ordered/sync |
-| `se_variables` | Variable table (dimensions + user variables) with SI and display values, formulas |
-| `se_properties` | File properties by property set |
-| `se_part_geometry` | Per body: bounding box, size, volume, face/edge counts, stored physical properties |
-| `se_assembly_occurrences` | Component tree with files, transforms, BOM flags |
-| `se_selection` | Current selection |
+| `se_properties` | `list` file properties by property set; `set` them by name: Title, Author, Document Number, Revision, … or custom ones (drawing title blocks show them) |
+| `se_variables` | `list` the variable table (dimensions + user variables, SI and display values, formulas); `set` a dimension or variable with a formula (`"25 mm"`, `"Width/2"`), e.g. a sketch dimension like `plate_width`, or create a user variable |
+| `se_screenshot` | Image of a part/assembly (named view, cropped) or a draft sheet. Captures Solid Edge's viewport (the user's camera is restored), or, while Solid Edge is minimized, renders the model offscreen |
+| `se_api` | `search` the 2026 COM API (types, members, enum values); `describe` a type/member/enum: signature, enum values, SDK remarks and VB.NET/C# example |
 | `se_inspect` | Read-only object explorer over any dotted path (`ActiveDocument.Models.Item(1).Body`) |
-| `se_api_search` | Search the 2026 COM API: types, members, enum values |
-| `se_api_describe` | Signature + enum values + SDK remarks and VB.NET/C# example for a type/member/enum |
-| `se_list_edges` | Body/feature edges with ids, geometry, end points, circle centers; filters for picking edges |
-| `se_screenshot` | Image of a part/assembly (named view, cropped) or a draft sheet. Captures Solid Edge's viewport (the user's camera is restored), or, while Solid Edge is minimized, renders the model offscreen; works either way |
+| `se_run_python` | Run Python on the COM thread with `app`/`doc` bound, for anything not covered by the tools |
+| `se_help` | Detailed guidance by topic: modelling, assembly, drawing, scripting, toolsets |
 
-### Documents
+### Part (`part`)
 
 | Tool | What it does |
 |---|---|
-| `se_new_document` | New part / sheet metal / assembly / draft (optionally from a template) |
-| `se_open_document`, `se_activate_document` | Open a file; bring a document to the front |
-| `se_save_document` | Save, or Save As to a native path (won't overwrite without `overwrite=true`) |
-| `se_export` | Copy to STEP, IGES, Parasolid, JT, STL, 3MF, PDF, DXF/DWG, images… (by extension) |
-| `se_close_document` | Close; refuses unsaved changes unless `save` or `discard_changes` is given |
-| `se_set_properties` | Set file properties by name: Title, Author, Document Number, Revision, … or custom ones (drawing title blocks show them) |
-
-### Part modelling
-
-| Tool | What it does |
-|---|---|
-| `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all. Rectangles, circles and slots get driving sketch dimensions (named after the shape's `name`), so the part can be resized later with `se_set_variable` |
+| `se_features` | `list` features in PathFinder order with type, status, suppression, ordered/sync; `delete`; `suppress` / unsuppress |
+| `se_part_geometry` | Per body: bounding box, size, volume, face/edge counts, stored physical properties |
+| `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all. Rectangles, circles and slots get driving sketch dimensions (named after the shape's `name`), so the part can be resized later with `se_variables` |
 | `se_revolve` | Same shapes revolved about an axis line in the sketch, add or cut |
-| `se_round`, `se_chamfer` | Fillet / equal-setback chamfer on edges chosen by id or filter (feature, geometry, axis direction, box) |
+| `se_edges` | `list` body/feature edges with ids, geometry, end points, circle centres; `round` / `chamfer` edges chosen by id or filter (feature, geometry, axis direction, box) |
 | `se_hole` | Simple, counterbore, countersink or tapped (ISO metric `M8`…) holes at sketch points on a plane: through-all or blind with drill-point angle; drills into the body automatically, several points become one feature |
 | `se_pattern` | Rectangular (count/spacing along the plane's u and v) or circular (count, angle, center) pattern of features |
 | `se_mirror` | Mirror features about a base plane or a plane offset from it |
-| `se_set_variable` | Edit a dimension or variable with a formula (`"25 mm"`, `"Width/2"`), e.g. a sketch dimension like `plate_width`, or create a user variable |
-| `se_delete_feature`, `se_suppress_feature` | Delete or (un)suppress features |
-| `se_run_python` | Run Python on the COM thread with `app`/`doc` bound, for anything not covered above |
+| `se_list_faces` | Faces of a part or occurrence with ids, outward normals, plane offsets, cylinder axes/radii (assembly coordinates for occurrences; parts inside subassemblies by path `sub.asm:1/plate.par:1`); filter by geometry, normal, radius. Also in `assembly` |
+| `se_physical_properties` | Mass, volume, area, centre of gravity, inertia (about the origin, principal) of a part or assembly; sets a part's material from Solid Edge's libraries or a density; lists library materials; flags assembly parts without density. Also in `assembly` |
 
-### Assemblies
+### Assembly (`assembly`)
 
 | Tool | What it does |
 |---|---|
-| `se_place_part` | Place a part/subassembly file at a position and rotation (first one grounded) |
-| `se_move_occurrence` | Absolute position/rotation, or relative translation |
-| `se_ground_occurrence`, `se_delete_occurrence` | Ground/unground; remove an occurrence |
-| `se_list_faces` | Faces of a part or occurrence with ids, outward normals, plane offsets, cylinder axes/radii (assembly coordinates for occurrences; parts inside subassemblies by path `sub.asm:1/plate.par:1`); filter by geometry, normal, radius |
-| `se_add_relation` | Mate / align planar faces or reference planes (with offset), axial-align cylinders, angle between planes, tangent (cylinder on a face), centre plane (a face, or the middle of a pair, centred between a pair), gear (ratio or teeth) and rigid sets; elements may be on parts inside subassemblies; the second occurrence moves and is ungrounded; unsolvable relations are rolled back |
-| `se_list_relations`, `se_delete_relation` | Relations with occurrences, offsets, angles and solve status; delete by index |
+| `se_occurrences` | `list` the component tree (files, transforms, BOM flags); `place` a part/subassembly file at a position and rotation (first one grounded); `move` (absolute or relative); `ground` / unground; `delete` |
+| `se_relations` | `add` mate / align planar faces or reference planes (with offset), axial-align cylinders, angle between planes, tangent (cylinder on a face), centre plane (a face, or the middle of a pair, centred between a pair), gear (ratio or teeth) and rigid sets; elements may be on parts inside subassemblies; the second occurrence moves and is ungrounded; unsolvable relations are rolled back. `list` with offsets, angles and solve status; `delete` by index |
 | `se_check_interference` | Whole assembly, or occurrences against the others / the visible ones / a list / each other (parts inside subassemblies by path): status, interfering pairs, interference volume and centre |
 | `se_assembly_pattern` | Copy occurrences along a part's feature pattern (pins into every hole) or onto other occurrences of a part, or along a curve of lines and arcs at fixed spacing; list; delete with its copies (and the curve's sketch) |
 | `se_measure` | Minimum distance (clearance) between two occurrences, faces or planes, with the closest points; subassemblies measured part by part |
 
-### Physical properties
-
-| Tool | What it does |
-|---|---|
-| `se_physical_properties` | Mass, volume, area, centre of gravity, inertia (about the origin, principal) of a part or assembly; sets a part's material from Solid Edge's libraries or a density; lists library materials; flags assembly parts without density |
-
-### Drawings
+### Drawing (`drawing`)
 
 | Tool | What it does |
 |---|---|
 | `se_create_drawing` | New draft of a saved part/assembly: standard views (default front, top, right, iso) projected for the template's standard, laid out clear of the title block, at the largest ISO scale that fits; optional model dimensions and centre marks/lines |
-| `se_drawing_info` | Sheets (size, background), views (orientation, scale, position/box in paper mm, model, source view, cutting lines), dimensions and parts lists |
-| `se_add_drawing_view` | Base view (model + orientation), projected view (parent + orientation/fold), detail view (parent + center + radius; independent, so it can be dimensioned) or section view (parent + cutting line, straight or stepped, labelled A-A, B-B…, placed in line with the parent for the projection standard; aligned (angled segments unrolled) or section-only) |
-| `se_edit_drawing_view`, `se_delete_drawing_view` | Move, rescale (projected children follow), caption, add/remove broken-out sections; delete (a section view with its cutting line) |
-| `se_update_drawing_views` | Update out-of-date views after model changes |
+| `se_drawing_info` | Sheets (size, background), views (orientation, scale, position/box in paper mm, model, source view, cutting lines), dimensions, parts lists and hole tables |
+| `se_drawing_view` | `add` a base view (model + orientation), projected view (parent + orientation/fold), detail view (parent + center + radius; independent, so it can be dimensioned) or section view (parent + cutting line, straight or stepped, labelled A-A, B-B…, placed in line with the parent for the projection standard; aligned or section-only); `edit` (move, rescale with projected children following, caption, add/remove broken-out sections); `delete` (a section view with its cutting line); `update` out-of-date views after model changes |
 | `se_list_view_geometry` | A view's lines/circles/arcs with ids, sheet positions and model sizes |
-| `se_add_dimension`, `se_delete_dimension` | Overall width/height, length, diameter, radius, distance (horizontal/vertical/aligned), placed outside the view; centre marks/lines, centre marks on chosen circles, hole callouts (Solid Edge's hole text, laid out outside the view); the model's own dimensions |
+| `se_dimension` | `add` overall width/height, length, diameter, radius, distance (horizontal/vertical/aligned), placed outside the view; centre marks/lines, centre marks on chosen circles, hole callouts (Solid Edge's hole text, laid out outside the view); the model's own dimensions. `delete` by index |
 | `se_parts_list` | Parts list (BOM) for the assembly in a view, with item balloons laid out around the view; saved settings, columns, item numbering, balloons on other views; edit, delete |
 | `se_hole_table` | Hole table for a view's holes or chosen ones, origin at a hole or corner, placed clear of the views; delete |
 | `se_sheet` | Add, resize, rename or activate sheets (applies the matching title-block background) |
 
-Export drawings with `se_export` to `.pdf`, `.dxf` or `.dwg`.
+Export drawings with `se_document` action `export` to `.pdf`, `.dxf` or `.dwg`.
+
+Version 0.12 merged the earlier single-purpose tools into these (for example `se_place_part` became
+`se_occurrences` action `place`, `se_add_relation` became `se_relations` action `add`); see the
+[roadmap](roadmap.md) for the full mapping.
 
 Sketch planes (`plane`): `top` / `front` / `right` (plus a parallel `offset`), a reference plane name, or a planar
 face of the body: `face:+z` is the outermost face pointing +Z (also `-z`, `+x`, `-x`, `+y`, `-y`), `face:<id>` a
@@ -118,7 +112,7 @@ active document. Values are SI (meters, radians, kg) with formatted display-unit
   scratch documents).
 
 The mirrored Siemens SDK help (`docs/sdk-2022/`) is not committed. See [docs/SOURCES.md](docs/SOURCES.md) for how
-to regenerate it locally. Without it the server still works; `se_api_describe` then returns type-library
+to regenerate it locally. Without it the server still works; `se_api` action `describe` then returns type-library
 signatures only, without remarks and examples.
 
 ## Setup
@@ -146,12 +140,13 @@ that Solid Edge still responds and that nothing was left open, and exits with th
 Or run a suite on its own:
 
 ```powershell
+.\.venv\Scripts\python tests\test_tools.py              # tool sets and argument checks, no Solid Edge needed
 .\.venv\Scripts\python tests\test_live.py               # read-only tools, in-process MCP client
 .\.venv\Scripts\python tests\test_live.py --stdio       # same, launching the server as a subprocess
 .\.venv\Scripts\python tests\test_modeling.py --stdio   # builds a bracket in a NEW part, checks volumes, closes it
 .\.venv\Scripts\python tests\test_features.py --stdio   # holes, patterns, mirror on a NEW plate, exact volumes, closes it
 .\.venv\Scripts\python tests\test_faces.py --stdio      # features on all six faces + an inclined face, associativity
-.\.venv\Scripts\python tests\test_sketch_dims.py --stdio # named sketch dimensions, resized via se_set_variable
+.\.venv\Scripts\python tests\test_sketch_dims.py --stdio # named sketch dimensions, resized via se_variables
 .\.venv\Scripts\python tests\test_real_files.py --stdio # read-only tools on 17 Siemens training files (see its docstring)
 .\.venv\Scripts\python tests\test_assembly.py --stdio   # plate + pins in %TEMP%\se_mcp_asm_test, mates, closes it
 .\.venv\Scripts\python tests\test_assembly_advanced.py --stdio # interference, patterns, subassembly faces, angle/tangent
