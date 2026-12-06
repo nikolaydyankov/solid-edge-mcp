@@ -119,6 +119,8 @@ active document. Values are SI (meters, radians, kg) with formatted display-unit
 - [`tools/`](tools/): scripts that generate the reference docs (`dump_typelibs.py`, `crawl_sdk.py`).
 - [`tests/`](tests/): live tests (read-only smoke test, and modelling, hole/pattern, assembly and drawing tests on
   scratch documents).
+- [`evals/`](evals/full-eval.md): an agent-run evaluation: a prompt that has an agent build a nine-part product,
+  an assembly and two drawings with every tool, check the results and report bugs and inconsistencies.
 
 The mirrored Siemens SDK help (`docs/sdk-2022/`) is not committed. See [docs/SOURCES.md](docs/SOURCES.md) for how
 to regenerate it locally. Without it the server still works; `se_api` action `describe` then returns type-library
@@ -172,6 +174,14 @@ Or run a suite on its own:
 
 `test_modeling.py` never touches your open documents: `--keep` leaves its part open, and `--out DIR` sets where the
 screenshot and STEP export go (default `%TEMP%`).
+
+### Agent evaluation
+
+[`evals/full-eval.md`](evals/full-eval.md) is a prompt for a periodic end-to-end evaluation. Give it to an agent
+that has this server connected, with Solid Edge running: "Run the evaluation in `evals/full-eval.md`". The agent
+works from the tool descriptions alone, checks about a hundred steps against analytic values
+(`evals/expected_values.py`), covers every tool and action, and writes a scored report with findings to
+`evals/reports/`. It takes one to two hours and only touches documents it creates.
 
 ## Design
 
