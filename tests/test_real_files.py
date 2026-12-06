@@ -124,10 +124,10 @@ async def main(stdio: bool, root: str, files: list[str], out_dir: str) -> int:
             if kind == "draft":
                 await call("se_drawing_info", D, check=lambda r: f"{len(r['sheets'])} sheet(s), "
                            f"{sum(len(s['views']) for s in r['sheets'])} view(s)", label="drawing info")
-                await call("se_screenshot", {**D, "save_to": base + ".png"},
+                await call("se_screenshot", {**D, "overwrite": True, "save_to": base + ".png"},
                            check=lambda r: expect(r["bytes"] > 5000, r), label="screenshot")
             else:
-                await call("se_screenshot", {**D, "view": "iso", "save_to": base + ".png"},
+                await call("se_screenshot", {**D, "view": "iso", "overwrite": True, "save_to": base + ".png"},
                            check=lambda r: expect(r["bytes"] > 1000, r) or r["renderer"], label="screenshot (auto)")
                 hidden = kind == "assembly" and occ and all(x.get("visible") is False for x in occ["occurrences"])
                 if hidden:
@@ -135,7 +135,7 @@ async def main(stdio: bool, root: str, files: list[str], out_dir: str) -> int:
                                check=lambda t: expect("hidden" in t, t), label="model render explains hidden parts")
                 else:
                     await call("se_screenshot", {**D, "view": "iso", "renderer": "model",
-                                                 "save_to": base + ".model.png"},
+                                                 "overwrite": True, "save_to": base + ".model.png"},
                                check=lambda r: expect(r["triangles"] > 0, r) or
                                f"{r['triangles']} triangles in {r['seconds']} s", label="screenshot (model)")
             await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close (discard)")

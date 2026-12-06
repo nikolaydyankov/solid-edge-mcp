@@ -18,7 +18,7 @@ from pydantic import Field
 from solid_edge_mcp import __version__, api_docs, asm_ops, doc_ops, draft_ops, edit_ops, feature_ops
 from solid_edge_mcp import inspect_ops as ops
 from solid_edge_mcp import model_ops, phys_ops, shape_ops, sync_ops
-from solid_edge_mcp.com_worker import SolidEdgeNotRunning, get_worker
+from solid_edge_mcp.com_worker import error_text, get_worker
 
 log = logging.getLogger("solid_edge_mcp")
 
@@ -175,20 +175,6 @@ def tool(*groups: str, annotations: ToolAnnotations):
     return deco
 
 
-def _error_text(e: BaseException) -> str:
-    """Readable message for the model; pywin32 com_error tuples become 'COM error 0x...: text: detail'."""
-    if isinstance(e, SolidEdgeNotRunning):
-        return str(e)
-    args = getattr(e, "args", ())
-    if len(args) >= 3 and isinstance(args[0], int):
-        hr, text, excep = args[0], args[1], args[2]
-        detail = ""
-        if isinstance(excep, tuple) and len(excep) > 2 and excep[2]:
-            detail = f": {excep[2]}"
-        return f"COM error {hr & 0xFFFFFFFF:#010x} {text}{detail}"
-    return f"{type(e).__name__}: {e}"
-
-
 def _call(fn) -> Any:
     # Local single-user server: report every failure's reason to the model as a ToolError
     # (MCPServer hides the text of any other exception type).
@@ -196,7 +182,7 @@ def _call(fn) -> Any:
         return get_worker().call(fn)
     except Exception as e:  # noqa: BLE001
         log.debug("tool failed", exc_info=True)
-        raise ToolError(_error_text(e)) from e
+        raise ToolError(error_text(e)) from e
 
 
 def _need(action: str, **values: Any) -> None:
@@ -224,7 +210,7 @@ def se_status(start: bool = False, selection: bool = False) -> dict[str, Any]:
         try:
             get_worker().connect(start_if_needed=True)
         except Exception as e:  # noqa: BLE001
-            raise ToolError(_error_text(e)) from e
+            raise ToolError(error_text(e)) from e
     result = _call(ops.status)
     if selection:
         result["selection"] = _call(ops.selection)
@@ -303,8 +289,8 @@ def se_variables(action: Literal["list", "set"] = "list",
                  kind: Literal["both", "dimensions", "variables"] = "both",
                  document: str | None = None) -> dict[str, Any]:
     """Variable table. list: dimensions and user variables with SI value, display value, formula and units.
-    set: change a dimension or variable (e.g. a sketch dimension like plate_width); the model recomputes and the
-    new body size is returned for parts."""
+    set: change a dimension or variable by its exact name (e.g. a sketch dimension like plate_width); the model
+    recomputes and the new body size is returned for parts. A change that makes features fail is undone."""
     if action == "set":
         _need(action, name=name, value=value)
         return _call(lambda app: model_ops.set_variable(app, document, name, value, create))
@@ -339,21 +325,22 @@ def se_physical_properties(document: str | None = None, material: str | None = N
                                                           units=units))
 
 
-@tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True,
+# not read-only: save_to writes a file, and a window capture briefly changes the view
+@tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True,
                                   open_world_hint=False))
 def se_screenshot(document: str | None = None,
                   view: Literal["current", "iso", "top", "front", "right", "left", "back", "bottom", "dimetric",
                                 "trimetric"] = "iso",
-                  fit: bool = True, max_size: int = 1024, save_to: str | None = None,
+                  fit: bool = True, max_size: int = 1024, save_to: str | None = None, overwrite: bool = False,
                   sheet: SheetRef = None,
                   renderer: Literal["auto", "window", "model"] = "auto") -> list[Image | TextContent]:
     """Image of a document, cropped. Parts/assemblies: renderer "window" captures Solid Edge's viewport in a named
     view (the user's camera is restored afterwards); "model" draws the exported geometry offscreen (flat shading,
     one colour per part file; works while Solid Edge is minimized); "auto" uses the window and falls back to
     "model" when Solid Edge is minimized. Drafts: the whole sheet (sheet selects a sheet). save_to (absolute .png
-    path) also writes the image to disk."""
-    png, meta = _call(lambda app: doc_ops.screenshot(app, document, view, fit, max_size, True, save_to, sheet,
-                                                     renderer))
+    path) also writes the image to disk; overwrite replaces an existing file."""
+    png, meta = _call(lambda app: doc_ops.screenshot(app, document, view, fit, max_size, save_to=save_to,
+                                                     sheet=sheet, renderer=renderer, overwrite=overwrite))
     return [Image(data=png, format="png"), TextContent(type="text", text=json.dumps(meta))]
 
 
@@ -1052,12 +1039,14 @@ def se_hole_table(view: ViewName | None = None, action: Literal["add", "delete"]
 
 @tool("drawing", annotations=WRITE)
 def se_sheet(action: Literal["add", "edit"], sheet: SheetRef = None, name: str | None = None,
-             size: SheetSize | None = None, activate: bool = True, document: str | None = None) -> dict[str, Any]:
+             size: SheetSize | None = None, activate: bool | None = None,
+             document: str | None = None) -> dict[str, Any]:
     """Add a working sheet (optional name/size), or edit one (resize, rename, activate). The template's matching
-    background (border + title block, e.g. "A3-Sheet") is applied when resizing."""
+    background (border + title block, e.g. "A3-Sheet") is applied when resizing. activate defaults to true for
+    add, false for edit."""
     if action == "add":
-        return _call(lambda app: draft_ops.add_sheet(app, document, name, size, activate))
-    return _call(lambda app: draft_ops.set_sheet(app, document, sheet, size, name, activate))
+        return _call(lambda app: draft_ops.add_sheet(app, document, name, size, activate is not False))
+    return _call(lambda app: draft_ops.set_sheet(app, document, sheet, size, name, bool(activate)))
 
 
 # ================================================================ compact schemas

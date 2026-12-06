@@ -255,7 +255,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    check=lambda r: volume(PI * 1 * 2 * PI * 5 * 3, 0.2)(r) or expect(
                        r["modeling_mode"] == "synchronous", r), label="sync base helix (coil)")
         await call("se_screenshot", {**D, "view": "iso", "renderer": "model",
-                                     "save_to": os.path.join(out_dir, "sync_coil.png")}, label="screenshot")
+                                     "overwrite": True, "save_to": os.path.join(out_dir, "sync_coil.png")}, label="screenshot")
         if not keep:
             for name in docs:
                 await call("se_document", {"action": "close", "document": name, "discard_changes": True},

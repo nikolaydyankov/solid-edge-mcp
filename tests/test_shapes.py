@@ -217,7 +217,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             {"plane": "top", "shapes": [{"type": "circle", "center": [0, 0], "radius": 3}]}]}, expect_error=True,
                    label="sweep without path refused")
         await call("se_screenshot", {**D, "view": "iso", "renderer": "model",
-                                     "save_to": os.path.join(out_dir, "sweep.png")}, label="screenshot")
+                                     "overwrite": True, "save_to": os.path.join(out_dir, "sweep.png")}, label="screenshot")
         if not keep:
             for name in docs:
                 await call("se_document", {"action": "close", "document": name, "discard_changes": True},

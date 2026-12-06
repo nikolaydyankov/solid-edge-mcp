@@ -112,6 +112,20 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   spacing_u/v; circular count, angle_deg) and `edit_sketch` redraws an extrude's or cut's sketch (also on faces;
   the old sketch comes back when features fail). Fix: lofts between two polygons failed (origins went over as a
   2D array). Tests: `tests/test_sync.py`, `tests/test_part_extras.py`, `tests/test_shapes.py`.
+- [x] **v0.14.1 Code review fixes (behaviour)** — a call that Solid Edge doesn't finish no longer wedges the
+  server: every call is watched for new dialog boxes (`dialogs.py`), the caller gets the box's text and buttons
+  after 20 s (`SE_MCP_DIALOG_TIMEOUT`) or a timeout explanation after 300 s (`SE_MCP_CALL_TIMEOUT`), later calls
+  fail at once while the blocked one is still running, and queued calls are dropped instead of running later.
+  OK-only boxes are acknowledged in every write operation (not only synchronous edits) and their text is
+  returned. `se_variables` set needs one exact name (a wildcard used to edit the first match) and undoes a change
+  that makes features fail; `se_features` delete / suppress name the features that fail as a result.
+  `se_screenshot` writes only `.png` files and replaces an existing one only with `overwrite`, and is no longer
+  marked read-only; screenshots and `se_sheet` edit leave the active document and sheet as they were. A refused
+  `edit_sketch` now really restores a centred rectangle (its construction diagonal was redrawn as an ordinary
+  line, which left the feature failed) and says so when the old sketch can't be put back. Tests:
+  `tests/test_worker.py` (no Solid Edge needed), `tests/test_part_extras.py`, `tests/test_draft.py`.
+  Still open from the review: shared helpers and circular imports, duplicated logic, long positional argument
+  lists, no linter or offline unit tests for the pure logic.
 
 ## Next
 

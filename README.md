@@ -39,8 +39,8 @@ is 25k–33k characters. This matters most for clients that send every tool's sc
 | `se_document` | `new` (part / sheet metal / assembly / draft, optional template; parts ordered or synchronous), `open`, `activate`, `save` (in place or Save As; won't overwrite without `overwrite=true`), `close` (refuses unsaved changes unless `save` or `discard_changes`), `export` (STEP, IGES, Parasolid, JT, STL, 3MF, PDF, DXF/DWG, images… by extension) |
 | `se_document_info` | Type, path, dirty flag, counts (features/volume, occurrences, sheets…) |
 | `se_properties` | `list` file properties by property set; `set` them by name: Title, Author, Document Number, Revision, … or custom ones (drawing title blocks show them) |
-| `se_variables` | `list` the variable table (dimensions + user variables, SI and display values, formulas); `set` a dimension or variable with a formula (`"25 mm"`, `"Width/2"`), e.g. a sketch dimension like `plate_width`, or create a user variable |
-| `se_screenshot` | Image of a part/assembly (named view, cropped) or a draft sheet. Captures Solid Edge's viewport (the user's camera is restored), or, while Solid Edge is minimized, renders the model offscreen |
+| `se_variables` | `list` the variable table (dimensions + user variables, SI and display values, formulas); `set` a dimension or variable (exact name) with a formula (`"25 mm"`, `"Width/2"`), e.g. a sketch dimension like `plate_width`, or create a user variable; a change that makes features fail is undone |
+| `se_screenshot` | Image of a part/assembly (named view, cropped) or a draft sheet. Captures Solid Edge's viewport (the user's camera is restored), or, while Solid Edge is minimized, renders the model offscreen. The active document and sheet stay as they were. `save_to` writes a `.png` (an existing file only with `overwrite`) |
 | `se_api` | `search` the 2026 COM API (types, members, enum values); `describe` a type/member/enum: signature, enum values, SDK remarks and VB.NET/C# example |
 | `se_inspect` | Read-only object explorer over any dotted path (`ActiveDocument.Models.Item(1).Body`) |
 | `se_run_python` | Run Python on the COM thread with `app`/`doc` bound, for anything not covered by the tools |
@@ -50,7 +50,7 @@ is 25k–33k characters. This matters most for clients that send every tool's sc
 
 | Tool | What it does |
 |---|---|
-| `se_features` | Works on any part, also ones not built with these tools. `list` features in PathFinder order with type, status, suppression, ordered/sync; `info` on one feature: extent, parameters, its own and its sketch's dimensions (variable names for `se_variables`); `edit` an extrude/cut (distance, direction, through all), revolve angle, hole depth, round radius, chamfer setback, shell/rib thickness, draft angle or pattern counts/spacing (undone if it makes features fail); `edit_sketch` redraws an extrude's or cut's sketch with new shapes (restored if features fail); `rename`; `reorder` before/after another feature; `rollback` to a feature (new features go in after it) and forward again; `delete`; `suppress` / unsuppress; `mode` shows or switches ordered / synchronous modelling |
+| `se_features` | Works on any part, also ones not built with these tools. `list` features in PathFinder order with type, status, suppression, ordered/sync; `info` on one feature: extent, parameters, its own and its sketch's dimensions (variable names for `se_variables`); `edit` an extrude/cut (distance, direction, through all), revolve angle, hole depth, round radius, chamfer setback, shell/rib thickness, draft angle or pattern counts/spacing (undone if it makes features fail); `edit_sketch` redraws an extrude's or cut's sketch with new shapes (restored if features fail); `rename`; `reorder` before/after another feature; `rollback` to a feature (new features go in after it) and forward again; `delete`; `suppress` / unsuppress (both name the features that fail as a result); `mode` shows or switches ordered / synchronous modelling |
 | `se_part_geometry` | Per body: bounding box, size, volume, face/edge counts, stored physical properties |
 | `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all; `thin_wall` makes a tube-like wall inside the outline. Rectangles, circles and slots get driving sketch dimensions (named after the shape's `name`), so the part can be resized later with `se_variables`; in a synchronous part they become 3D dimensions |
 | `se_revolve` | Same shapes revolved about an axis line in the sketch, add or cut |
@@ -85,7 +85,7 @@ is 25k–33k characters. This matters most for clients that send every tool's sc
 | `se_dimension` | `add` overall width/height, length, diameter, radius, distance (horizontal/vertical/aligned), placed outside the view; centre marks/lines, centre marks on chosen circles, hole callouts (Solid Edge's hole text, laid out outside the view); the model's own dimensions. `delete` by index |
 | `se_parts_list` | Parts list (BOM) for the assembly in a view, with item balloons laid out around the view; saved settings, columns, item numbering, balloons on other views; edit, delete |
 | `se_hole_table` | Hole table for a view's holes or chosen ones, origin at a hole or corner, placed clear of the views; delete |
-| `se_sheet` | Add, resize, rename or activate sheets (applies the matching title-block background) |
+| `se_sheet` | Add, resize, rename or activate sheets (applies the matching title-block background); editing a sheet doesn't make it the active one unless asked |
 
 Export drawings with `se_document` action `export` to `.pdf`, `.dxf` or `.dwg`.
 
@@ -152,6 +152,7 @@ Or run a suite on its own:
 
 ```powershell
 .\.venv\Scripts\python tests\test_tools.py              # tool sets and argument checks, no Solid Edge needed
+.\.venv\Scripts\python tests\test_worker.py             # stuck calls, dialog boxes, error texts; no Solid Edge needed
 .\.venv\Scripts\python tests\test_live.py               # read-only tools, in-process MCP client
 .\.venv\Scripts\python tests\test_live.py --stdio       # same, launching the server as a subprocess
 .\.venv\Scripts\python tests\test_modeling.py --stdio   # builds a bracket in a NEW part, checks volumes, closes it
@@ -175,6 +176,22 @@ Or run a suite on its own:
 `test_modeling.py` never touches your open documents: `--keep` leaves its part open, and `--out DIR` sets where the
 screenshot and STEP export go (default `%TEMP%`).
 
+## When Solid Edge doesn't answer
+
+A COM call waits for as long as Solid Edge shows a dialog box, and nothing can interrupt it. The server handles
+this in three ways:
+
+* Inside a write operation, a message box whose only button is OK (for example "The requested modification cannot
+  be made") is acknowledged and its text becomes the tool's error (or `solid_edge_messages` in the result).
+* Any other box that appears during a call (a Yes/No question, or any box during a read) is left for you to answer.
+  After 20 s the tool call fails with the box's text and buttons instead of hanging.
+* While that call is still blocked, further tool calls fail at once with the same explanation; calls that were
+  waiting in the queue are dropped, so nothing runs later unasked. Answer the dialog in Solid Edge and retry.
+
+`SE_MCP_DIALOG_TIMEOUT` (seconds, default 20, 0 = off) sets how long a dialog may block a call before it is
+reported; `SE_MCP_CALL_TIMEOUT` (default 300) is the limit for one call without a dialog. Boxes that were already
+open before a call are never touched.
+
 ### Agent evaluation
 
 [`evals/full-eval.md`](evals/full-eval.md) is a prompt for a periodic end-to-end evaluation. Give it to an agent
@@ -186,7 +203,10 @@ works from the tool descriptions alone, checks about a hundred steps against ana
 ## Design
 
 * [`com_worker.py`](src/solid_edge_mcp/com_worker.py) — one STA thread owns the COM connection; tool calls are
-  queued to it (Solid Edge proxies can't be shared across threads). Reconnects if Solid Edge restarts.
+  queued to it (Solid Edge proxies can't be shared across threads). Reconnects if Solid Edge restarts, and reports
+  a call that Solid Edge doesn't finish (see above) instead of hanging.
+* [`dialogs.py`](src/solid_edge_mcp/dialogs.py) — finds the Solid Edge process's dialog boxes through Win32 (works
+  while COM is blocked); the guard that acknowledges OK-only boxes during write operations.
 * [`message_filter.py`](src/solid_edge_mcp/message_filter.py) — an OLE `IMessageFilter` (ctypes) so calls that
   Solid Edge rejects while busy are retried by COM instead of failing.
 * [`inspect_ops.py`](src/solid_edge_mcp/inspect_ops.py) — the read-only operations.
@@ -203,7 +223,7 @@ works from the tool descriptions alone, checks about a hundred steps against ana
 * [`edit_ops.py`](src/solid_edge_mcp/edit_ops.py) — editing existing features: extents, sizes, pattern layouts,
   sketch redraws, rename, reorder, roll back.
 * [`sync_ops.py`](src/solid_edge_mcp/sync_ops.py) — synchronous modelling: mode, 3D dimensions, face moves /
-  rotations / radii / deletes, and a guard that clicks away the modal boxes a failed sync edit opens.
+  rotations / radii / deletes.
 * [`asm_ops.py`](src/solid_edge_mcp/asm_ops.py) — occurrences, faces in assembly coordinates, relations.
 * [`draft_ops.py`](src/solid_edge_mcp/draft_ops.py) — drawings: view layout and auto-scale, projection detection,
   view geometry, dimensions. Draft screenshots render a temporary PDF export (pypdfium2), so they work while

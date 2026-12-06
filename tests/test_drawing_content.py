@@ -147,7 +147,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             [px(-8), py(60)], [px(40), py(60)], [px(40), py(40)], [px(128), py(40)]]},
             check=lambda r: section_ok(r, top["name"], "D"), label="stepped section")
         await call("se_drawing_info", A, check=layout_ok, label="layout after 4 sections")
-        await call("se_screenshot", {**A, "save_to": os.path.join(out_dir, "sections.png")}, label="screenshot")
+        await call("se_screenshot", {**A, "overwrite": True, "save_to": os.path.join(out_dir, "sections.png")}, label="screenshot")
         await call("se_drawing_view", {"action": "delete", **A, "view": stepped["view"]["name"]},
                    check=lambda r: expect(r["deleted"] == stepped["view"]["name"], r), label="delete stepped section")
         await call("se_drawing_info", A, check=lambda r: expect(
@@ -205,7 +205,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    label="unknown standard property rejected")
         await call("se_properties", {"action": "set", **A, "properties": {"Title": None}}, expect_error=True,
                    label="standard property cannot be deleted")
-        await call("se_screenshot", {**A, "save_to": os.path.join(out_dir, "title_block.png")},
+        await call("se_screenshot", {**A, "overwrite": True, "save_to": os.path.join(out_dir, "title_block.png")},
                    label="screenshot (title block)")
 
         # ---- assembly drawing: parts list + balloons
@@ -235,7 +235,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_drawing_info", B, check=lambda r: expect(len(r["parts_lists"]) == 1 and
                                                                 r["sheets"][0]["balloons"] == 2, r),
                    label="drawing info lists it")
-        await call("se_screenshot", {**B, "save_to": os.path.join(out_dir, "parts_list.png")},
+        await call("se_screenshot", {**B, "overwrite": True, "save_to": os.path.join(out_dir, "parts_list.png")},
                    label="screenshot (parts list)")
         await call("se_parts_list", {**B, "action": "delete"}, expect_error=True, label="delete needs an index")
         await call("se_parts_list", {**B, "action": "delete", "index": 1},

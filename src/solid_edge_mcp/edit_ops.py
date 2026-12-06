@@ -28,10 +28,11 @@ from win32com.client import dynamic
 
 from solid_edge_mcp import sketch_dims
 from solid_edge_mcp.inspect_ops import com_type, fmt, items, safe
-from solid_edge_mcp.model_ops import (ARC_END, ARC_START, FEATURE_OK, LINE_END, LINE_START, PROFILE_ALLOW_NESTED,
-                                      PROFILE_CLOSED, SIDE, FaceFrame, _cross, _feature_by_name, _part, _scale,
-                                      _status_name, _vec, body_summary, draw_shapes, drawing_view, quiet,
-                                      resolve_plane)
+from solid_edge_mcp.com_worker import error_text
+from solid_edge_mcp.model_ops import (ARC_END, ARC_START, FEATURE_FAILED, FEATURE_OK, LINE_END, LINE_START,
+                                      PROFILE_ALLOW_NESTED, PROFILE_CLOSED, SIDE, FaceFrame, _cross,
+                                      _feature_by_name, _part, _scale, _status_name, _vec, body_summary,
+                                      draw_shapes, drawing_view, failed_features, quiet, resolve_plane)
 from solid_edge_mcp.sync_ops import feature_is_sync
 
 IG_FINITE, IG_THROUGH_ALL, IG_360, IG_BOTH = 13, 16, 17, 6
@@ -39,7 +40,6 @@ EXTENT_NAMES = {13: "finite", 14: "to_next", 15: "from_to", 16: "through_all", 1
 SIDE_NAMES = {1: "reverse", 2: "normal", 3: "symmetric", 6: "symmetric"}
 EXTRUDES = ("ExtrudedProtrusion", "ExtrudedCutout")
 REVOLVES = ("RevolvedProtrusion", "RevolvedCutout")
-FAILED = 1216476311
 ROLLED_BACK = 1216476314
 
 
@@ -214,11 +214,6 @@ def feature_info(app, document, name: str, units: str = "mm") -> dict:
     return out
 
 
-def _failures(d) -> list[dict]:
-    return [{"feature": safe(f, "Name"), "status": _status_name(safe(f, "Status"))}
-            for _, f in items(d.DesignEdgebarFeatures) if safe(f, "Status") == FAILED]
-
-
 def _apply_extent(f, t, side, value):
     f.ApplyDirection1Extent(t, side, value, None, 0)
 
@@ -257,7 +252,7 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
     for k, v in (("distance", distance), ("size", size), ("spacing_u", spacing_u), ("spacing_v", spacing_v)):
         if v is not None and v <= 0:
             raise ValueError(f"{k} must be > 0")
-    before = {x["feature"] for x in _failures(d)}
+    before = {x["feature"] for x in failed_features(d)}
 
     if ctype in EXTRUDES or ctype in REVOLVES:
         old = f.GetDirection1Extent()
@@ -310,8 +305,8 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
     with quiet(app):
         apply()
         status = safe(f, "Status")
-        new_fail = [x for x in _failures(d) if x["feature"] not in before]
-        if status == FAILED or new_fail:
+        new_fail = [x for x in failed_features(d) if x["feature"] not in before]
+        if status == FEATURE_FAILED or new_fail:
             try:
                 revert()
             except Exception:  # noqa: BLE001
@@ -406,18 +401,26 @@ def _profile_frame(pr):
     return FaceFrame({"_normal": n, "_point": o, "id": None}, _PlaneStub(o, n, u), 0.0)
 
 
+def _is_construction(pr, el) -> bool:
+    try:
+        return bool(pr.IsConstructionElement(el))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _geometry(pr) -> dict:
-    """The profile's lines, arcs and circles in its native 2D coordinates (to restore them)."""
+    """The profile's lines, arcs and circles in its native 2D coordinates, each with its construction flag (to
+    restore them)."""
     g = {"lines": [], "arcs": [], "circles": []}
     for _, ln in items(pr.Lines2d):
-        g["lines"].append((tuple(ln.GetStartPoint()), tuple(ln.GetEndPoint())))
+        g["lines"].append((tuple(ln.GetStartPoint()), tuple(ln.GetEndPoint()), _is_construction(pr, ln)))
     for _, a in items(pr.Arcs2d):
         st, en = tuple(a.GetStartPoint()), tuple(a.GetEndPoint())
         if (safe(a, "SweepAngle") or 0.0) < 0:
             st, en = en, st
-        g["arcs"].append((tuple(a.GetCenterPoint()), st, en))
+        g["arcs"].append((tuple(a.GetCenterPoint()), st, en, _is_construction(pr, a)))
     for _, c in items(pr.Circles2d):
-        g["circles"].append((tuple(c.GetCenterPoint()), c.Radius))
+        g["circles"].append((tuple(c.GetCenterPoint()), c.Radius, _is_construction(pr, c)))
     return g
 
 
@@ -434,16 +437,22 @@ def _clear(pr):
 
 
 def _restore(pr, g: dict):
-    """Redraw saved geometry and connect end points that meet (the old dimensions are not restored)."""
+    """Redraw saved geometry (construction elements as construction again: as ordinary lines they would cross the
+    outline and make the profile invalid) and connect end points that meet. The old dimensions are not restored."""
     ends = []
-    for a, b in g["lines"]:
-        ln = pr.Lines2d.AddBy2Points(*a, *b)
+
+    def made(el, construction):
+        if construction:
+            pr.ToggleConstruction(el)
+        return el
+    for a, b, cons in g["lines"]:
+        ln = made(pr.Lines2d.AddBy2Points(*a, *b), cons)
         ends += [(ln, LINE_START, a), (ln, LINE_END, b)]
-    for c, a, b in g["arcs"]:
-        arc = pr.Arcs2d.AddByCenterStartEnd(*c, *a, *b)
+    for c, a, b, cons in g["arcs"]:
+        arc = made(pr.Arcs2d.AddByCenterStartEnd(*c, *a, *b), cons)
         ends += [(arc, ARC_START, a), (arc, ARC_END, b)]
-    for c, r in g["circles"]:
-        pr.Circles2d.AddByCenterRadius(*c, r)
+    for c, r, cons in g["circles"]:
+        made(pr.Circles2d.AddByCenterRadius(*c, r), cons)
     for i, (o1, k1, p1) in enumerate(ends):
         for o2, k2, p2 in ends[i + 1:]:
             if o1 is not o2 and abs(p1[0] - p2[0]) < 1e-9 and abs(p1[1] - p2[1]) < 1e-9:
@@ -451,6 +460,24 @@ def _restore(pr, g: dict):
                     pr.Relations2d.AddKeypoint(o1, k1, o2, k2)
                 except Exception:  # noqa: BLE001
                     pass
+
+
+def _put_back(d, f, pr, old: dict, flags: int, failed_before: set) -> str | None:
+    """Put the saved sketch back after a refused redraw. Returns None when the feature is as before, else why not."""
+    why = None
+    try:
+        _clear(pr)
+        _restore(pr, old)
+        st = pr.End(flags)
+        if st != 0:
+            why = f"Profile.End returned {st}"
+    except Exception as e:  # noqa: BLE001
+        why = error_text(e)
+    if why is None:
+        left = [x["feature"] for x in failed_features(d) if x["feature"] not in failed_before]
+        if safe(f, "Status") == FEATURE_FAILED or left:
+            why = f"{left or [safe(f, 'Name')]} still fail"
+    return why
 
 
 def edit_sketch(app, document, name: str, shapes, constrain: bool = True, units: str = "mm") -> dict:
@@ -475,7 +502,7 @@ def edit_sketch(app, document, name: str, shapes, constrain: bool = True, units:
     pr = profs[0]
     fr = _profile_frame(pr)
     old = _geometry(pr)
-    failed_before = {x["feature"] for x in _failures(d)}
+    failed_before = {x["feature"] for x in failed_features(d)}
     flags = PROFILE_CLOSED | PROFILE_ALLOW_NESTED
     with quiet(app):
         _clear(pr)
@@ -487,25 +514,24 @@ def edit_sketch(app, document, name: str, shapes, constrain: bool = True, units:
                 sketch_dims.rollback(sk)
                 st = pr.End(flags)
             if st != 0:
-                raise ValueError(f"The new sketch is not valid (Profile.End returned {st}); the old sketch was "
-                                 "restored. Shapes must be closed loops that don't intersect each other.")
-            new_fail = [x["feature"] for x in _failures(d) if x["feature"] not in failed_before]
-            if safe(f, "Status") == FAILED or new_fail:
-                raise ValueError(f"The new sketch made {new_fail or [name]} fail, so the old sketch was restored "
-                                 "(without its dimensions). A cut must still intersect the body, and later features "
-                                 "may depend on edges of the old shape.")
-        except Exception:
-            _clear(pr)
-            try:
-                _restore(pr, old)
-                pr.End(flags)
-            except Exception:  # noqa: BLE001
-                pass
+                raise ValueError(f"The new sketch is not valid (Profile.End returned {st}): shapes must be closed "
+                                 "loops that don't intersect each other.")
+            new_fail = [x["feature"] for x in failed_features(d) if x["feature"] not in failed_before]
+            if safe(f, "Status") == FEATURE_FAILED or new_fail:
+                raise ValueError(f"The new sketch made {new_fail or [name]} fail: a cut must still intersect the "
+                                 "body, and later features may depend on edges of the old shape.")
+        except Exception as e:
+            why = _put_back(d, f, pr, old, flags, failed_before)
             try:
                 pr.Visible = False
             except Exception:  # noqa: BLE001
                 pass
-            raise
+            if why is None:
+                after = "The old sketch was restored (without its dimensions)."
+            else:
+                after = (f"The old sketch could NOT be put back ({why}): {name} is left with a broken sketch. Undo "
+                         "in Solid Edge, or redraw it with edit_sketch.")
+            raise ValueError(f"{e if isinstance(e, ValueError) else error_text(e)} {after}") from e
         try:
             pr.Visible = False
         except Exception:  # noqa: BLE001
@@ -551,7 +577,7 @@ def reorder_feature(app, document, name: str, target: str, before: bool = True, 
     i = order.index(safe(f, "Name"))
     nxt = order[i + 1] if i + 1 < len(order) else None
     prev = order[i - 1] if i > 0 else None
-    failed_before = {x["feature"] for x in _failures(d)}
+    failed_before = {x["feature"] for x in failed_features(d)}
     with quiet(app):
         try:
             f.Reorder(tgt, bool(before))
@@ -559,7 +585,7 @@ def reorder_feature(app, document, name: str, target: str, before: bool = True, 
             raise ValueError(f"Solid Edge refused to move {name} {'before' if before else 'after'} {target} ({e}). "
                              "A feature can't move above a feature it is built on (its sketch plane's face, the "
                              "features it patterns, ...).") from None
-        new_fail = [x for x in _failures(d) if x["feature"] not in failed_before]
+        new_fail = [x for x in failed_features(d) if x["feature"] not in failed_before]
         if new_fail:
             try:
                 if nxt:

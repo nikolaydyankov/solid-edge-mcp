@@ -170,10 +170,37 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    label="add A4 sheet")
         await call("se_drawing_view", {**A, "orientation": "iso", "scale": 1.0},
                    check=lambda r: expect(r["sheet"] == "Iso", r), label="iso view on sheet 2 (model link reused)")
-        await call("se_screenshot", {**A, "sheet": "Iso", "save_to": os.path.join(out_dir, "sheet2.png")},
+        await call("se_screenshot", {**A, "sheet": "Iso", "overwrite": True, "save_to": os.path.join(out_dir, "sheet2.png")},
                    label="screenshot sheet 2")
+        shot2 = os.path.join(out_dir, "sheet2.png")
+        await call("se_screenshot", {**A, "sheet": "Iso", "save_to": shot2}, expect_error=True,
+                   label="screenshot onto an existing file refused without overwrite")
+        await call("se_screenshot", {**A, "sheet": "Iso", "save_to": os.path.join(out_dir, "sheet2.jpg")},
+                   expect_error=True, label="screenshot to a file that is not .png refused")
+        await call("se_sheet", {**A, "action": "edit", "sheet": "Sheet1"},
+                   check=lambda r: expect(r["sheet"]["name"] == "Sheet1" and r["active_sheet"] == "Iso", r),
+                   label="editing a sheet doesn't make it the active one")
+        await call("se_screenshot", {**A, "sheet": "Sheet1"}, label="screenshot of the other sheet")
+        await call("se_drawing_info", A, check=lambda r: expect(r["active_sheet"] == "Iso", r["active_sheet"]),
+                   label="the screenshot left the active sheet alone")
+        other = (await call("se_document", {"action": "new", "kind": "part"}, label="another document"))["name"]
+        await call("se_extrude", {"document": other, "distance": 5, "shapes": [
+            {"type": "circle", "center": [0, 0], "radius": 10}]}, label="a disk in it")
+
+        async def active_is(name, label):
+            await call("se_status", {}, check=lambda r: expect(r["active_document"] == name, r["active_document"]),
+                       label=label)
+        await call("se_screenshot", A, label="screenshot of the draft while the part is active")
+        await active_is(other, "the draft screenshot left the part active")
+        await call("se_document", {"action": "activate", **A}, label="activate the draft")
+        for renderer in ("model", "auto"):  # auto captures the window when Solid Edge is on screen
+            await call("se_screenshot", {"document": other, "renderer": renderer},
+                       label=f"screenshot of the part ({renderer}) while the draft is active")
+            await active_is(A["document"], f"the draft is still the active document ({renderer})")
+        await call("se_document", {"action": "close", "document": other, "discard_changes": True},
+                   label="close the other document (discard)")
         await call("se_sheet", {**A, "action": "edit", "sheet": "Sheet1", "activate": True}, label="back to sheet 1")
-        await call("se_screenshot", {**A, "save_to": os.path.join(out_dir, "drawing.png")},
+        await call("se_screenshot", {**A, "overwrite": True, "save_to": os.path.join(out_dir, "drawing.png")},
                    label="screenshot sheet 1")
 
         # ---- output

@@ -149,10 +149,10 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    check=lambda r: expect(r["occurrences"] == 3, r), label="delete pin 3")
         await call("se_occurrences", A, check=lambda r: f"{r['returned']} occurrences",
                    label="occurrence tree")
-        await call("se_screenshot", {**A, "view": "iso", "save_to": os.path.join(out_dir, "assembly.png")},
+        await call("se_screenshot", {**A, "view": "iso", "overwrite": True, "save_to": os.path.join(out_dir, "assembly.png")},
                    label="screenshot")
         await call("se_screenshot", {**A, "view": "iso", "renderer": "model",
-                                     "save_to": os.path.join(out_dir, "assembly_model.png")},
+                                     "overwrite": True, "save_to": os.path.join(out_dir, "assembly_model.png")},
                    check=lambda r: expect(r["renderer"] == "model" and r["parts_drawn"] == 3, r),
                    label="screenshot with the offscreen model renderer (plate + 2 pins)")
         await call("se_document", {"action": "save", **A, "path": os.path.join(out_dir, "pins.asm"), "overwrite": True},

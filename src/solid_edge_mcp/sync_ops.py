@@ -20,22 +20,18 @@ Verified live on Solid Edge 2026 (see docs/guides/03-recipes-python.md):
   had no effect.
 * A sync edit Solid Edge can't make (e.g. SyncRadiate on a hole feature's face: "The requested modification cannot
   be made. Change the Design Intent settings...") shows a modal message box despite DisplayAlerts = False, and the
-  COM call waits until someone clicks OK. DialogGuard clicks OK on such new OK-only boxes of the Solid Edge
-  process and the edit fails with their text.
+  COM call waits until someone clicks OK. dialogs.DialogGuard clicks OK on such new OK-only boxes of the Solid
+  Edge process and the edit fails with their text.
 """
 from __future__ import annotations
 
 import math
-import threading
-import time
 
 import pythoncom
-import win32con
-import win32gui
-import win32process
 from win32com.client import VARIANT
 
 from solid_edge_mcp import api_docs
+from solid_edge_mcp.dialogs import DialogGuard
 from solid_edge_mcp.inspect_ops import UNIT_ANGLE, UNIT_DISTANCE, fmt, items, safe
 from solid_edge_mcp.model_ops import _part, _scale, body_summary, quiet
 
@@ -47,93 +43,6 @@ STATUS = {1: "detached", 2: "error", 3: "driving (locked)", 4: "driven (unlocked
 EDIT_DIR = {"origin": 1, "measure": 2, "symmetric": 3}
 CONNECTED = {"extend": 0, "tip": 1, "lift": 2}
 E_NOINTERFACE = -2147467262
-
-
-# ---------------------------------------------------------------- modal message boxes
-def _boxes(pid: int) -> list[int]:
-    out = []
-
-    def cb(h, _):
-        try:
-            if (win32gui.IsWindowVisible(h) and win32gui.GetClassName(h) == "#32770"
-                    and win32process.GetWindowThreadProcessId(h)[1] == pid):
-                out.append(h)
-        except Exception:  # noqa: BLE001  (windows come and go)
-            pass
-        return True
-    try:
-        win32gui.EnumWindows(cb, None)
-    except Exception:  # noqa: BLE001
-        pass
-    return out
-
-
-def _children(h) -> list[tuple[int, str, str]]:
-    out = []
-
-    def cb(c, _):
-        try:
-            out.append((c, win32gui.GetClassName(c), win32gui.GetWindowText(c)))
-        except Exception:  # noqa: BLE001
-            pass
-        return True
-    try:
-        win32gui.EnumChildWindows(h, cb, None)
-    except Exception:  # noqa: BLE001
-        pass
-    return out
-
-
-class DialogGuard:
-    """While a COM call runs, click OK on message boxes that Solid Edge opens (they would block the call until the
-    user answers) and keep their text. Only boxes that appear during the call and have a single OK button are
-    touched; questions (Yes/No) and the user's own dialogs are left alone."""
-
-    def __init__(self, app, poll: float = 0.2):
-        try:
-            self.pid = win32process.GetWindowThreadProcessId(int(app.hWnd))[1]
-        except Exception:  # noqa: BLE001
-            self.pid = None
-        self.poll, self.messages = poll, []
-        self._stop = threading.Event()
-        self._before = set(_boxes(self.pid)) if self.pid else set()
-        self._thread = None
-
-    def _run(self):
-        handled = set()
-        while not self._stop.is_set():
-            for h in _boxes(self.pid):
-                if h in self._before or h in handled:
-                    continue
-                kids = _children(h)
-                buttons = [(c, t.replace("&", "").strip().lower()) for c, cls, t in kids if cls == "Button"]
-                if len(buttons) != 1 or buttons[0][1] != "ok":
-                    continue
-                handled.add(h)
-                text = " ".join(t.strip() for _, cls, t in kids if cls == "Static" and t.strip())
-                title = win32gui.GetWindowText(h)
-                self.messages.append(f"{title}: {text}" if title and text else text or title)
-                try:
-                    win32gui.PostMessage(buttons[0][0], win32con.BM_CLICK, 0, 0)
-                except Exception:  # noqa: BLE001
-                    pass
-            time.sleep(self.poll)
-
-    def __enter__(self):
-        if self.pid:
-            self._thread = threading.Thread(target=self._run, name="se-dialog-guard", daemon=True)
-            self._thread.start()
-        return self
-
-    def __exit__(self, *exc):
-        self._stop.set()
-        if self._thread is not None:
-            self._thread.join(2)
-        return False
-
-    def raise_if_refused(self, what: str):
-        if self.messages:
-            raise ValueError(f"Solid Edge refused {what}: {' | '.join(self.messages)}")
 
 
 # ---------------------------------------------------------------- mode

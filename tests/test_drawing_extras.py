@@ -210,7 +210,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "broken_out": [[1, 1], [5, 5]],
                                                 "broken_out_depth": 5}, expect_error=True,
                        label="broken-out outside the view rejected")
-            await call("se_screenshot", {**A, "save_to": os.path.join(out_dir, "part_drawing.png")},
+            await call("se_screenshot", {**A, "overwrite": True, "save_to": os.path.join(out_dir, "part_drawing.png")},
                        label="screenshot of the part drawing")
             await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "remove_broken_out": True},
                        check=lambda r: expect("broken_out_sections" not in
@@ -249,7 +249,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             await call("se_drawing_info", B,
                        check=lambda r: expect(r["sheets"][0]["balloons"] == 4, r["sheets"][0]),
                        label="4 balloons on the sheet")
-            await call("se_screenshot", {**B, "save_to": os.path.join(out_dir, "assembly_drawing.png")},
+            await call("se_screenshot", {**B, "overwrite": True, "save_to": os.path.join(out_dir, "assembly_drawing.png")},
                        label="screenshot of the assembly drawing")
         finally:
             if not keep:

@@ -9,7 +9,9 @@ Implications of the API research for the server design. Not a spec yet — a che
 * **One STA worker thread** owns the `Application` proxy; MCP handlers enqueue work to it
   ([threading notes](02-python-com-automation.md#threading-com-apartments-️-important-for-the-mcp-server)).
 * **Busy/rejected calls**: register an `IMessageFilter` or retry `RPC_E_CALL_REJECTED` / `RPC_E_SERVERCALL_RETRYLATER`.
-* **Modal dialogs block everything** — set `DisplayAlerts = False` around tool calls and restore it after.
+* **Modal dialogs block everything** — set `DisplayAlerts = False` around tool calls and restore it after. Some
+  boxes appear anyway: the worker watches the process's dialog boxes during every call (`dialogs.py`),
+  acknowledges OK-only boxes inside write operations and reports any other box to the caller instead of hanging.
 * **Units**: tools should accept unit strings ("25 mm", "1 in", "30 deg") and convert with
   `UnitsOfMeasure.ParseUnit`, returning both SI and formatted values.
 

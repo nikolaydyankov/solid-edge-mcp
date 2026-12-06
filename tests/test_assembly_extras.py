@@ -239,7 +239,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                        expect_error=True, label="arc whose ends are not equidistant from its centre rejected")
             await call("se_assembly_pattern", {**A, "action": "delete", "name": "Arc"},
                        check=lambda r: expect(r["occurrences_removed"] == 4, r), label="delete the arc pattern")
-            await call("se_screenshot", {**A, "renderer": "model", "save_to": os.path.join(out_dir, "extras.png")},
+            await call("se_screenshot", {**A, "renderer": "model", "overwrite": True, "save_to": os.path.join(out_dir, "extras.png")},
                        label="screenshot")
         finally:
             if not keep:

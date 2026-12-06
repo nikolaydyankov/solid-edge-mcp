@@ -129,7 +129,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             [f["com_type"] for f in r["features"]][-2:] == ["HelixCutout", "HelixProtrusion"], r),
                    label="helix features in the tree")
         await call("se_screenshot", {**D, "view": "iso", "renderer": "model",
-                                     "save_to": os.path.join(out_dir, "thread.png")}, label="screenshot")
+                                     "overwrite": True, "save_to": os.path.join(out_dir, "thread.png")}, label="screenshot")
 
         # ---- thin-wall extrudes
         D = await new_part()
@@ -261,6 +261,60 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    expect_error=True, check=error_has("empty"), label="empty shapes refused")
         await call("se_features", {**D, "action": "edit_sketch", "name": "Nope_1", "shapes": [
             {"type": "circle", "center": [0, 0], "radius": 1}]}, expect_error=True, label="unknown feature refused")
+
+        # ---- a refused redraw puts a centred rectangle back (its construction diagonal stays construction)
+        D = await new_part()
+        blk = await call("se_extrude", {**D, "distance": 10, "shapes": [
+            {"type": "rectangle", "name": "blk", "center": [0, 0], "width": 40, "height": 20}]},
+                         check=volume(8000), label="block 40 x 20 x 10 from a centred rectangle")
+        await call("se_features", {**D, "action": "edit_sketch", "name": blk["feature"], "shapes": [
+            {"type": "blob"}]}, expect_error=True, check=error_has("unknown type", "was restored"),
+                   label="refused redraw of the centred rectangle: old sketch restored")
+        await call("se_features", {**D, "action": "info", "name": blk["feature"]},
+                   check=lambda r: expect(r["status"] == "igFeatureOK", r), label="block still OK")
+        await vol_is(D, 8000, "block volume unchanged after the refused redraw")
+        await call("se_features", {**D, "action": "edit_sketch", "name": blk["feature"], "shapes": [
+            {"type": "rectangle", "name": "blk", "center": [0, 0], "width": 50, "height": 20}]},
+                   check=volume(10000), label="the restored block can be redrawn (50 x 20)")
+
+        # ---- changes that break later features: variables are undone, delete / suppress say what failed
+        D = await new_part()
+        await call("se_extrude", {**D, "distance": 10, "shapes": [
+            {"type": "rectangle", "name": "plate", "corner": [0, 0], "width": 100, "height": 60}]},
+                   check=volume(60000), label="plate 100 x 60 x 10")
+        pocket = await call("se_extrude", {**D, "plane": "face:+z", "operation": "cut", "distance": 5, "shapes": [
+            {"type": "rectangle", "corner": [80, 20], "width": 10, "height": 10}]}, check=volume(59500),
+                            label="pocket near the right edge")
+        await call("se_variables", {**D, "action": "set", "name": "plate_width", "value": "50 mm"},
+                   expect_error=True, check=error_has(pocket["feature"], "fail", "old value was restored"),
+                   label="a variable change that leaves the pocket off the plate is undone")
+        await call("se_variables", {**D, "pattern": "plate_width"},
+                   check=lambda r: expect(abs(r["variables"][0]["value"] - 0.1) < 1e-12, r),
+                   label="plate_width is 100 mm again")
+        await vol_is(D, 59500, "volume unchanged after the undone change")
+        await call("se_features", {**D, "action": "info", "name": pocket["feature"]},
+                   check=lambda r: expect(r["status"] == "igFeatureOK", r), label="pocket still OK")
+        await call("se_variables", {**D, "action": "set", "name": "plate_*", "value": "50 mm"}, expect_error=True,
+                   check=error_has("exact", "wildcards"), label="a wildcard name is refused (no first-match edit)")
+        await vol_is(D, 59500, "the wildcard changed nothing")
+        await call("se_variables", {**D, "action": "set", "name": "PLATE_WIDTH", "value": "110 mm"},
+                   check=lambda r: volume(65500)(r) or expect(r["name"] == "plate_width" and not r["created"], r),
+                   label="the exact name is matched without case")
+        boss = await call("se_extrude", {**D, "plane": "face:+z", "distance": 10, "shapes": [
+            {"type": "circle", "center": [30, 30], "radius": 10}]}, label="boss")
+        hole = await call("se_hole", {**D, "positions": [[30, 30]], "plane": "face:+z", "diameter": 5, "depth": 5},
+                          label="hole in the boss")
+        await call("se_features", {**D, "action": "suppress", "name": boss["feature"]},
+                   check=lambda r: expect(r["failed_features"] == [hole["feature"]] and "depended" in r["warning"],
+                                          r), label="suppressing the boss reports the hole that now fails")
+        await call("se_features", {**D, "action": "suppress", "name": boss["feature"], "suppress": False},
+                   check=lambda r: expect("failed_features" not in r and "warning" not in r, r),
+                   label="unsuppressing it reports nothing")
+        await call("se_features", {**D, "action": "delete", "name": boss["feature"]},
+                   check=lambda r: expect(r["failed_features"] == [hole["feature"]], r),
+                   label="deleting the boss reports the hole that now fails")
+        await call("se_features", {**D, "action": "delete", "name": hole["feature"]},
+                   check=lambda r: expect("failed_features" not in r, r), label="deleting the hole reports nothing")
 
         if not keep:
             for name in docs:

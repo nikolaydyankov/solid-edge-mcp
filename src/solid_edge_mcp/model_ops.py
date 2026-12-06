@@ -27,6 +27,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from solid_edge_mcp import api_docs, sketch_dims
+from solid_edge_mcp.dialogs import DialogGuard
 from solid_edge_mcp.inspect_ops import (PART_LIKE, UNIT_DISTANCE, UNIT_VOLUME, fmt, items, resolve_document,
                                         safe)
 
@@ -42,6 +43,7 @@ PROFILE_CLOSED, PROFILE_REFAXIS_REQUIRED, PROFILE_ALLOW_NESTED = 1, 16, 8192
 # KeypointIndexConstants
 LINE_START, LINE_END, ARC_START, ARC_END = 0, 1, 1, 2
 FEATURE_OK = 1216476310  # igFeatureOK
+FEATURE_FAILED = 1216476311  # igFeatureFailed
 IG_NONE = 44
 SYNC_MODE = 1  # ModelingModeConstants.seModelingModeSynchronous
 
@@ -105,7 +107,9 @@ def sync_finish(d, undo, feature, snap: dict | None, units: str) -> list | None:
 
 @contextmanager
 def quiet(app):
-    """Suppress Solid Edge message boxes (they block automation) for the duration of a write operation."""
+    """Suppress Solid Edge message boxes (they block automation) for the duration of a write operation:
+    DisplayAlerts off, and a box Solid Edge opens anyway is acknowledged when its only button is OK. Its text goes
+    to an enclosing DialogGuard (raise_if_refused), else into the tool's error or result (solid_edge_messages)."""
     prev = safe(app, "DisplayAlerts")
     try:
         if prev:
@@ -113,7 +117,8 @@ def quiet(app):
     except Exception:  # noqa: BLE001
         prev = None
     try:
-        yield
+        with DialogGuard(app):
+            yield
     finally:
         if prev:
             try:
@@ -819,51 +824,122 @@ def chamfer_edges(app, document=None, setback: float = 1.0, **kw) -> dict:
 
 
 # ---------------------------------------------------------------- variables & features
+def failed_features(d) -> list[dict]:
+    return [{"feature": safe(f, "Name"), "status": _status_name(safe(f, "Status"))}
+            for _, f in items(d.DesignEdgebarFeatures) if safe(f, "Status") == FEATURE_FAILED]
+
+
+def newly_failed(d, before: set) -> list[str]:
+    """Names of the features that fail now and are not in `before` (names from failed_features)."""
+    return [x["feature"] for x in failed_features(d) if x["feature"] not in before]
+
+
+def _find_variable(V, name: str):
+    """(the variable or dimension with exactly this name or None, other names the pattern matched).
+    Variables.Query reads the name as a wildcard pattern, so its matches are compared again."""
+    hits = [v for _, v in items(V.Query(name, 2, 3, True))]  # NamedBy=both, dimensions and variables
+
+    def names(v):
+        return {str(n).lower() for n in (safe(v, "DisplayName"), safe(v, "SystemName"), safe(v, "Name")) if n}
+    exact = [v for v in hits if name.lower() in names(v)]
+    if len(exact) > 1:
+        raise ValueError(f"{len(exact)} variables or dimensions are named {name!r}; rename one in Solid Edge first")
+    if exact:
+        return exact[0], []
+    return None, [safe(v, "DisplayName") or safe(v, "Name") for v in hits]
+
+
 def set_variable(app, document, name: str, value: str, create: bool = False, units: str = "mm") -> dict:
     d = resolve_document(app, document)
+    name = (name or "").strip()
+    if not name or any(c in name for c in "*?"):
+        raise ValueError("name must be one exact variable or dimension name, without wildcards (se_variables "
+                         "action 'list' takes a pattern)")
     V = d.Variables
-    lst = V.Query(name, 2, 3, True)
-    exists = safe(lst, "Count", 0) > 0
-    dim = None
-    if exists and safe(d, "Type") in PART_LIKE:
-        from solid_edge_mcp.sync_ops import pmi_dim  # a synchronous 3D dimension drives faces only while locked
-        dim = pmi_dim(d, safe(lst.Item(1), "DisplayName") or name)
-    with quiet(app):
-        if dim is not None:
-            from solid_edge_mcp.sync_ops import edit_locked
-            edit_locked(dim, lambda: V.Edit(safe(lst.Item(1), "DisplayName") or name, str(value)))
-        elif exists:
-            V.Edit(safe(lst.Item(1), "DisplayName") or name, str(value))
-        elif create:
+    it, near = _find_variable(V, name)
+    if it is None and not create:
+        hint = f" Similar names: {near[:8]}." if near else ""
+        raise ValueError(f"No variable or dimension named {name!r}; pass create=true to add a user variable "
+                         f"(se_variables lists existing names).{hint}")
+    created = it is None
+    is_part = safe(d, "Type") in PART_LIKE
+    with quiet(app), DialogGuard(app) as guard:
+        if created:
             V.Add(name, str(value))
         else:
-            raise ValueError(f"No variable or dimension named {name!r}; pass create=true to add a user variable "
-                             "(se_variables lists existing names)")
-    it = V.Query(name, 2, 3, True).Item(1)
-    out = {"document": safe(d, "Name"), "name": safe(it, "DisplayName"), "created": not exists,
+            from solid_edge_mcp.sync_ops import edit_locked, pmi_dim  # local: sync_ops imports this module
+
+            display = safe(it, "DisplayName") or name
+            old_value, old_formula = safe(it, "Value"), safe(it, "Formula")
+            failed = {x["feature"] for x in failed_features(d)} if is_part else set()
+            # a synchronous 3D dimension drives the faces only while it is locked
+            dim = pmi_dim(d, display) if is_part else None
+
+            def run(fn):
+                edit_locked(dim, fn) if dim is not None else fn()
+
+            def undo():
+                if old_formula:
+                    V.Edit(display, old_formula)
+                elif old_value is not None:
+                    it.Value = old_value
+            try:
+                run(lambda: V.Edit(display, str(value)))
+            except Exception:
+                guard.raise_if_refused(f"setting {display}")
+                raise
+            broke = newly_failed(d, failed) if is_part else []
+            if broke:
+                try:
+                    run(undo)
+                except Exception:  # noqa: BLE001
+                    pass
+                left = newly_failed(d, failed)
+                raise ValueError(
+                    f"Setting {display} to {value} made {broke} fail, "
+                    + ("so the old value was restored." if not left else
+                       f"and the old value could not be restored: {left} still fail (undo in Solid Edge).")
+                    + " The new size may not fit the neighbouring geometry, or later features depend on faces or "
+                      "edges that the change removes.")
+            guard.raise_if_refused(f"setting {display}")
+    it, _ = _find_variable(V, name)
+    out = {"document": safe(d, "Name"), "name": safe(it, "DisplayName"), "created": created,
            "value_si": safe(it, "Value"), "formula": safe(it, "Formula") or None}
     try:
         out["value"] = fmt(d, safe(it, "UnitsType"), safe(it, "Value"))
     except Exception:  # noqa: BLE001
         pass
-    if safe(d, "Type") in PART_LIKE:
+    if is_part:
         out["body"] = body_summary(d, units)
+    return out
+
+
+def _dependents_note(d, failed: set, out: dict, fix: str) -> dict:
+    broke = newly_failed(d, failed)
+    if broke:
+        out["failed_features"] = broke
+        out["warning"] = f"{broke} depended on it and now fail; {fix}"
     return out
 
 
 def delete_feature(app, document, name: str, units: str = "mm") -> dict:
     d = _part(app, document)
     f = _feature_by_name(d, name)
+    failed = {x["feature"] for x in failed_features(d)}
     with quiet(app):
         f.Delete()
-    return {"document": safe(d, "Name"), "deleted": name, "features": d.DesignEdgebarFeatures.Count,
-            "body": body_summary(d, units)}
+    return _dependents_note(d, failed, {"document": safe(d, "Name"), "deleted": name,
+                                        "features": d.DesignEdgebarFeatures.Count, "body": body_summary(d, units)},
+                            "delete or redefine them too (or undo the delete in Solid Edge)")
 
 
 def suppress_feature(app, document, name: str, suppress: bool = True, units: str = "mm") -> dict:
     d = _part(app, document)
     f = _feature_by_name(d, name)
+    failed = {x["feature"] for x in failed_features(d)}
     with quiet(app):
         f.Suppress = bool(suppress)
-    return {"document": safe(d, "Name"), "feature": name, "suppressed": safe(f, "Suppress"),
-            "status": _status_name(safe(f, "Status")), "body": body_summary(d, units)}
+    return _dependents_note(d, failed, {"document": safe(d, "Name"), "feature": name,
+                                        "suppressed": safe(f, "Suppress"),
+                                        "status": _status_name(safe(f, "Status")), "body": body_summary(d, units)},
+                            "suppress them too, or unsuppress this feature")

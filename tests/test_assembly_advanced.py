@@ -220,7 +220,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    label="relations: 2 grounds, planar, angular, tangent, all solved")
         await call("se_check_interference", A, check=lambda r: expect(not r["interferes"], r),
                    label="final assembly has no interference")
-        await call("se_screenshot", {**A, "view": "iso", "save_to": os.path.join(out_dir, "assembly_advanced.png")},
+        await call("se_screenshot", {**A, "view": "iso", "overwrite": True, "save_to": os.path.join(out_dir, "assembly_advanced.png")},
                    label="screenshot")
         if not keep:
             await call("se_document", {"action": "close", "document": asm, "discard_changes": True}, label="close (discard)")

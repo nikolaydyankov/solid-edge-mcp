@@ -129,7 +129,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             f"{f['name']}:{f.get('status')}" for f in r["features"]), label="feature tree")
 
         shot = os.path.join(out_dir, "se_mcp_test_bracket.png")
-        await call("se_screenshot", {"view": "iso", "save_to": shot},
+        await call("se_screenshot", {"view": "iso", "save_to": shot, "overwrite": True},
                    check=lambda r, imgs: (f"{len(imgs)} image(s)" if imgs else
                                           (_ for _ in ()).throw(AssertionError("no image"))), label="screenshot")
         step = os.path.join(out_dir, "se_mcp_test_bracket.stp")

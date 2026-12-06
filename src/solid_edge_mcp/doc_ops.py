@@ -232,25 +232,37 @@ def _crop_and_scale(png: bytes, max_size: int, margin: float = 0.04) -> bytes:
     return buf.getvalue()
 
 
-def _save_png(png: bytes, meta: dict, save_to: str | None) -> None:
-    if save_to:
-        p = _abs(save_to)
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        Path(p).write_bytes(png)
-        meta["saved_to"] = p
+def _png_target(save_to: str | None, overwrite: bool) -> str | None:
+    """The absolute .png path a screenshot is written to, checked before anything is rendered. Only .png files
+    are written, and an existing file is replaced only on request."""
+    if not save_to:
+        return None
+    p = _abs(save_to)
+    if os.path.splitext(p)[1].lower() != ".png":
+        raise ValueError(f"save_to must be a .png file path (got {os.path.basename(p)!r})")
+    if os.path.exists(p) and not overwrite:
+        raise ValueError(f"{p} exists; pass overwrite=true to replace it")
+    return p
 
 
-def _draft_screenshot(d, win, fit: bool, max_size: int, save_to: str | None, sheet=None) -> tuple[bytes, dict]:
+def _save_png(png: bytes, meta: dict, target: str | None) -> None:
+    if target:
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        Path(target).write_bytes(png)
+        meta["saved_to"] = target
+
+
+def _draft_screenshot(d, max_size: int, target: str | None, sheet=None) -> tuple[bytes, dict]:
     """A draft sheet, rendered from a temporary PDF export (one page per working sheet) with pypdfium2. Unlike
-    SheetWindow.SaveAsImage this works while Solid Edge is minimized and doesn't touch the window or the active
-    sheet."""
+    SheetWindow.SaveAsImage this works while Solid Edge is minimized and doesn't touch the window, the active
+    document or the active sheet."""
     import pypdfium2 as pdfium
 
     from solid_edge_mcp.draft_ops import _sheet, _working_sheets
 
-    target = _sheet(d, sheet)
+    sh = _sheet(d, sheet)
     names = [safe(s, "Name") for s in _working_sheets(d)]
-    page_no = names.index(safe(target, "Name")) if safe(target, "Name") in names else 0
+    page_no = names.index(safe(sh, "Name")) if safe(sh, "Name") in names else 0
     # a fresh folder: exporting onto an existing file can raise a modal "overwrite?" dialog
     tmpdir = tempfile.mkdtemp(prefix="se_mcp_")
     tmp = os.path.join(tmpdir, "sheets.pdf")
@@ -273,8 +285,8 @@ def _draft_screenshot(d, win, fit: bool, max_size: int, save_to: str | None, she
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
     png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)), margin=0.01)
-    meta = {"document": safe(d, "Name"), "sheet": safe(target, "Name"), "bytes": len(png)}
-    _save_png(png, meta, save_to)
+    meta = {"document": safe(d, "Name"), "sheet": safe(sh, "Name"), "bytes": len(png)}
+    _save_png(png, meta, target)
     return png, meta
 
 
@@ -445,28 +457,52 @@ def _model_screenshot(d, view: str, max_size: int, reason: str) -> tuple[bytes, 
     return png, meta
 
 
+def _same_document(a, b) -> bool:
+    return safe(a, "FullName") == safe(b, "FullName") and safe(a, "Name") == safe(b, "Name")
+
+
+def _minimized(app) -> bool:
+    try:
+        import win32gui
+        return bool(win32gui.IsIconic(int(app.hWnd)))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def screenshot(app, document=None, view: str = "current", fit: bool = True, max_size: int = 1024,
                restore_view: bool = True, save_to: str | None = None, sheet=None,
-               renderer: str = "auto") -> tuple[bytes, dict]:
+               renderer: str = "auto", overwrite: bool = False) -> tuple[bytes, dict]:
     """renderer: "window" = Solid Edge's own viewport image (needs the window on screen); "model" = offscreen
     render of the exported geometry (works while minimized; flat shading + edges); "auto" = window, falling back to
-    model when Solid Edge is minimized."""
+    model when Solid Edge is minimized. Only the window capture has to make the document the active one; the
+    document that was active is activated again afterwards."""
     if renderer not in ("auto", "window", "model"):
         raise ValueError("renderer must be auto, window or model")
+    target = _png_target(save_to, overwrite)
     d = resolve_document(app, document)
     if safe(d, "Type") == 2:
+        return _draft_screenshot(d, max_size, target, sheet)
+    if renderer == "model" or (renderer == "auto" and _minimized(app)):
+        png, meta = _model_screenshot(d, view, max_size,
+                                      "requested" if renderer == "model" else "Solid Edge is minimized")
+    else:
         active = safe(app, "ActiveDocument")
-        if active is None or safe(active, "FullName") != safe(d, "FullName") or safe(active, "Name") != safe(d, "Name"):
+        switch = active is None or not _same_document(active, d)
+        if switch:
             d.Activate()
-        png, meta = _draft_screenshot(d, app.ActiveWindow, fit, max_size, save_to, sheet)
-        return png, meta
-    if renderer == "model":
-        png, meta = _model_screenshot(d, view, max_size, "requested")
-        _save_png(png, meta, save_to)
-        return png, meta
-    active = safe(app, "ActiveDocument")
-    if active is None or safe(active, "FullName") != safe(d, "FullName") or safe(active, "Name") != safe(d, "Name"):
-        d.Activate()
+        try:
+            png, meta = _window_screenshot(app, d, view, fit, max_size, restore_view, renderer)
+        finally:
+            if switch and active is not None:
+                with contextlib.suppress(Exception):
+                    active.Activate()
+    _save_png(png, meta, target)
+    return png, meta
+
+
+def _window_screenshot(app, d, view: str, fit: bool, max_size: int, restore_view: bool,
+                       renderer: str) -> tuple[bytes, dict]:
+    """Capture the active window's viewport (d is the active document)."""
     win = app.ActiveWindow
     v = safe(win, "View")
     if v is None:
@@ -477,9 +513,7 @@ def screenshot(app, document=None, view: str = "current", fit: bool = True, max_
     live = cam is not None and any(abs(c) > 0 for c in cam[:9])
     if not live and renderer == "auto":
         # no live viewport (minimized): don't touch the user's view at all
-        png, meta = _model_screenshot(d, view, max_size, "Solid Edge is minimized")
-        _save_png(png, meta, save_to)
-        return png, meta
+        return _model_screenshot(d, view, max_size, "Solid Edge is minimized")
     try:
         if view and view.lower() != "current":
             name = NAMED_VIEWS.get(view.lower())
@@ -504,14 +538,12 @@ def screenshot(app, document=None, view: str = "current", fit: bool = True, max_
 
     w, h = Image.open(io.BytesIO(raw)).size
     if renderer == "auto" and (w < TINY[0] or h < TINY[1]):
-        png, meta = _model_screenshot(d, view, max_size, f"the Solid Edge window is too small ({w}x{h})")
-    else:
-        png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)))
-        meta = {"document": safe(d, "Name"), "view": view, "renderer": "window", "bytes": len(png)}
-        hidden = _hidden_note(d)
-        if hidden:
-            meta["note"] = hidden
-    _save_png(png, meta, save_to)
+        return _model_screenshot(d, view, max_size, f"the Solid Edge window is too small ({w}x{h})")
+    png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)))
+    meta = {"document": safe(d, "Name"), "view": view, "renderer": "window", "bytes": len(png)}
+    hidden = _hidden_note(d)
+    if hidden:
+        meta["note"] = hidden
     return png, meta
 
 

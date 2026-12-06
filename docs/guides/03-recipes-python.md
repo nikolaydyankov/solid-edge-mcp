@@ -307,8 +307,9 @@ model.DeleteFaces.Add(face_or_collection)            # works, then raises E_NOIN
   VARIANT(VT_BYREF | VT_ARRAY | VT_DISPATCH, ()))`.
 * An edit Solid Edge can't make (radius change on a hole feature's face) opens a modal "The requested
   modification cannot be made" box even with `DisplayAlerts = False`, and the COM call waits for someone to
-  click OK. `sync_ops.DialogGuard` watches the Solid Edge process for new OK-only `#32770` boxes during the call,
-  clicks OK and fails with their text.
+  click OK. `dialogs.DialogGuard` watches the Solid Edge process for new OK-only `#32770` boxes during a write
+  operation (`model_ops.quiet`), clicks OK and fails with their text; other new boxes are reported to the caller
+  after 20 s by the COM worker.
 * `FaceMoves.Add`, `FaceOffsets.Add` and `DeleteHoles` had no effect or failed.
 
 ## Variables (dimensions & user variables) ✅

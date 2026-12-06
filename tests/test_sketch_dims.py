@@ -133,7 +133,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                                                                 [(f["name"], f.get("status")) for f in r["features"]]),
                    label="all features OK after the edits")
         await call("se_screenshot", {**D, "view": "iso", "renderer": "model",
-                                     "save_to": os.path.join(out_dir, "sketch_dims.png")}, label="screenshot")
+                                     "overwrite": True, "save_to": os.path.join(out_dir, "sketch_dims.png")}, label="screenshot")
         if not keep:
             await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close (discard)")
 
