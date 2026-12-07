@@ -12,7 +12,10 @@ Verified live on Solid Edge 2026:
   results (status first, then density, accuracy, ...).
 * AssemblyDocument.PhysicalProperties: Update(); UpdateV2() -> part files without density;
   GetAssemblyPhysicalProperties() -> (mass, volume, area (-1: not computed), com, cov, global moments, axis1, axis2,
-  axis3, principal moments, radii, is_sick, update_status).
+  axis3, principal moments, radii, is_sick, update_status). Update / UpdateV2 store the result in the assembly
+  and mark it changed every time, also when nothing was out of date. IsUpToDate goes false when a part's shape or
+  density changes or an occurrence is added or moved, and the stored values are kept in the file, so an up-to-date
+  assembly is read without updating.
 * AssemblyDocument.MinimumDistance(e1, e2) -> (distance, point1, point2); elements may be top-level part
   occurrences or references (faces, planes, asm.CreateReference(sub_occ, part_occ_in_sub)); a subassembly
   occurrence or a SubOccurrence gives E_FAIL, so subassemblies are measured part by part.
@@ -162,17 +165,58 @@ def physical_properties(app, document=None, material: str | None = None, library
     return out
 
 
+def _no_density_parts(app, asm, limit=2000) -> list[str]:
+    """Files of the parts under asm that have neither a stored density nor a material with one (what UpdateV2
+    returns, without updating)."""
+    mt = app.GetMaterialTable()
+    seen, out = set(), []
+
+    def walk(doc):
+        for _, o in items(doc.Occurrences):
+            if len(seen) >= limit:
+                return
+            od = safe(o, "OccurrenceDocument")
+            key = (safe(od, "FullName") or "").lower()
+            if od is None or key in seen:
+                continue
+            seen.add(key)
+            if safe(od, "Type") in ASSEMBLY_LIKE:
+                walk(od)
+                continue
+            dens = 0.0
+            try:
+                dens = float(od.Models.Item(1).GetPhysicalProperties()[1] or 0.0)
+            except Exception:  # noqa: BLE001
+                pass
+            if not dens:
+                try:
+                    dens = float(mt.GetMaterialPropValueFromDoc(od, DENSITY_INDEX) or 0.0)
+                except Exception:  # noqa: BLE001
+                    pass
+            if not dens:
+                out.append(safe(od, "FullName") or safe(od, "Name"))
+
+    walk(asm)
+    return out
+
+
 def _assembly_properties(app, asm, units, s) -> dict:
     pp = asm.PhysicalProperties
-    with quiet(app):
-        try:
-            missing = pp.UpdateV2()
-        except Exception:  # noqa: BLE001
-            pp.Update()
-            missing = None
+    was_dirty = bool(safe(asm, "Dirty"))
+    if safe(pp, "IsUpToDate"):
+        # stored and still valid: read them; an update would mark the assembly changed for nothing
+        missing, status = _no_density_parts(app, asm), "up to date"
+    else:
+        with quiet(app):
+            try:
+                missing = pp.UpdateV2()
+            except Exception:  # noqa: BLE001
+                pp.Update()
+                missing = None
+        status = "updated"
     r = pp.GetAssemblyPhysicalProperties()
     mass, vol, area, com, cov, glob, a1, a2, a3, princ, radii = r[:11]
-    out: dict[str, Any] = {"document": safe(asm, "Name"), "mass_kg": round(mass, 9),
+    out: dict[str, Any] = {"document": safe(asm, "Name"), "status": status, "mass_kg": round(mass, 9),
                            f"volume_{units}3": round(vol / s ** 3, 6),
                            f"area_{units}2": round(area / s ** 2, 6) if area and area > 0 else None,
                            f"center_of_mass_{units}": _vec(com, s), f"center_of_volume_{units}": _vec(cov, s)}
@@ -193,6 +237,10 @@ def _assembly_properties(app, asm, units, s) -> dict:
         out["warning"] = ("these parts have no material/density, so their mass is (nearly) zero: set a material in "
                           "each part (se_physical_properties with document = the part) and save it")
     out["occurrences"] = safe(asm.Occurrences, "Count")
+    if status == "updated" and not was_dirty and safe(asm, "Dirty"):
+        out["note"] = ("the assembly's stored mass properties were out of date and were updated, so the assembly "
+                       "now has unsaved changes; save it to keep them (the next call then reads them without "
+                       "changing anything)")
     return out
 
 

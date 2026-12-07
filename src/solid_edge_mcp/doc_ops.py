@@ -125,15 +125,14 @@ def export_document(app, document=None, path: str = "", overwrite: bool = False)
     ext = Path(p).suffix.lower()
     if ext not in EXPORT_EXT:
         raise ValueError(f"Unsupported export extension {ext!r}; supported: {sorted(EXPORT_EXT)}")
-    if safe(d, "Type") == 2 and ext in IMAGE_EXT:
-        raise ValueError("Drafts can't be exported as images (Solid Edge writes a .dft under that name); use "
-                         "se_screenshot with save_to, or export .pdf/.dxf/.dwg")
     if os.path.exists(p) and not overwrite:
         raise ValueError(f"{p} exists; pass overwrite=true to replace it")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     t = time.time()
     extra = {}
-    if ext == ".pdf" and safe(d, "Type") == 2:
+    if ext in IMAGE_EXT:
+        extra = _export_image(app, d, p, ext)
+    elif ext == ".pdf" and safe(d, "Type") == 2:
         extra = _export_draft_pdf(app, d, p)
     else:
         with quiet(app):
@@ -142,6 +141,32 @@ def export_document(app, document=None, path: str = "", overwrite: bool = False)
         raise RuntimeError(f"Solid Edge reported success but {p} was not written")
     return {"document": safe(d, "Name"), "path": p, "bytes": os.path.getsize(p),
             "seconds": round(time.time() - t, 2), **extra}
+
+
+IMAGE_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".bmp": "BMP", ".tif": "TIFF"}
+# Save As PDF marks the active draft changed every time (a draft in the background stays clean, but then only its
+# active sheet is written); DXF export, SheetWindow.SaveAsImage (sheet without its background) and reads do not.
+PDF_DIRTY_NOTE = ("Solid Edge marks a draft as changed when it writes a PDF of it (nothing in the drawing "
+                  "changed); the draft now has unsaved changes")
+
+
+def _export_image(app, d, p: str, ext: str) -> dict:
+    """A picture of the document as se_screenshot takes it (a model's current view fitted to the window, or the
+    offscreen render while Solid Edge is minimized; a draft's active sheet), written in the format of ext.
+    Document.SaveCopyAs is no use here: for an image extension it writes a Solid Edge file under that name and
+    marks the document changed."""
+    from PIL import Image
+
+    png, meta = screenshot(app, safe(d, "Name"), max_size=2048)
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    if os.path.exists(p):
+        os.remove(p)
+    im.save(p, IMAGE_FORMATS[ext])
+    out = {"image": {"width": im.width, "height": im.height,
+                     **{k: meta[k] for k in ("view", "renderer", "sheet") if k in meta}}}
+    if meta.get("note"):
+        out["note"] = meta["note"]
+    return out
 
 
 def _export_draft_pdf(app, d, p: str) -> dict:
@@ -155,6 +180,7 @@ def _export_draft_pdf(app, d, p: str) -> dict:
         if os.path.exists(p):   # exporting onto an existing file can raise a modal "overwrite?" dialog
             os.remove(p)
 
+    was_dirty = bool(safe(d, "Dirty"))
     clear()
     try:
         with quiet(app), pdf_all_sheets(app):
@@ -187,6 +213,8 @@ def _export_draft_pdf(app, d, p: str) -> dict:
         out["warning"] = (f"the PDF holds {pages} of the {sheets} sheets (the active sheet "
                           f"{safe(d.ActiveSheet, 'Name')!r}): Solid Edge did not export the others. Make the draft "
                           "the active document (se_document action 'activate') and export again")
+    if not was_dirty and safe(d, "Dirty"):
+        out["note"] = PDF_DIRTY_NOTE
     return out
 
 
@@ -343,6 +371,7 @@ def _draft_screenshot(d, max_size: int, target: str | None, sheet=None) -> tuple
     from solid_edge_mcp.draft_ops import _sheet, _working_sheets
 
     app = d.Application
+    was_dirty = bool(safe(d, "Dirty"))
     sh = _sheet(d, sheet)
     want = safe(sh, "Name")
     names = [safe(x, "Name") for x in _working_sheets(d)]
@@ -404,6 +433,8 @@ def _draft_screenshot(d, max_size: int, target: str | None, sheet=None) -> tuple
         shutil.rmtree(tmpdir, ignore_errors=True)
     png = _crop_and_scale(raw, size, margin=0.01)
     meta = {"document": safe(d, "Name"), "sheet": want, "bytes": len(png)}
+    if not was_dirty and safe(d, "Dirty"):
+        meta["note"] = "the picture is made from a PDF export: " + PDF_DIRTY_NOTE
     _save_png(png, meta, target)
     return png, meta
 
@@ -592,8 +623,9 @@ def screenshot(app, document=None, view: str = "current", fit: bool = True, max_
                renderer: str = "auto", overwrite: bool = False) -> tuple[bytes, dict]:
     """renderer: "window" = Solid Edge's own viewport image (needs the window on screen); "model" = offscreen
     render of the exported geometry (works while minimized; flat shading + edges); "auto" = window, falling back to
-    model when Solid Edge is minimized. Only the window capture has to make the document the active one; the
-    document that was active is activated again afterwards."""
+    model when Solid Edge is minimized. A document in the background is captured from its own window, which is
+    enlarged for the capture; it is not brought to the front (activating documents back and forth marks an open
+    draft as changed)."""
     if renderer not in ("auto", "window", "model"):
         raise ValueError("renderer must be auto, window or model")
     target = _png_target(save_to, overwrite)
@@ -605,23 +637,123 @@ def screenshot(app, document=None, view: str = "current", fit: bool = True, max_
                                       "requested" if renderer == "model" else "Solid Edge is minimized")
     else:
         active = safe(app, "ActiveDocument")
-        switch = active is None or not _same_document(active, d)
-        if switch:
-            d.Activate()
-        try:
-            png, meta = _window_screenshot(app, d, view, fit, max_size, restore_view, renderer)
-        finally:
-            if switch and active is not None:
-                with contextlib.suppress(Exception):
-                    active.Activate()
+        if active is not None and _same_document(active, d):
+            png, meta = _window_screenshot(d, app.ActiveWindow, view, fit, max_size, restore_view, renderer)
+        else:
+            png, meta = _background_screenshot(app, d, active, view, fit, max_size, restore_view, renderer)
     _save_png(png, meta, target)
     return png, meta
 
 
-def _window_screenshot(app, d, view: str, fit: bool, max_size: int, restore_view: bool,
+BACKGROUND_SIZE = (1280, 960)   # a background window is made at least this big for the capture
+
+
+def _background_screenshot(app, d, active, view, fit, max_size, restore_view, renderer) -> tuple[bytes, dict]:
+    """Capture a document that is not the active one from its own window."""
+    win = None
+    with contextlib.suppress(Exception):
+        win = d.Windows.Item(1)
+    if win is None or safe(win, "View") is None:
+        # no window of its own to draw in: bring it to the front and put the active document back
+        d.Activate()
+        try:
+            return _window_screenshot(d, app.ActiveWindow, view, fit, max_size, restore_view, renderer)
+        finally:
+            if active is not None:
+                with contextlib.suppress(Exception):
+                    active.Activate()
+    size = (safe(win, "Width"), safe(win, "Height"))
+    grown = False
+    if all(isinstance(c, (int, float)) for c in size) and (size[0] < BACKGROUND_SIZE[0] or size[1] < BACKGROUND_SIZE[1]):
+        with contextlib.suppress(Exception):
+            win.Width, win.Height = max(size[0], BACKGROUND_SIZE[0]), max(size[1], BACKGROUND_SIZE[1])
+            grown = True
+    try:
+        return _window_screenshot(d, win, view, fit, max_size, restore_view, renderer)
+    finally:
+        if grown:
+            with contextlib.suppress(Exception):
+                win.Width, win.Height = size
+
+
+def _model_box(d):
+    """((x0, y0, z0), (x1, y1, z1)) of the bodies of a part or the occurrences of an assembly, or None."""
+    boxes = []
+    try:
+        if safe(d, "Type") in ASSEMBLY_LIKE:
+            for i, o in items(d.Occurrences):
+                if i > 2000:
+                    break
+                with contextlib.suppress(Exception):
+                    boxes.append(o.GetRangeBox())
+        else:
+            for _, m in items(d.Models):
+                with contextlib.suppress(Exception):
+                    boxes.append(m.Body.GetRange())
+    except Exception:  # noqa: BLE001
+        return None
+    boxes = [b for b in boxes if b and len(b) == 2]
+    if not boxes:
+        return None
+    lo = tuple(min(b[0][k] for b in boxes) for k in range(3))
+    hi = tuple(max(b[1][k] for b in boxes) for k in range(3))
+    return (lo, hi) if any(hi[k] - lo[k] > 1e-9 for k in range(3)) else None
+
+
+def _viewport_content(v):
+    """((width, height), box of what is drawn or None) of the viewport as it is now."""
+    from PIL import Image, ImageChops
+
+    fd, tmp = tempfile.mkstemp(suffix=".png", prefix="se_mcp_")
+    os.close(fd)
+    try:
+        v.SaveAsImage(tmp)
+        with Image.open(tmp) as f:
+            im = f.convert("RGB")
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+    bg = Image.new("RGB", im.size, im.getpixel((2, 2)))
+    return im.size, ImageChops.difference(im, bg).convert("L").point(lambda q: 255 if q > 12 else 0).getbbox()
+
+
+def _fit_by_camera(d, v) -> bool:
+    """Fit the model in the viewport by setting the camera. View.Fit() marks the document changed; SetCamera
+    does not. The camera's scale is in pixels per meter up to a factor that is not known beforehand, so the scale
+    is corrected from what a capture shows. False when it can't be done (perspective view, nothing to fit)."""
+    cam = list(v.GetCamera())
+    box = _model_box(d)
+    if box is None or len(cam) < 11 or cam[9] or not any(abs(c) > 0 for c in cam[:9]):
+        return False
+    lo, hi = box
+    centre = [(lo[k] + hi[k]) / 2 for k in range(3)]
+    diag = math.dist(lo, hi)
+    look = [cam[k] - cam[3 + k] for k in range(3)]
+    dist = math.sqrt(sum(c * c for c in look))
+    if dist < 1e-12:
+        return False
+    back = max(dist, 2 * diag)
+    cam[0:3] = [centre[k] + look[k] / dist * back for k in range(3)]
+    cam[3:6] = centre
+    size, _ = _viewport_content(v)
+    scale = 0.5 * min(size) / diag
+    for _ in range(8):
+        cam[10] = scale
+        v.SetCamera(*cam)
+        (w, h), bb = _viewport_content(v)
+        if bb is None or bb[0] <= 1 or bb[1] <= 1 or bb[2] >= w - 1 or bb[3] >= h - 1:
+            scale *= 0.5   # cut off by the window (or filling it): zoom out
+            continue
+        f = 0.9 * min(w / (bb[2] - bb[0]), h / (bb[3] - bb[1]))
+        if 0.85 < f < 1.2:
+            return True
+        scale *= f
+    return False
+
+
+def _window_screenshot(d, win, view: str, fit: bool, max_size: int, restore_view: bool,
                        renderer: str) -> tuple[bytes, dict]:
-    """Capture the active window's viewport (d is the active document)."""
-    win = app.ActiveWindow
+    """Capture the viewport of win, a window of d."""
     v = safe(win, "View")
     if v is None:
         raise ValueError(f"{safe(d, 'Name')} has no model view to capture")
@@ -632,14 +764,15 @@ def _window_screenshot(app, d, view: str, fit: bool, max_size: int, restore_view
     if not live and renderer == "auto":
         # no live viewport (minimized): don't touch the user's view at all
         return _model_screenshot(d, view, max_size, "Solid Edge is minimized")
+    was_dirty = bool(safe(d, "Dirty"))
     try:
         if view and view.lower() != "current":
             name = NAMED_VIEWS.get(view.lower())
             if not name:
                 raise ValueError(f"view must be current or one of {sorted(set(NAMED_VIEWS))}")
             v.ApplyNamedView(name)
-        if fit:
-            v.Fit()
+        if fit and (was_dirty or not _fit_by_camera(d, v)):
+            v.Fit()   # marks the document changed, so a saved document is fitted by camera where possible
         fd, tmp = tempfile.mkstemp(suffix=".png", prefix="se_mcp_")
         os.close(fd)
         try:
@@ -659,9 +792,13 @@ def _window_screenshot(app, d, view: str, fit: bool, max_size: int, restore_view
         return _model_screenshot(d, view, max_size, f"the Solid Edge window is too small ({w}x{h})")
     png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)))
     meta = {"document": safe(d, "Name"), "view": view, "renderer": "window", "bytes": len(png)}
-    hidden = _hidden_note(d)
-    if hidden:
-        meta["note"] = hidden
+    notes = [_hidden_note(d)]
+    if not was_dirty and safe(d, "Dirty"):
+        notes.append("fitting the view marked the document as changed (nothing in the model changed); pass "
+                     "fit=false or renderer=\"model\" to avoid that")
+    notes = [n for n in notes if n]
+    if notes:
+        meta["note"] = "; ".join(notes)
     return png, meta
 
 

@@ -23,10 +23,12 @@ Conventions (verified live on Solid Edge 2026, see docs/guides/02-python-com-aut
 from __future__ import annotations
 
 import math
+import re
 from contextlib import contextmanager
 from typing import Any
 
 from solid_edge_mcp import api_docs, sketch_dims
+from solid_edge_mcp.com_worker import error_text
 from solid_edge_mcp.dialogs import DialogGuard
 from solid_edge_mcp.inspect_ops import (PART_LIKE, UNIT_DISTANCE, UNIT_VOLUME, fmt, items, resolve_document,
                                         safe)
@@ -849,6 +851,39 @@ def _find_variable(V, name: str):
     return None, [safe(v, "DisplayName") or safe(v, "Name") for v in hits]
 
 
+# Solid Edge takes a unit only on a value that stands alone ("25 mm"). In a formula ("Width/2 + 5 mm") every
+# number has to be a plain one in the document's units, and a unit anywhere gives a bare COM error.
+_NUMBER = r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+_UNIT_TYPES = {"mm": 1, "cm": 1, "m": 1, "in": 1, "ft": 1, "deg": 2, "rad": 2, "°": 2}   # igUnitDistance, igUnitAngle
+_PLAIN_VALUE = re.compile(rf"^\s*[+-]?\s*{_NUMBER}\s*[A-Za-z°\"']*\s*$")
+_LITERAL = re.compile(rf"(?<![\w.])({_NUMBER})\s*(mm|cm|m|in|ft|deg|rad|°)(?![\w(])")
+
+
+def _formula(d, value: str) -> tuple[str, str | None]:
+    """(what to hand to Solid Edge, note). A formula's "5 mm" becomes the same length as a plain number in the
+    document's units; a value that stands alone is passed on untouched."""
+    text = str(value)
+    if _PLAIN_VALUE.match(text) or not _LITERAL.search(text):
+        return text, None
+    U = d.UnitsOfMeasure
+
+    def plain(m):
+        t = _UNIT_TYPES[m.group(2)]
+        return format(U.ParseUnit(t, f"{m.group(1)} {m.group(2)}") / U.ParseUnit(t, "1"), ".12g")
+    try:
+        new = _LITERAL.sub(plain, text)
+    except Exception:  # noqa: BLE001
+        return text, None
+    return new, (f"Solid Edge formulas take plain numbers in the document's units, so {text!r} was entered as "
+                 f"{new!r}")
+
+
+def _formula_refused(what: str, value, e: Exception):
+    return ValueError(f"Solid Edge did not accept {str(value)!r} for {what} ({error_text(e)}). Use a value with a "
+                      "unit (\"25 mm\", \"30 deg\") or a formula of variable names, numbers and + - * / ( ) "
+                      "(\"plate_width / 2 + 5 mm\"); names are those listed by se_variables.")
+
+
 def set_variable(app, document, name: str, value: str, create: bool = False, units: str = "mm") -> dict:
     d = resolve_document(app, document)
     name = (name or "").strip()
@@ -863,9 +898,14 @@ def set_variable(app, document, name: str, value: str, create: bool = False, uni
                          f"(se_variables lists existing names).{hint}")
     created = it is None
     is_part = safe(d, "Type") in PART_LIKE
+    entered, formula_note = _formula(d, value)
     with quiet(app), DialogGuard(app) as guard:
         if created:
-            V.Add(name, str(value))
+            try:
+                V.Add(name, entered)
+            except Exception as e:
+                guard.raise_if_refused(f"adding {name}")
+                raise _formula_refused(name, value, e) from None
         else:
             from solid_edge_mcp.sync_ops import edit_locked, pmi_dim  # local: sync_ops imports this module
 
@@ -884,10 +924,10 @@ def set_variable(app, document, name: str, value: str, create: bool = False, uni
                 elif old_value is not None:
                     it.Value = old_value
             try:
-                run(lambda: V.Edit(display, str(value)))
-            except Exception:
+                run(lambda: V.Edit(display, entered))
+            except Exception as e:
                 guard.raise_if_refused(f"setting {display}")
-                raise
+                raise _formula_refused(display, value, e) from None
             broke = newly_failed(d, failed) if is_part else []
             if broke:
                 try:
@@ -909,6 +949,8 @@ def set_variable(app, document, name: str, value: str, create: bool = False, uni
         out["value"] = fmt(d, safe(it, "UnitsType"), safe(it, "Value"))
     except Exception:  # noqa: BLE001
         pass
+    if formula_note:
+        out["note"] = formula_note
     if is_part:
         out["body"] = body_summary(d, units)
     return out

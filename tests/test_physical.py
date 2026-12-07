@@ -55,7 +55,8 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             if not cond:
                 raise AssertionError(msg)
 
-        P = {n: os.path.join(out_dir, n) for n in ("block_steel.par", "block_alu.par", "block_none.par", "sub.asm")}
+        P = {n: os.path.join(out_dir, n) for n in ("block_steel.par", "block_alu.par", "block_none.par", "sub.asm",
+                                                  "totals.asm")}
 
         async def block(material=None):
             d = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
@@ -170,6 +171,10 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    check=lambda r: expect(any("block_none" in f.lower() for f in r["parts_without_density"]) and
                                           "warning" in r, r),
                    label="warning lists the part without density")
+        await call("se_physical_properties", A,
+                   check=lambda r: expect(r["status"] == "up to date" and "note" not in r and
+                                          any("block_none" in f.lower() for f in r["parts_without_density"]), r),
+                   label="asked again: read without updating, the part without density still listed")
         await call("se_occurrences", {"action": "place", **A, "path": P["sub.asm"], "position": [0, 100, 0]},
                    label="subassembly with an aluminium block at y=100")
         await call("se_measure", {**A, "occurrence1": "block_steel.par:1", "occurrence2": "sub.asm:1/block_alu.par:1"},
@@ -181,8 +186,25 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    label="steel block to the whole subassembly: 50 mm, nearest part named")
         await call("se_measure", {**A, "occurrence1": "block_steel.par:1", "occurrence2": "nope:1"}, expect_error=True,
                    label="unknown occurrence rejected")
+        # ---- a read leaves a saved assembly clean, once its stored properties are up to date
+        async def dirty_is(want, label):
+            await call("se_document_info", {"document": "totals.asm"},
+                       check=lambda r: expect(r["dirty"] is want, r["dirty"]), label=label)
+        await call("se_document", {"action": "save", **A, "path": P["totals.asm"], "overwrite": True},
+                   label="save the assembly (the subassembly was added since the last update)")
+        T = {"document": "totals.asm"}
+        await call("se_physical_properties", T,
+                   check=lambda r: expect(r["status"] == "updated" and "unsaved changes" in r["note"], r),
+                   label="out-of-date properties are updated and the result says the assembly changed")
+        await dirty_is(True, "the assembly has unsaved changes after that update")
+        await call("se_document", {"action": "save", **T}, label="save again")
+        await call("se_physical_properties", T,
+                   check=lambda r: expect(r["status"] == "up to date" and "note" not in r and
+                                          r["occurrences"] == 4, r),
+                   label="up-to-date properties are read as stored")
+        await dirty_is(False, "reading them left the assembly clean")
         if not keep:
-            await call("se_document", {"action": "close", "document": asm, "discard_changes": True}, label="close (discard)")
+            await call("se_document", {"action": "close", **T}, label="close without discarding: nothing to lose")
     print("FAILURES:", failures)
     return failures
 

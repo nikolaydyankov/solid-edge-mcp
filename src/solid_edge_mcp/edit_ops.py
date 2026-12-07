@@ -224,6 +224,20 @@ def _sync_refused(f, what: str):
                          "geometry with se_sync_edit (3D dimensions or faces).")
 
 
+FEATURE_WARNED = 1216476312  # igFeatureWarned: built, but not all of it (e.g. pattern instances off the body)
+
+
+def _troubled(d) -> dict:
+    """{feature name: status} of the features that failed or carry a warning."""
+    out = {}
+    for i in range(1, d.DesignEdgebarFeatures.Count + 1):
+        f = d.DesignEdgebarFeatures.Item(i)
+        st = safe(f, "Status")
+        if st in (FEATURE_FAILED, FEATURE_WARNED):
+            out[safe(f, "Name")] = st
+    return out
+
+
 def edit_feature(app, document, name: str, distance: float | None = None, direction: str | None = None,
                  through_all: bool | None = None, angle_deg: float | None = None, size: float | None = None,
                  units: str = "mm", count_u: int | None = None, count_v: int | None = None,
@@ -252,7 +266,7 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
     for k, v in (("distance", distance), ("size", size), ("spacing_u", spacing_u), ("spacing_v", spacing_v)):
         if v is not None and v <= 0:
             raise ValueError(f"{k} must be > 0")
-    before = {x["feature"] for x in failed_features(d)}
+    before = _troubled(d)
 
     if ctype in EXTRUDES or ctype in REVOLVES:
         old = f.GetDirection1Extent()
@@ -312,17 +326,28 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
                 pass
             raise
         status = safe(f, "Status")
-        new_fail = [x for x in failed_features(d) if x["feature"] not in before]
-        if status == FEATURE_FAILED or new_fail:
+        after = _troubled(d)
+        new_fail = [n for n, st in after.items() if st == FEATURE_FAILED and before.get(n) != FEATURE_FAILED]
+        new_warn = [n for n, st in after.items() if st == FEATURE_WARNED and n not in before]
+        if status == FEATURE_FAILED or new_fail or new_warn:
             try:
                 revert()
             except Exception:  # noqa: BLE001
                 pass
-            raise ValueError(f"The change made {[x['feature'] for x in new_fail] or [name]} fail, so it was undone. "
-                             "The new size may be too large for the neighbouring geometry, or a later feature "
-                             "depends on faces the change removes.")
+            if status == FEATURE_FAILED or new_fail:
+                raise ValueError(f"The change made {new_fail or [name]} fail, so it was undone. The new size may be "
+                                 "too large for the neighbouring geometry, or a later feature depends on faces the "
+                                 "change removes.")
+            raise ValueError(f"The change left {new_warn} with a warning (igFeatureWarned: Solid Edge could not "
+                             "build all of it), so it was undone. " +
+                             ("Pattern instances that fall outside the body make nothing: lower the count or the "
+                              "spacing so that every instance lands on the body." if ctype == "Pattern" else
+                              "The new size may not fit the neighbouring geometry."))
     out = feature_info(app, document, name, units)
     out["body"] = body_summary(d, units)
+    if name in after:
+        out["warning"] = (f"{name} had a warning before this change and still has one ({_status_name(after[name])}): "
+                          "Solid Edge does not build all of it")
     return out
 
 

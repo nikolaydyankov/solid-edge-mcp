@@ -228,6 +228,10 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             await call("se_edges", {**R, "action": "round", "radius": 10, "parallel_to": "z"}, label="R10 corners")
             await call("se_hole", {**R, "positions": [[20, 20], [80, 40]], "diameter": 6, "plane": "face:+z"},
                        label="two holes")
+            await call("se_hole", {**R, "positions": [[50, 30]], "plane": "face:+z", "thread": "M6"},
+                       check=lambda r: expect(r["hole"]["thread_depth"] == "full" and
+                                              r["hole"]["depth"] == "through all", r["hole"]),
+                       label="M6 tapped through")
             rounded = os.path.join(out_dir, "rounded.par")
             await call("se_document", {"action": "save", **R, "path": rounded, "overwrite": True})
             await call("se_document", {"action": "close", "document": "rounded.par"})
@@ -244,7 +248,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                 expect(any("origin_offset_mm" in w for w in r["warnings"]), r["warnings"])
                 xy = {(round(float(row["X"].split()[0]) + off[0], 3), round(float(row["Y"].split()[0]) + off[1], 3))
                       for row in r["hole_table"]["rows"]}
-                expect(xy == {(20, 20), (80, 40)}, xy)
+                expect(xy == {(20, 20), (80, 40), (50, 30)}, xy)
                 return f"offset {off}, corrected {sorted(xy)}"
 
             await call("se_hole_table", RT, check=table_rounded,
@@ -254,8 +258,13 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             await call("se_hole_table", {**RT, "origin": first},
                        check=lambda r: expect("origin_offset_mm" not in r and "warnings" not in r and
                                               {(x["X"], x["Y"]) for x in r["hole_table"]["rows"]} ==
-                                              {("0 mm", "0 mm"), ("60 mm", "20 mm")}, r),
+                                              {("0 mm", "0 mm"), ("60 mm", "20 mm"), ("30 mm", "10 mm")}, r),
                        label="rounded corner, origin at a hole: no offset, no warning")
+            await call("se_dimension", {**RT, "kind": "hole_callout"},
+                       check=lambda r: expect(sorted(c["text"].strip() for c in r["callouts"])[0] == "M6" and
+                                              not any("DEEP" in c["text"] for c in r["callouts"]),
+                                              [c["text"] for c in r["callouts"]]),
+                       label="a through tapped hole is threaded all the way: callout M6, no depth")
 
             # ---- assembly drawing: parts list options
             r = await call("se_create_drawing", {"model": asm, "views": ["front", "top", "iso"], "sheet_size": "A3"},

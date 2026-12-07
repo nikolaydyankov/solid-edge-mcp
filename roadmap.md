@@ -141,6 +141,20 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   Solid Edge still flags them up to date; update now refreshes every view and returns the ones that `changed`.
   Tests: `tests/test_drawing_extras.py`, `tests/test_part_extras.py`, `tests/test_assembly.py`,
   `tests/test_physical.py`, `tests/test_draft.py`.
+- [x] **v0.14.3 Evaluation fixes, batch 2 (side effects and model data)** — reading a saved document leaves it
+  unchanged. `se_document` export to .png / .jpg / .bmp / .tif wrote a Solid Edge file under that name and marked
+  the document changed; it now writes a real picture through the screenshot renderer (drafts too).
+  `se_physical_properties` of an assembly reads stored values that are up to date instead of updating every time
+  (the update marks the assembly changed), and says so when it had to update. `se_screenshot` fits a saved model
+  by setting the camera (`View.Fit()` marks it changed) and pictures a document in the background from its own
+  window, enlarged for the capture, without bringing it to the front (activation marks an open draft changed).
+  Solid Edge's Save As PDF marks the active draft changed and draft pictures come from a PDF: the result has a
+  note. `se_hole`: a through tapped hole is threaded all the way (it got a 2 mm thread, callout "M6 - 2 DEEP").
+  `se_features` edit: a change that leaves a feature with a warning (pattern instances off the body) is undone
+  and explained. `se_variables` set: lengths and angles inside a formula ("30 mm + margin") are converted to
+  plain numbers in the document's units, which is all Solid Edge takes there; a refused formula is explained.
+  Tests: `tests/test_clean_reads.py` (new), `tests/test_physical.py`, `tests/test_drawing_extras.py`,
+  `tests/test_part_extras.py`, `tests/test_sketch_dims.py`.
 
 ## Next
 

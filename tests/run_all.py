@@ -43,6 +43,7 @@ SUITES = [
     ("test_draft", "drawing views, dimensions, sheets, PDF/DXF"),
     ("test_drawing_content", "sections, centre marks, detail dims, properties, parts list"),
     ("test_drawing_extras", "hole callouts/tables, revolved/broken-out sections, parts list options"),
+    ("test_clean_reads", "reads, screenshots and exports leave saved documents unchanged; image exports"),
     ("test_real_files", "read-only tools on the Siemens training files"),
 ]
 FAIL_LINE = re.compile(r"^\s*\[FAIL\]")

@@ -158,6 +158,42 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await setvar("ramp_diameter", "8 mm", -PI * (16 - 9) * 2, "ramp_diameter 6 -> 8")
         if not keep:
             await call("se_document", {"action": "close", **D, "discard_changes": True}, label="close shaft (discard)")
+
+        # ---- formulas: Solid Edge takes a unit only on a value that stands alone, so units inside a formula are
+        # converted to plain numbers in the document's units
+        F = {"document": (await call("se_document", {"action": "new", "kind": "part"}, label="new part"))["name"]}
+        await call("se_extrude", {**F, "distance": 10, "shapes": [
+            {"type": "rectangle", "name": "fp", "corner": [0, 0], "width": 80, "height": 40}]}, label="plate 80 x 40")
+        await call("se_variables", {**F, "action": "set", "name": "margin", "value": "5 mm", "create": True},
+                   check=lambda r: expect(r["created"] and abs(r["value_si"] - 0.005) < 1e-9, r),
+                   label="user variable margin = 5 mm")
+
+        def formula(mm, note=True):
+            def check(r):
+                expect(abs(r["value_si"] * 1000 - mm) < 1e-6, r["value_si"])
+                expect(abs(r["body"]["range_max_mm"][1] - mm) < 1e-6, r["body"])
+                expect(("note" in r) == note, r.get("note"))
+                return f"{r['value']} formula {r['formula']!r}"
+            return check
+        S = {**F, "action": "set", "name": "fp_height"}
+        await call("se_variables", {**S, "value": "30 mm + margin"}, check=formula(35),
+                   label="formula with a length and a variable: 30 mm + margin = 35")
+        await call("se_variables", {**S, "value": "fp_width / 2 + 0.5 cm"}, check=formula(45),
+                   label="fp_width / 2 + 0.5 cm = 45")
+        await call("se_variables", {**S, "value": "1 in + margin * 2"}, check=formula(35.4),
+                   label="1 in + margin * 2 = 35.4")
+        await call("se_variables", {**F, "action": "set", "name": "margin", "value": "10 mm"},
+                   check=lambda r: expect(abs(r["body"]["range_max_mm"][1] - 45.4) < 1e-6, r["body"]),
+                   label="the formula stays live: margin 10 mm makes the plate 45.4 deep")
+        await call("se_variables", {**S, "value": "margin + 30"}, check=formula(40, note=False),
+                   label="plain numbers are in the document's units: margin + 30 = 40")
+        await call("se_variables", {**S, "value": "margin +* 3 mm"}, expect_error=True,
+                   check=lambda t: expect("did not accept" in t and "formula" in t, t),
+                   label="a formula Solid Edge can't read: explained, not a bare COM error")
+        await call("se_variables", {**S, "value": "42 mm"}, check=formula(42, note=False),
+                   label="a value that stands alone goes in as written")
+        if not keep:
+            await call("se_document", {"action": "close", **F, "discard_changes": True}, label="close (discard)")
     print("FAILURES:", failures)
     return failures
 

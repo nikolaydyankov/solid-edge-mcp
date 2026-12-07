@@ -129,7 +129,9 @@ Assemblies:
 - se_check_interference finds parts sharing space (pairs, volumes); se_measure gives the clearance between
   occurrences or faces; se_assembly_pattern copies occurrences along a part's feature pattern, onto other
   occurrences of a part, or along a curve of lines and arcs.
-- se_physical_properties sums the parts' mass properties.""",
+- se_physical_properties sums the parts' mass properties. Solid Edge stores them in the assembly: values that
+  are up to date are read as stored; out-of-date ones are updated first, which leaves the assembly with unsaved
+  changes (the result says so).""",
     "drawing": """\
 Drafts (drawings):
 - se_create_drawing makes a new draft of a saved part/assembly with standard views laid out and scaled to fit the
@@ -146,7 +148,10 @@ Drafts (drawings):
 - se_parts_list adds the parts list and balloons; se_hole_table a hole table (X/Y from the view's lower-left
   corner; with a rounded corner from the nearest line end, origin_offset_mm away); se_sheet adds/resizes sheets.
 - Title-block fields come from file properties (se_properties action "set": Title, Author, Document Number,
-  Revision, ...). Check with se_screenshot and export with se_document action "export" (.pdf / .dxf / .dwg).""",
+  Revision, ...). Check with se_screenshot and export with se_document action "export" (.pdf / .dxf / .dwg).
+- Reading a saved draft leaves it unchanged, with one exception that is Solid Edge's own: writing a PDF marks the
+  active draft as changed, and screenshots and image exports of a draft are made from a PDF. The result has a
+  note when that happened; nothing in the drawing changed.""",
     "scripting": """\
 Scripting and the COM API:
 - se_api action "search" finds types, members and enum values ("extrude finite", "occurrence transform");

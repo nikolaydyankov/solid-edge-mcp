@@ -184,6 +184,14 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_features", {**P, "spacing_u": -5}, expect_error=True, check=error_has("> 0"),
                    label="negative spacing refused")
         await vol_is(D, box - 4 * hole3, "refused edits changed nothing")
+        # holes at x = 10, 35, 60, 85: a fifth one would be at 110, off the 100 mm plate. Solid Edge makes the four,
+        # sets the pattern to "warned" and says nothing
+        await call("se_features", {**P, "count_u": 5}, expect_error=True, check=error_has("outside the body"),
+                   label="an instance off the body: refused and undone")
+        await call("se_features", {**D, "action": "info", "name": p["feature"]},
+                   check=lambda r: expect(r["status"] == "igFeatureOK" and r["parameters"]["count_u"] == 4, r),
+                   label="the pattern is as before: 4 x 1, no warning")
+        await vol_is(D, box - 4 * hole3, "and so is the body")
         c2 = await call("se_extrude", {**D, "plane": "face:+z", "operation": "cut", "through_all": True,
                                        "shapes": [{"type": "circle", "center": [70, 40], "radius": 2}]},
                         label="hole r2 at (70, 40)")

@@ -8,8 +8,11 @@ Verified live on Solid Edge 2026 (see docs/guides/03-recipes-python.md):
 * HoleDataCollection.Add(type, diameter, ...) ignores most optional sizes (it falls back to the user's saved hole
   defaults even with IgnoreSavedDefaultValues), so sizes are set as HoleData properties instead. Angles are degrees.
 * Threads are a treatment on a simple hole: TreatmentType = igTappedHole (37), Standard = "ISO Metric",
-  Size = "M8" fills in the tap drill / minor diameter. Without ThreadDepthMethod = igFull (99) only 2 mm is
-  threaded. Unknown sizes are accepted silently (e.g. "M7.3" -> a 0.25 mm hole), so the result is validated.
+  Size = "M8" fills in the tap drill / minor diameter. The thread depth defaults to igFinite, 2 mm (drawing
+  callout "M6 - 2 DEEP"). ThreadDepthMethod = igFull (99) is not taken (it reads back igNone and the 2 mm stay);
+  igThroughAll (16), set before the hole is made, threads a through hole all the way (callout "M6"); a blind
+  hole gets igFinite with the hole depth. Changing the HoleData of an existing hole does not reach the callout.
+  Unknown sizes are accepted silently (e.g. "M7.3" -> a 0.25 mm hole), so the result is validated.
   HoleType = igTappedHole itself is turned into a counterdrill hole.
 * Patterns: Patterns.AddByRectangularEx / AddByCircularEx with PatternType seSmartPattern (0). The default fast
   pattern fails as soon as copies leave the parent's immediate neighbourhood. Directions are the plane's +u / +v
@@ -139,7 +142,7 @@ def _hole_data(d, undo, kind, diameter, s, counterbore_diameter, counterbore_dep
             hd.ThreadDepthMethod = IG_FINITE
             hd.ThreadDepth = hole_depth * s
         else:
-            hd.ThreadDepthMethod = IG_FULL
+            hd.ThreadDepthMethod = IG_THROUGH_ALL   # a through hole: threaded all the way
         out.update(thread=safe(hd, "ThreadDescription"), thread_standard=thread_standard,
                    tap_drill=round(float(safe(hd, "ThreadMinorDiameter", 0.0)) / s, 4),
                    thread_depth="full" if not thread_depth else thread_depth)

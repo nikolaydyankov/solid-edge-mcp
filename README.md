@@ -171,6 +171,7 @@ Or run a suite on its own:
 .\.venv\Scripts\python tests\test_draft.py --stdio      # drawing of a plate in %TEMP%\se_mcp_draft_test, PDF/DXF, closes it
 .\.venv\Scripts\python tests\test_drawing_content.py --stdio # sections, centre marks, detail dims, properties, parts list
 .\.venv\Scripts\python tests\test_drawing_extras.py --stdio # hole callouts/tables, aligned/broken-out sections, parts list options
+.\.venv\Scripts\python tests\test_clean_reads.py --stdio    # reads, screenshots and exports leave saved documents unchanged
 ```
 
 `test_modeling.py` never touches your open documents: `--keep` leaves its part open, and `--out DIR` sets where the
