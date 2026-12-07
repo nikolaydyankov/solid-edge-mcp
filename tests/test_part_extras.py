@@ -198,6 +198,24 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                        r["parameters"]["count"] == 8 and abs(r["parameters"]["angle_deg"] - 360) < 1e-6 and
                        abs(r["parameters"]["spacing_deg"] - 45) < 1e-6, r["parameters"]),
                    label="count 6 -> 8 (still evenly round)")
+
+        def ring(n):
+            def check(r):
+                got = sorted(round(math.degrees(math.atan2(f["axis_point_mm"][1] - 30, f["axis_point_mm"][0] - 70))
+                                   ) % 360 for f in r["faces"])
+                expect(got == sorted(round(90 + 360 / n * i) % 360 for i in range(n)), got)
+            return check
+
+        await call("se_features", {**CP, "count": 6},
+                   check=lambda r: volume(base - 5 * hole2)(r) or expect(
+                       r["parameters"]["count"] == 6 and abs(r["parameters"]["angle_deg"] - 360) < 1e-6 and
+                       abs(r["parameters"]["spacing_deg"] - 60) < 1e-6, r["parameters"]),
+                   label="count 8 -> 6: back to 60 degrees apart, all the way round")
+        await call("se_list_faces", {**D, "geometry": "cylinder", "radius": 2}, check=ring(6),
+                   label="the 6 holes sit every 60 degrees")
+        await call("se_features", {**CP, "count": 8}, check=volume(base - 7 * hole2), label="count 6 -> 8 again")
+        await call("se_list_faces", {**D, "geometry": "cylinder", "radius": 2}, check=ring(8),
+                   label="the 8 holes sit every 45 degrees")
         await call("se_features", {**CP, "count": 3, "angle_deg": 90},
                    check=lambda r: volume(base - 2 * hole2)(r) or expect(
                        abs(r["parameters"]["angle_deg"] - 90) < 1e-6 and

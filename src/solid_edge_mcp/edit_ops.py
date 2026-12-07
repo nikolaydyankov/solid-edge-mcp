@@ -303,7 +303,14 @@ def edit_feature(app, document, name: str, distance: float | None = None, direct
         apply = lambda: f.SetDraftAngles(n, [math.radians(angle_deg)] * n)  # noqa: E731
         revert = lambda: f.SetDraftAngles(n, list(old))  # noqa: E731
     with quiet(app):
-        apply()
+        try:
+            apply()
+        except Exception:
+            try:
+                revert()
+            except Exception:  # noqa: BLE001
+                pass
+            raise
         status = safe(f, "Status")
         new_fail = [x for x in failed_features(d) if x["feature"] not in before]
         if status == FEATURE_FAILED or new_fail:
@@ -361,17 +368,34 @@ def _pattern_edit(f, name, s, count_u, count_v, spacing_u, spacing_v, count, ang
             total, full = math.radians(angle_deg), abs(angle_deg - 360) < 1e-9
         new = {"Count": n, "AngularSpacing": total / n if full else total / (n - 1)}
 
-    def put(vals):
-        changed = False
-        for k in props:
-            if getattr(p2, k) != vals[k]:
-                setattr(p2, k, vals[k])
-                changed = True
-        if kind == "circular" and changed and getattr(p2, "Count") == vals["Count"] and                 abs(getattr(p2, "AngularSpacing") - vals["AngularSpacing"]) < 1e-12:
-            # a new AngularSpacing alone isn't applied until the count is set again
-            p2.Count = vals["Count"] + 1
-            p2.Count = vals["Count"]
-    return (lambda: put(new)), (lambda: put(old))
+    def put(vals, check=False):
+        if kind == "rectangular":
+            for k in props:
+                if getattr(p2, k) != vals[k]:
+                    setattr(p2, k, vals[k])
+            return
+        n, sp = int(vals["Count"]), vals["AngularSpacing"]
+        if n < p2.Count and sp > p2.AngularSpacing:
+            # fewer copies, further apart: Solid Edge drops a spacing that takes the old count past a full turn,
+            # so the count goes first
+            p2.Count = n
+        spacing_changed = abs(p2.AngularSpacing - sp) > 1e-12
+        if spacing_changed:
+            p2.AngularSpacing = sp
+        if p2.Count != n:
+            p2.Count = n
+        elif spacing_changed:
+            # a new AngularSpacing alone isn't applied until the count is set again; step to a count that stays
+            # within a full turn
+            other = n - 1 if n > 2 and (n + 1) * sp > 2 * math.pi + 1e-9 else n + 1
+            p2.Count = other
+            p2.Count = n
+        if check and (p2.Count != n or abs(p2.AngularSpacing - sp) > 1e-9):
+            got = (p2.Count, round(math.degrees(p2.AngularSpacing), 6))
+            raise ValueError(f"Solid Edge did not take the new pattern layout (asked for {n} copies "
+                             f"{round(math.degrees(sp), 6)} degrees apart, got {got[0]} copies {got[1]} degrees "
+                             "apart), so the change was undone")
+    return (lambda: put(new, True)), (lambda: put(old))
 
 
 # ---------------------------------------------------------------- sketch geometry

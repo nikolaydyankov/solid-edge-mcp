@@ -63,7 +63,8 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         plate = os.path.join(out_dir, "plate.par")
         doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
         await call("se_extrude", {"document": doc, "distance": 10, "shapes":
-                                  [{"type": "rectangle", "corner": [0, 0], "width": 120, "height": 80}] +
+                                  [{"type": "rectangle", "name": "plate", "corner": [0, 0], "width": 120,
+                                    "height": 80}] +
                                   [{"type": "circle", "center": c, "diameter": 10}
                                    for c in ([20, 20], [100, 20], [20, 60], [100, 60])]}, label="plate")
         await call("se_extrude", {"document": doc, "distance": 15, "offset": 10, "shapes":
@@ -180,7 +181,12 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_sheet", {**A, "action": "edit", "sheet": "Sheet1"},
                    check=lambda r: expect(r["sheet"]["name"] == "Sheet1" and r["active_sheet"] == "Iso", r),
                    label="editing a sheet doesn't make it the active one")
-        await call("se_screenshot", {**A, "sheet": "Sheet1"}, label="screenshot of the other sheet")
+        other1 = os.path.join(out_dir, "sheet1_while_iso_active.png")
+        await call("se_screenshot", {**A, "sheet": "Sheet1", "overwrite": True, "save_to": other1},
+                   check=lambda r: expect(r["sheet"] == "Sheet1", r), label="screenshot of the other sheet")
+        other1i = os.path.join(out_dir, "sheet1_by_index.png")
+        await call("se_screenshot", {**A, "sheet": "1", "overwrite": True, "save_to": other1i},
+                   label="screenshot of the other sheet by index")
         await call("se_drawing_info", A, check=lambda r: expect(r["active_sheet"] == "Iso", r["active_sheet"]),
                    label="the screenshot left the active sheet alone")
         other = (await call("se_document", {"action": "new", "kind": "part"}, label="another document"))["name"]
@@ -192,6 +198,11 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                        label=label)
         await call("se_screenshot", A, label="screenshot of the draft while the part is active")
         await active_is(other, "the draft screenshot left the part active")
+        await call("se_document", {"action": "export", **A, "path": os.path.join(out_dir, "background.pdf"),
+                                   "overwrite": True},
+                   check=lambda r: expect(r["pages"] == 2 and "warning" not in r, r),
+                   label="PDF of the draft while the part is active: both sheets")
+        await active_is(other, "the PDF export left the part active")
         await call("se_document", {"action": "activate", **A}, label="activate the draft")
         for renderer in ("model", "auto"):  # auto captures the window when Solid Edge is on screen
             await call("se_screenshot", {"document": other, "renderer": renderer},
@@ -203,12 +214,54 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_screenshot", {**A, "overwrite": True, "save_to": os.path.join(out_dir, "drawing.png")},
                    label="screenshot sheet 1")
 
+        def same(a, b):
+            with open(a, "rb") as fa, open(b, "rb") as fb:
+                return fa.read() == fb.read()
+
+        ok = (same(other1, os.path.join(out_dir, "drawing.png")) and same(other1i, other1)
+              and not same(other1, shot2))
+        failures += not ok
+        print(f"[{'ok' if ok else 'FAIL'}] a screenshot with sheet=... shows that sheet, not the active one "
+              "(same picture as when it is active; differs from sheet 2)")
+
         # ---- output
         for ext in ("pdf", "dxf"):
             await call("se_document", {"action": "export", **A, "path": os.path.join(out_dir, f"plate.{ext}"), "overwrite": True},
-                       check=lambda r: expect(r["bytes"] > 1000, r), label=f"export {ext}")
+                       check=lambda r, ext=ext: expect(r["bytes"] > 1000 and (ext != "pdf" or r["pages"] == 2), r),
+                       label=f"export {ext}")
+        import pypdfium2
+
+        pdf = pypdfium2.PdfDocument(os.path.join(out_dir, "plate.pdf"))
+        pages = len(pdf)
+        pdf.close()
+        failures += pages != 2
+        print(f"[{'ok' if pages == 2 else 'FAIL'}] the exported PDF has a page per sheet ({pages} pages, 2 sheets)")
         await call("se_document", {"action": "save", **A, "path": os.path.join(out_dir, "plate.dft"), "overwrite": True},
                    label="save drawing")
+
+        # ---- the model changes while the drawing is open: Solid Edge keeps calling the views up to date
+        def widths(r):
+            return sorted(v["model_size_mm"][0] for v in r["sheets"][0]["views"]
+                          if v["orientation"] in ("front", "top") and v["type"] == "igPrincipleView")
+
+        DFT = {"document": "plate.dft"}
+        await call("se_sheet", {**DFT, "action": "edit", "sheet": "Sheet1", "activate": True})
+        await call("se_drawing_info", DFT, check=lambda r: expect(widths(r) == [120, 120], widths(r)),
+                   label="front and top views are 120 wide")
+        await call("se_document", {"action": "open", "path": plate}, label="open the part")
+        await call("se_variables", {"document": "plate.par", "action": "set", "name": "plate_width", "value": "130 mm"},
+                   label="plate 130 wide")
+        await call("se_document", {"action": "save", "document": "plate.par"}, label="save the part")
+        await call("se_document", {"action": "close", "document": "plate.par"}, label="close the part")
+        await call("se_drawing_view", {"action": "update", **DFT},
+                   check=lambda r: expect(len(r["updated"]) >= 5 and len(r["changed"]) >= 2, r),
+                   label="update without force refreshes the views and names the changed ones")
+        await call("se_drawing_info", DFT, check=lambda r: expect(widths(r) == [130, 130], widths(r)),
+                   label="front and top views are 130 wide now")
+        await call("se_drawing_view", {"action": "update", **DFT},
+                   check=lambda r: expect(r["changed"] == [], r["changed"]),
+                   label="a second update changes nothing")
+        await call("se_document", {"action": "save", **DFT}, label="save drawing again")
         if not keep:
             await call("se_document", {"action": "close", "document": "plate.dft"}, label="close drawing")
             await call("se_status", {}, check=lambda r: expect([d["name"] for d in r["documents"]] == before,

@@ -141,6 +141,17 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                    label="position pin 3 upside down")
         await call("se_occurrences", {"action": "ground", **A, "occurrence": "pin.par:3"},
                    check=lambda r: expect(r["occurrence"]["grounded"], r), label="ground pin 3")
+        # two grounded parts: Solid Edge reports such a relation "solved" (detail BetweenFixed) without solving it
+        await call("se_relations", {"action": "add", **A, "kind": "mate", "occurrence1": "plate", "element1": {"face": top_id},
+                                       "occurrence2": "pin.par:3", "element2": "plane:top", "unground_second": False},
+                   expect_error=True, label="mate between two grounded parts refused (it would do nothing)")
+        await call("se_relations", A, check=lambda r: expect(r["count"] == 6, r["count"]),
+                   label="the refused relation is gone: 6 as before (5 and pin 3's ground)")
+        await call("se_occurrences", {**A, "action": "list"},
+                   check=lambda r: expect(any(o["name"] == "pin.par:3" and close(o["origin_m"], [0.06, 0.04, 0.05], 1e-6)
+                                              and o["status"] == "seOccurrenceStatusFixed"
+                                              for o in r["occurrences"]), r["occurrences"][-1]),
+                   label="pin 3 still grounded where it was")
         await call("se_list_faces", {**A, "occurrence": "pin.par:3", "geometry": "cylinder", "radius": 5},
                    check=lambda r: expect(close(r["faces"][0]["axis"], [0, 0, 1]) or
                                           close(r["faces"][0]["axis"], [0, 0, -1]), r),

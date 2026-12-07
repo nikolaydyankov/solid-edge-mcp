@@ -129,6 +129,22 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                                           close(r["center_of_mass_mm"], [50, 25, zc], 1e-3) and
                                           "parts_without_density" not in r, r),
                    label="assembly: total mass and centre of mass")
+        def asm_inertia(r):
+            # blocks 0.1 x 0.05 x 0.01 with a corner at the origin: steel at z 0..0.01, aluminium at z 0.03..0.04
+            a, b, c, z0, z1 = 0.1, 0.05, 0.01, 0.03, 0.04
+            zz = (z1 ** 3 - z0 ** 3) / (3 * c)
+            want = {"Ixx": ms / 3 * (b * b + c * c) + ma * (b * b / 3 + zz),
+                    "Iyy": ms / 3 * (a * a + c * c) + ma * (a * a / 3 + zz),
+                    "Izz": (ms + ma) / 3 * (a * a + b * b),
+                    "Ixy": (ms + ma) * a * b / 4,
+                    "Ixz": ms * a * c / 4 + ma * a / 2 * (z0 + z1) / 2,
+                    "Iyz": ms * b * c / 4 + ma * b / 2 * (z0 + z1) / 2}
+            got = r["inertia_about_origin_kg_m2"]
+            bad = {k: (got[k], round(v, 12)) for k, v in want.items() if abs(got[k] - v) > 1e-8}
+            expect(not bad and list(got) == ["Ixx", "Iyy", "Izz", "Ixy", "Ixz", "Iyz"], bad or list(got))
+
+        await call("se_physical_properties", A, check=asm_inertia,
+                   label="assembly: inertia about the origin under the right names (hand calculation)")
         await call("se_physical_properties", {**A, "material": "Steel"}, expect_error=True,
                    label="material on an assembly rejected")
 

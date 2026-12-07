@@ -439,6 +439,9 @@ RELATION_KINDS = ("mate", "align", "axial", "angle", "tangent", "gear", "center_
 GEAR_TYPES = {"rotary": 0, "rack": 1, "linear": 2}   # Relation3dGearTypeConstants
 GEAR_RATIO_TURNS, GEAR_RATIO_TEETH = 0, 1           # Relation3dGearRatioTypeConstants
 CURVED = {"cylinder", "cone", "sphere", "torus"}
+# Relation3dDetailedStatusConstants that come with Status "solved" although nothing was solved
+INERT_DETAIL = {3: "both occurrences belong to the same rigid set",
+                4: "both occurrences are already fixed (grounded, or fully positioned by other relations)"}
 
 
 def _rigid_set(app, asm, occurrence1, occurrence2, units) -> dict:
@@ -558,7 +561,17 @@ def add_relation(app, document, kind: str, occurrence1, element1, occurrence2, e
                 if offset:
                     rel.Offset = float(offset) * s
             status = safe(rel, "Status")
-            detail = api_docs.enum_name(REL_DETAIL, safe(rel, "DetailedStatus"))
+            dcode = safe(rel, "DetailedStatus")
+            detail = api_docs.enum_name(REL_DETAIL, dcode)
+            if status == 1 and dcode in INERT_DETAIL:
+                # Solid Edge calls these "solved" without checking them: neither part can move, so the relation
+                # positions nothing and may not even hold
+                raise ValueError(f"The {kind} relation would do nothing: {INERT_DETAIL[dcode]}. Solid Edge does "
+                                 "not solve or check such a relation, so it was removed. " +
+                                 (f"{safe(o2, 'Name')} is grounded: leave unground_second at true, or unground it "
+                                  "(se_occurrences action 'ground', grounded=false)." if _is_grounded(o2) else
+                                  f"Delete a relation that holds {safe(o2, 'Name')} first (se_relations action "
+                                  "'list' with occurrence), or leave this one out."))
             if status != 1:
                 raise ValueError(f"Solid Edge could not solve the {kind} relation ({detail}); it was removed. "
                                  "The parts may be over-constrained (e.g. occurrence2 still grounded or already "

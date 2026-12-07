@@ -219,6 +219,44 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             if sec:
                 await call("se_drawing_view", {"action": "delete", **A, "view": sec}, label="delete section-only view")
 
+            # ---- hole table of a plate with rounded corners: no point at the corner to measure from
+            doc = (await call("se_document", {"action": "new", "kind": "part"}))["name"]
+            opened.append(doc)
+            R = {"document": doc}
+            await call("se_extrude", {**R, "distance": 8, "shapes": [
+                {"type": "rectangle", "corner": [0, 0], "width": 100, "height": 60}]}, label="plate 100 x 60")
+            await call("se_edges", {**R, "action": "round", "radius": 10, "parallel_to": "z"}, label="R10 corners")
+            await call("se_hole", {**R, "positions": [[20, 20], [80, 40]], "diameter": 6, "plane": "face:+z"},
+                       label="two holes")
+            rounded = os.path.join(out_dir, "rounded.par")
+            await call("se_document", {"action": "save", **R, "path": rounded, "overwrite": True})
+            await call("se_document", {"action": "close", "document": "rounded.par"})
+            opened.remove(doc)
+            r = await call("se_create_drawing", {"model": rounded, "views": ["top"], "sheet_size": "A3", "scale": 2},
+                           label="drawing 2:1 of the rounded plate")
+            rdft = r["document"]["name"]
+            opened.append(rdft)
+            RT = {"document": rdft, "view": r["views"][0]["name"]}
+
+            def table_rounded(r):
+                off = r["origin_offset_mm"]
+                expect(sorted(off) == [0, 10], off)   # the nearest line end is one corner radius along an edge
+                expect(any("origin_offset_mm" in w for w in r["warnings"]), r["warnings"])
+                xy = {(round(float(row["X"].split()[0]) + off[0], 3), round(float(row["Y"].split()[0]) + off[1], 3))
+                      for row in r["hole_table"]["rows"]}
+                expect(xy == {(20, 20), (80, 40)}, xy)
+                return f"offset {off}, corrected {sorted(xy)}"
+
+            await call("se_hole_table", RT, check=table_rounded,
+                       label="rounded corner: X/Y + origin_offset_mm are the distances from the true corner")
+            geo = await call("se_list_view_geometry", {**RT, "kind": "circle"}, label="rounded plate circles")
+            first = min(geo["circles"], key=lambda c: c["center_mm"][0])["id"]
+            await call("se_hole_table", {**RT, "origin": first},
+                       check=lambda r: expect("origin_offset_mm" not in r and "warnings" not in r and
+                                              {(x["X"], x["Y"]) for x in r["hole_table"]["rows"]} ==
+                                              {("0 mm", "0 mm"), ("60 mm", "20 mm")}, r),
+                       label="rounded corner, origin at a hole: no offset, no warning")
+
             # ---- assembly drawing: parts list options
             r = await call("se_create_drawing", {"model": asm, "views": ["front", "top", "iso"], "sheet_size": "A3"},
                            label="assembly drawing")

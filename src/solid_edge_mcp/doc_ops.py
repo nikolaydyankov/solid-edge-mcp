@@ -89,6 +89,36 @@ def save_document(app, document=None, path: str | None = None, overwrite: bool =
     return doc_brief(app, d)
 
 
+PDF_SHEET_OPTIONS, PDF_ALL_SHEETS = 172, 1   # seApplicationGlobalDraftSaveAsPDFSheetOptions, ...AllSheets
+
+
+@contextlib.contextmanager
+def pdf_all_sheets(app):
+    """Save As PDF follows the user's "sheets to save" option (active sheet, all sheets or a range). Ask for all
+    sheets for one export and put the user's choice back afterwards."""
+    try:
+        prev = app.GetGlobalParameter(PDF_SHEET_OPTIONS)
+        if isinstance(prev, (tuple, list)):
+            prev = prev[-1]
+    except Exception:  # noqa: BLE001
+        prev = None
+    changed = False
+    if prev is not None and prev != PDF_ALL_SHEETS:
+        try:
+            app.SetGlobalParameter(PDF_SHEET_OPTIONS, PDF_ALL_SHEETS)
+            changed = True
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        yield
+    finally:
+        if changed:
+            try:
+                app.SetGlobalParameter(PDF_SHEET_OPTIONS, prev)
+            except Exception:  # noqa: BLE001
+                pass
+
+
 def export_document(app, document=None, path: str = "", overwrite: bool = False) -> dict:
     d = resolve_document(app, document)
     p = _abs(path)
@@ -102,11 +132,62 @@ def export_document(app, document=None, path: str = "", overwrite: bool = False)
         raise ValueError(f"{p} exists; pass overwrite=true to replace it")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     t = time.time()
-    with quiet(app):
-        d.SaveCopyAs(p)
+    extra = {}
+    if ext == ".pdf" and safe(d, "Type") == 2:
+        extra = _export_draft_pdf(app, d, p)
+    else:
+        with quiet(app):
+            d.SaveCopyAs(p)
     if not os.path.exists(p):
         raise RuntimeError(f"Solid Edge reported success but {p} was not written")
-    return {"document": safe(d, "Name"), "path": p, "bytes": os.path.getsize(p), "seconds": round(time.time() - t, 2)}
+    return {"document": safe(d, "Name"), "path": p, "bytes": os.path.getsize(p),
+            "seconds": round(time.time() - t, 2), **extra}
+
+
+def _export_draft_pdf(app, d, p: str) -> dict:
+    """A PDF with a page per working sheet. Solid Edge exports every sheet only from the active document, so a
+    draft in the background is brought to the front for the export and the active document is put back."""
+    import pypdfium2 as pdfium
+
+    from solid_edge_mcp.draft_ops import _working_sheets
+
+    def clear():
+        if os.path.exists(p):   # exporting onto an existing file can raise a modal "overwrite?" dialog
+            os.remove(p)
+
+    clear()
+    try:
+        with quiet(app), pdf_all_sheets(app):
+            d.SaveCopyAs(p)
+    except Exception:  # noqa: BLE001
+        prev = safe(app, "ActiveDocument")
+        clear()
+        with quiet(app):
+            try:
+                try:
+                    d.Activate()
+                    with pdf_all_sheets(app):
+                        d.SaveCopyAs(p)
+                finally:
+                    if prev is not None:
+                        prev.Activate()
+            except Exception:  # noqa: BLE001
+                clear()
+                d.SaveCopyAs(p)   # the active sheet only; said below
+    if not os.path.exists(p):
+        return {}
+    pdf = pdfium.PdfDocument(p)
+    try:
+        pages = len(pdf)
+    finally:
+        pdf.close()
+    sheets = len(_working_sheets(d))
+    out = {"pages": pages}
+    if pages < sheets:
+        out["warning"] = (f"the PDF holds {pages} of the {sheets} sheets (the active sheet "
+                          f"{safe(d.ActiveSheet, 'Name')!r}): Solid Edge did not export the others. Make the draft "
+                          "the active document (se_document action 'activate') and export again")
+    return out
 
 
 def close_document(app, document=None, save: bool = False, discard_changes: bool = False) -> dict:
@@ -253,39 +334,76 @@ def _save_png(png: bytes, meta: dict, target: str | None) -> None:
 
 
 def _draft_screenshot(d, max_size: int, target: str | None, sheet=None) -> tuple[bytes, dict]:
-    """A draft sheet, rendered from a temporary PDF export (one page per working sheet) with pypdfium2. Unlike
-    SheetWindow.SaveAsImage this works while Solid Edge is minimized and doesn't touch the window, the active
-    document or the active sheet."""
+    """A draft sheet, rendered from a temporary PDF export with pypdfium2. Unlike SheetWindow.SaveAsImage this
+    works while Solid Edge is minimized and doesn't touch the window or the active document. The PDF holds one
+    page per working sheet when Solid Edge's "sheets to save" option can be set to all sheets; otherwise only the
+    active sheet, and then the wanted sheet is made active for the export and the active sheet is put back."""
     import pypdfium2 as pdfium
 
     from solid_edge_mcp.draft_ops import _sheet, _working_sheets
 
+    app = d.Application
     sh = _sheet(d, sheet)
-    names = [safe(s, "Name") for s in _working_sheets(d)]
-    page_no = names.index(safe(sh, "Name")) if safe(sh, "Name") in names else 0
+    want = safe(sh, "Name")
+    names = [safe(x, "Name") for x in _working_sheets(d)]
+    size = max(128, min(int(max_size), 2048))
     # a fresh folder: exporting onto an existing file can raise a modal "overwrite?" dialog
     tmpdir = tempfile.mkdtemp(prefix="se_mcp_")
-    tmp = os.path.join(tmpdir, "sheets.pdf")
-    try:
-        with quiet(d.Application):
-            d.SaveCopyAs(tmp)
-        pdf = pdfium.PdfDocument(tmp)
+
+    def render(path, page_no):
+        pdf = pdfium.PdfDocument(path)
         try:
-            if page_no >= len(pdf):
-                page_no = 0
             page = pdf[page_no]
             w, h = page.get_size()
-            scale = max(1.0, min(8.0, 2.0 * max(128, min(int(max_size), 2048)) / max(w, h)))
-            im = page.render(scale=scale).to_pil()
+            scale = max(1.0, min(8.0, 2.0 * size / max(w, h)))
             buf = io.BytesIO()
-            im.save(buf, "PNG")
-            raw = buf.getvalue()
+            page.render(scale=scale).to_pil().save(buf, "PNG")
+            return buf.getvalue()
         finally:
             pdf.close()
+
+    def pages(path):
+        pdf = pdfium.PdfDocument(path)
+        try:
+            return len(pdf)
+        finally:
+            pdf.close()
+
+    try:
+        tmp = os.path.join(tmpdir, "sheets.pdf")
+        try:
+            with quiet(app), pdf_all_sheets(app):
+                d.SaveCopyAs(tmp)
+        except Exception:  # noqa: BLE001
+            # exporting every sheet fails while the draft is not the active document: the active sheet alone works
+            tmp = os.path.join(tmpdir, "active.pdf")
+            with quiet(app):
+                d.SaveCopyAs(tmp)
+        n = pages(tmp)
+        active = safe(d.ActiveSheet, "Name")
+        if n == len(names) and want in names:
+            raw = render(tmp, names.index(want))
+        elif n == 1 and want == active:
+            raw = render(tmp, 0)
+        else:
+            # only the active sheet was exported: show the wanted one for a second export, then go back
+            prev = d.ActiveSheet
+            one = os.path.join(tmpdir, "sheet.pdf")
+            with quiet(app):
+                try:
+                    sh.Activate()
+                    d.SaveCopyAs(one)
+                finally:
+                    prev.Activate()
+            if pages(one) != 1:
+                raise RuntimeError(f"could not find the page of sheet {want!r} in the PDF export ({pages(one)} "
+                                   f"pages for {len(names)} sheets); make it the active sheet (se_sheet action "
+                                   "'edit', activate=true) and take the screenshot without sheet")
+            raw = render(one, 0)
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
-    png = _crop_and_scale(raw, max(128, min(int(max_size), 2048)), margin=0.01)
-    meta = {"document": safe(d, "Name"), "sheet": safe(sh, "Name"), "bytes": len(png)}
+    png = _crop_and_scale(raw, size, margin=0.01)
+    meta = {"document": safe(d, "Name"), "sheet": want, "bytes": len(png)}
     _save_png(png, meta, target)
     return png, meta
 

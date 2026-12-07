@@ -858,16 +858,33 @@ def delete_view(app, document=None, view=None, sheet=None) -> dict:
     return {"deleted": name, "sheet": safe(sh, "Name"), "views_on_sheet": sh.DrawingViews.Count}
 
 
+def _view_print(v):
+    """Outline box and geometry counts of a view: enough to tell that an update changed it."""
+    try:
+        box = tuple(round(c, 7) for c in v.Range())
+    except Exception:  # noqa: BLE001
+        box = None
+    return box, tuple(safe(safe(v, c), "Count") for c in ("DVLines2d", "DVCircles2d", "DVArcs2d"))
+
+
 def update_views(app, document=None, force: bool = False) -> dict:
+    """Every view is refreshed: DrawingView.IsUpToDate (and ModelLink.ModelOutOfDate) stay "up to date" when the
+    model was changed and saved in the same session, while Update() does bring such a view up to date."""
     d = _draft(app, document)
-    updated = []
+    updated, changed = [], []
     with quiet(app):
         for sh in _working_sheets(d):
             for v in _views(sh):
-                if force or not safe(v, "IsUpToDate", True):
-                    (v.ForceUpdate if force else v.Update)()
-                    updated.append(safe(v, "Name"))
-    return {"updated": updated}
+                stale, before = not safe(v, "IsUpToDate", True), _view_print(v)
+                (v.ForceUpdate if force else v.Update)()
+                name = safe(v, "Name")
+                updated.append(name)
+                if stale or _view_print(v) != before:
+                    changed.append(name)
+    return {"updated": updated, "changed": changed,
+            "note": "every view was refreshed from its model; 'changed' lists the views that were marked out of "
+                    "date or whose outline or number of lines, circles and arcs changed (a change inside the same "
+                    "outline does not show there: read the geometry with se_list_view_geometry)"}
 
 
 # ---------------------------------------------------------------- view geometry
@@ -1592,22 +1609,53 @@ def _hole_table_brief(t, index, max_rows=200) -> dict:
     return out
 
 
+DV_CURVES = ("DVLines2d", "DVArcs2d", "DVCircles2d", "DVEllipses2d", "DVEllipticalArcs2d", "DVBSplineCurves2d",
+             "DVLineStrings2d")
+
+
+def _geometry_box(v):
+    """(x0, y0, x1, y1) of the view's model edges in view coordinates (model size, meters), or None. The view's own
+    Range() is no use for this: it is in paper size and wider than the edges."""
+    box = None
+    for name in DV_CURVES:
+        coll = safe(v, name)
+        if coll is None:
+            continue
+        for _, e in items(coll):
+            try:
+                b = e.Range()
+            except Exception:  # noqa: BLE001
+                continue
+            box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    return box
+
+
 def _origin_point(v, spec):
-    """(reference element, keypoint index, sheet point) for a hole table origin: a circle/arc centre, the end of a
-    line nearest the view's lower-left corner, or (default) the lower-left corner of the view outline."""
+    """(reference element, keypoint index, sheet point, offset) for a hole table origin: a circle/arc centre, the
+    end of a line nearest the view's lower-left corner, or (default) the lower-left corner of the view's edges.
+    Solid Edge takes only a keypoint of a view edge as origin, so when the corner itself has no point (rounded or
+    cut corner) the default is the nearest line end and offset is its (dx, dy) from the corner in model meters;
+    otherwise offset is None."""
     if spec is not None:
         k, e = _element(v, spec)
         if k != "line":
-            return e.Reference, 0, v.ViewToSheet(*e.GetCenterPoint())
-        lines = [e]
+            return e.Reference, 0, v.ViewToSheet(*e.GetCenterPoint()), None
+        lines, corner = [e], None
     else:
         lines = [ln for _, ln in items(v.DVLines2d)]
         if not lines:
             raise ValueError(f"{safe(v, 'Name')} has no lines for a default origin; give origin (a circle id)")
+        box = _geometry_box(v)
+        corner = (box[0], box[1])
     # KeypointIndexConstants: igLineStart 0, igLineEnd 1
-    cands = [(ln, k, v.ViewToSheet(*p)) for ln in lines for k, p in ((0, ln.GetStartPoint()), (1, ln.GetEndPoint()))]
-    ln, k, p = min(cands, key=lambda c: c[2][0] + c[2][1])
-    return ln.Reference, k, p
+    cands = [(ln, k, p) for ln in lines for k, p in ((0, ln.GetStartPoint()), (1, ln.GetEndPoint()))]
+    if corner is None:
+        ln, k, p = min(cands, key=lambda c: sum(v.ViewToSheet(*c[2])))
+        return ln.Reference, k, v.ViewToSheet(*p), None
+    # nearest the corner; of equally near ends the one on the left edge, so that only Y is off
+    ln, k, p = min(cands, key=lambda c: (round(math.hypot(c[2][0] - corner[0], c[2][1] - corner[1]), 9), c[2][0]))
+    off = (p[0] - corner[0], p[1] - corner[1])
+    return ln.Reference, k, v.ViewToSheet(*p), (off if max(abs(off[0]), abs(off[1])) > 1e-7 else None)
 
 
 def hole_table(app, document=None, action: str = "add", view=None, sheet=None, holes=None, origin=None,
@@ -1633,7 +1681,7 @@ def hole_table(app, document=None, action: str = "add", view=None, sheet=None, h
     with quiet(app):
         if safe(d.ActiveSheet, "Name") != safe(sh, "Name"):
             sh.Activate()   # tables go on the active sheet
-        ref, key, opt = _origin_point(v, origin)
+        ref, key, opt, off = _origin_point(v, origin)
         settings = "ISO"
         t = T.Add(settings, HOLE_TABLE_TYPES["selection" if chosen else "view"])
         try:
@@ -1676,6 +1724,13 @@ def hole_table(app, document=None, action: str = "add", view=None, sheet=None, h
     out = {"sheet": safe(sh, "Name"), "view": safe(v, "Name"), "saved_settings": settings,
            "origin_mm": [_mm(opt[0]), _mm(opt[1])], "hole_table": _hole_table_brief(t, T.Count),
            "note": "X/Y are measured from the origin (marked on the view); the holes are tagged on the view"}
+    if off:
+        out["origin_offset_mm"] = [_mm(off[0]), _mm(off[1])]
+        warnings.insert(0, f"{safe(v, 'Name')} has no point at its lower-left corner (rounded or cut corner), and "
+                           "Solid Edge takes only a point of the view's edges as origin: X/Y are measured from the "
+                           f"nearest line end, {out['origin_offset_mm']} mm (model size) from the corner. Add "
+                           "origin_offset_mm to X/Y for distances from the corner, or give origin (a hole "
+                           "\"circle:N\" or a line id)")
     if warnings:
         out["warnings"] = warnings
     return out

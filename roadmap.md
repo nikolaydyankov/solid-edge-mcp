@@ -126,6 +126,21 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   `tests/test_worker.py` (no Solid Edge needed), `tests/test_part_extras.py`, `tests/test_draft.py`.
   Still open from the review: shared helpers and circular imports, duplicated logic, long positional argument
   lists, no linter or offline unit tests for the pure logic.
+- [x] **v0.14.2 Evaluation fixes, batch 1 (wrong results reported as success)** — the six S2 findings of the
+  first full evaluation (`evals/reports/2026-12-07-v0.14.1-d08f71f.md`, plan next to it). `se_hole_table`: on a
+  view whose lower-left corner is rounded or cut off, the default origin is the nearest line end and the result
+  says so (`origin_offset_mm` and a warning) instead of calling it the corner. `se_features` edit of a circular
+  pattern: going back to fewer instances kept the old spacing (6 → 8 → 6 left a 225 degree arc); the count is now
+  written first when the spacing grows, the result is read back and a layout Solid Edge refuses is undone with an
+  error. `se_relations` add: a relation between two fixed occurrences or two members of a rigid set, which Solid
+  Edge calls solved without solving it, is refused and removed. `se_physical_properties` of an assembly: the
+  moments of inertia about the origin were under the wrong names (Solid Edge returns Ixx, Ixy, Ixz, Iyy, Iyz,
+  Izz). `se_screenshot` of a draft with `sheet`: showed the active sheet whatever was asked for; and
+  `se_document` export of a PDF now holds a page per sheet (also for a draft in the background) and returns
+  `pages`. `se_drawing_view` update: views of a model changed and saved in the same session were skipped because
+  Solid Edge still flags them up to date; update now refreshes every view and returns the ones that `changed`.
+  Tests: `tests/test_drawing_extras.py`, `tests/test_part_extras.py`, `tests/test_assembly.py`,
+  `tests/test_physical.py`, `tests/test_draft.py`.
 
 ## Next
 

@@ -137,11 +137,14 @@ Drafts (drawings):
 - Positions on a sheet are paper millimetres from the sheet's lower-left corner; lengths and radii are model units.
 - se_drawing_info lists sheets, views (names, boxes), dimensions, parts lists and hole tables.
 - se_drawing_view action "add": base, projected, detail and section views (parent + section_line in paper mm);
-  "edit": move, rescale, caption, broken-out sections; "delete"; "update" after model changes.
+  "edit": move, rescale, caption, broken-out sections; "delete"; "update" after model changes (it refreshes
+  every view and names the ones that changed; up_to_date in se_drawing_info can stay true for a model changed in
+  this session).
 - se_list_view_geometry gives element ids ("line:3", "circle:1") for se_dimension action "add" (kind "overall" =
   outline width and height; "centerlines" = centre marks/lines; "hole_callout"; "model" = the model's own
   dimensions).
-- se_parts_list adds the parts list and balloons; se_hole_table a hole table; se_sheet adds/resizes sheets.
+- se_parts_list adds the parts list and balloons; se_hole_table a hole table (X/Y from the view's lower-left
+  corner; with a rounded corner from the nearest line end, origin_offset_mm away); se_sheet adds/resizes sheets.
 - Title-block fields come from file properties (se_properties action "set": Title, Author, Document Number,
   Revision, ...). Check with se_screenshot and export with se_document action "export" (.pdf / .dxf / .dwg).""",
     "scripting": """\
@@ -235,8 +238,8 @@ def se_document(action: Literal["new", "open", "activate", "save", "close", "exp
     """Document lifecycle. new: create a document (default template) and make it active. open: open a .par .psm
     .asm .dft .pwd file. activate: bring a document's window to the front. save: in place (it must have been saved
     before), or Save As to path. close: refuses unsaved changes unless save or discard_changes. export: write a copy
-    in the format of path's extension (.stp/.step .igs .x_t .x_b .jt .stl .sat .3mf .obj for models; .pdf .dxf
-    .dwg for drafts; .png .jpg .bmp .tif); the document is unchanged."""
+    in the format of path's extension (.stp/.step .igs .x_t .x_b .jt .stl .sat .3mf .obj for models; .pdf (all
+    sheets) .dxf .dwg for drafts; .png .jpg .bmp .tif); the document is unchanged."""
     if action == "new":
         return _call(lambda app: doc_ops.new_document(app, kind, template, mode))
     if action == "open":
@@ -784,7 +787,7 @@ def se_relations(action: Literal["list", "add", "delete"] = "list",
     (its middle is centred) between occurrence1's pair; rigid_set: occurrence1 and occurrence2 (one or a list)
     move as one body (no elements). occurrence1 is the reference (keep it grounded); occurrence2 moves and its
     ground is removed first unless unground_second=false (for a subassembly path, its top-level occurrence moves).
-    Unsolvable relations are removed again and reported."""
+    Unsolvable relations, and ones between two fixed parts, are removed again and reported."""
     if action == "list":
         return _call(lambda app: asm_ops.list_relations(app, document, occurrence, units))
     if action == "delete":
@@ -922,7 +925,7 @@ def se_drawing_view(action: Literal["add", "edit", "delete", "update"] = "add",
                         description="edit: how deep the broken-out section cuts, model units from the front of "
                                     "the view")] = None,
                     remove_broken_out: bool = False,
-                    force: Annotated[bool, Field(description="update: update all views")] = False,
+                    force: Annotated[bool, Field(description="update: rebuild all views")] = False,
                     sheet: SheetRef = None, document: str | None = None,
                     units: Units = "mm") -> dict[str, Any]:
     """Drawing views. add: base view = orientation (+ model if the drawing has none yet; default scale = the
@@ -933,7 +936,7 @@ def se_drawing_view(action: Literal["add", "edit", "delete", "update"] = "add",
     free space. edit: move (centre to position; projected and section views stay aligned with their parent),
     rescale (projected children follow), caption / show_caption, add a broken-out section (broken_out +
     broken_out_depth) or remove_broken_out. delete: a view with its dimensions (and a section view's cutting line).
-    update: update out-of-date views after model changes."""
+    update: refresh the views after model changes."""
     if action == "add":
         return _call(lambda app: draft_ops.add_view(app, document, sheet, model, orientation, parent, fold, position,
                                                     scale, detail_center, detail_radius, section_line,
@@ -1022,7 +1025,8 @@ def se_hole_table(view: ViewName | None = None, action: Literal["add", "delete"]
                                   "in the view")] = None,
                   origin: Annotated[str | None, Field(
                       description="X/Y origin: a circle/arc id (its centre) or a line id (its end nearest the "
-                                  "lower-left); default the lower-left corner of the view")] = None,
+                                  "lower-left); default the view's lower-left corner (if rounded: "
+                                  "nearest line end, see origin_offset_mm)")] = None,
                   position: Annotated[list[float] | None, Field(
                       min_length=2, max_length=2,
                       description="[x, y] paper mm of the table's lower-right corner (default: a free spot "
@@ -1032,7 +1036,7 @@ def se_hole_table(view: ViewName | None = None, action: Literal["add", "delete"]
                   index: Annotated[int | None, Field(description="delete: hole table index (se_drawing_info)")] = None,
                   sheet: SheetRef = None, document: str | None = None) -> dict[str, Any]:
     """Hole table for a view of a part: each hole tagged on the view (1.1, 1.2, ...) with its X/Y from the origin
-    and size in a table placed clear of the views. Returns the rows. action "delete" removes a table by index."""
+    and size in a table placed clear of the views. Returns the rows. delete: by index."""
     return _call(lambda app: draft_ops.hole_table(app, document, action, view, sheet, holes, origin, position,
                                                   saved_settings, index))
 

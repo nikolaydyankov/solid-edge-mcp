@@ -177,8 +177,10 @@ def _assembly_properties(app, asm, units, s) -> dict:
                            f"area_{units}2": round(area / s ** 2, 6) if area and area > 0 else None,
                            f"center_of_mass_{units}": _vec(com, s), f"center_of_volume_{units}": _vec(cov, s)}
     if glob:
-        out["inertia_about_origin_kg_m2"] = dict(zip(("Ixx", "Iyy", "Izz", "Ixy", "Ixz", "Iyz"),
-                                                     (round(x, 12) for x in glob)))
+        # unlike a part's (Ixx, Iyy, Izz, Ixy, Ixz, Iyz), the assembly's six values are the upper triangle row by
+        # row: Ixx, Ixy, Ixz, Iyy, Iyz, Izz (checked against a one-part assembly and the parallel-axis theorem)
+        g = dict(zip(("Ixx", "Ixy", "Ixz", "Iyy", "Iyz", "Izz"), (round(x, 12) for x in glob)))
+        out["inertia_about_origin_kg_m2"] = {k: g[k] for k in ("Ixx", "Iyy", "Izz", "Ixy", "Ixz", "Iyz")}
     if princ:
         out["principal_moments_about_com_kg_m2"] = [round(x, 12) for x in princ]
     if a1 and a2 and a3:
