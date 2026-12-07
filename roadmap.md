@@ -155,6 +155,20 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   plain numbers in the document's units, which is all Solid Edge takes there; a refused formula is explained.
   Tests: `tests/test_clean_reads.py` (new), `tests/test_physical.py`, `tests/test_drawing_extras.py`,
   `tests/test_part_extras.py`, `tests/test_sketch_dims.py`.
+- [x] **v0.14.4 Evaluation fixes, batch 3 (drawing layout)** — `se_dimension`: horizontal and vertical
+  dimensions of every kind (`overall`, `distance`, `length`) land `offset` mm outside the view on the side asked
+  for; the height of `overall`, vertical distances and line lengths used to end up on the other side or inside
+  the view. The dimension line is read from the dimension's key points, because the sign and the origin of
+  `TrackDistance` depend on the directions of the lines. A line's own length goes to the side of the view it is
+  nearer to. `se_drawing_view` add: a base view without `position` goes into free space (clear of views,
+  dimensions, tables, title block and revision block) instead of the sheet centre; the first view of a sheet
+  without `scale` gets 1:1 or the largest standard scale that fits; warnings for no room (with a scale that would
+  fit), an overlap, and a view that runs off the sheet (also from `edit`). `se_parts_list`: balloons were never
+  moved (Solid Edge ties them to an alignment shape around the view, on which `Balloon.Move` does nothing) and
+  sat on the parts list and the title block; they are now tied to a new alignment shape with a vertex at every
+  free spot around the view, and the result warns when some found no place. A new parts list is put into
+  assembly order at once, so later edits of columns or numbering keep rows and item numbers. A balloon's
+  `range_mm` is its circle, `points_at_mm` the end of its leader. Test: `tests/test_drawing_layout.py` (new).
 
 ## Next
 

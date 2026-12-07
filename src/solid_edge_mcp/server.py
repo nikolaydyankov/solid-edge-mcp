@@ -142,9 +142,19 @@ Drafts (drawings):
   "edit": move, rescale, caption, broken-out sections; "delete"; "update" after model changes (it refreshes
   every view and names the ones that changed; up_to_date in se_drawing_info can stay true for a model changed in
   this session).
+- A base view added without position goes into free space on the sheet; the first view of a sheet gets 1:1 or
+  the largest standard scale that fits. `warnings` say when there is no room (with a scale that would fit), when
+  a view overlaps another one or runs off the sheet (also after an edit).
 - se_list_view_geometry gives element ids ("line:3", "circle:1") for se_dimension action "add" (kind "overall" =
   outline width and height; "centerlines" = centre marks/lines; "hole_callout"; "model" = the model's own
-  dimensions).
+  dimensions). Horizontal dimensions take side above/below, vertical ones left/right; the dimension line goes
+  `offset` mm outside the view's outline on that side, whatever the direction of the lines. A side that does not
+  fit the dimension's direction is ignored (kind "overall" with side "below": width below, height on the left).
+- The parts list is in assembly order (the order the parts were placed in), and edits keep the rows and item
+  numbers in place.
+- Balloons go around their view: inside the sheet border, clear of the other views, the tables, the title block
+  and each other. A balloon's range_mm is its circle, points_at_mm where its leader ends. `warnings` name the
+  number of balloons that found no free place; those stay where Solid Edge put them.
 - se_parts_list adds the parts list and balloons; se_hole_table a hole table (X/Y from the view's lower-left
   corner; with a rounded corner from the nearest line end, origin_offset_mm away); se_sheet adds/resizes sheets.
 - Title-block fields come from file properties (se_properties action "set": Title, Author, Document Number,
@@ -862,7 +872,7 @@ def se_assembly_pattern(action: Literal["list", "create", "delete"] = "list", na
 
 
 # ================================================================ drawing
-ViewName = Annotated[str, Field(description='Drawing view name from se_drawing_info (e.g. "DrawingView 555") or '
+ViewName = Annotated[str, Field(description='Drawing view name from se_drawing_info or '
                                             "its 1-based index on the sheet")]
 SheetSize = Literal["A4", "A4_tall", "A3", "A3_tall", "A2", "A2_tall", "A1", "A1_tall", "A0", "A0_tall",
                     "ANSI_A", "ANSI_A_tall", "ANSI_B", "ANSI_C", "ANSI_D"]
@@ -879,10 +889,10 @@ def se_create_drawing(model: str, views: list[Orientation] | None = None, sheet_
                       scale: float | None = None, template: str | None = None,
                       retrieve_dimensions: bool = False, centerlines: bool = False,
                       units: Units = "mm") -> dict[str, Any]:
-    """Create a NEW draft of a saved part/sheet-metal/assembly file (absolute path, or the name of an open saved
+    """Create a NEW draft of a saved part/assembly file (absolute path, or the name of an open saved
     document) with standard views. views default ["front", "top", "right", "iso"]: the first principal view is the
     base, other principal views are projected from it (they must be adjacent to it), pictorial views go in free
-    corners. Without scale, the largest ISO scale (1:1, 1:2, 2:1, ...) that fits the sheet is used.
+    corners. Without scale, the largest ISO scale that fits the sheet is used.
     retrieve_dimensions pulls the model's feature dimensions into the principal views; centerlines adds centre
     marks and centre lines to them."""
     return _call(lambda app: draft_ops.create_drawing(app, model, views, sheet_size, scale, template,
@@ -913,12 +923,12 @@ def se_drawing_view(action: Literal["add", "edit", "delete", "update"] = "add",
                                                   "whole view. More points: a stepped cut (used as given; the "
                                                   "longest segment sets the viewing direction).")] = None,
                     section_direction: Annotated[Literal["up", "down", "left", "right"] | None, Field(
-                        description="Direction of sight on the sheet (the way the cutting-line arrows point), "
-                                    "across the cutting line. Default: whichever side has room.")] = None,
+                        description="Direction of sight on the sheet (the way the cutting-line arrows point). "
+                                    "Default: whichever side has room.")] = None,
                     section_type: Annotated[Literal["standard", "aligned", "revolved"], Field(
-                        description="aligned (Solid Edge calls it revolved; both names work): angled segments "
-                                    "of a stepped cutting line are rotated into the plane of the longest "
-                                    "segment; standard projects every segment straight")] = "standard",
+                        description="aligned (= Solid Edge's revolved): angled segments of a stepped cut are "
+                                    "rotated into the plane of the longest; standard projects each "
+                                    "straight")] = "standard",
                     section_only: Annotated[bool, Field(
                         description="show only the cut faces, nothing behind the cutting plane")] = False,
                     caption: Annotated[str | None, Field(description="edit: caption text")] = None,
@@ -934,11 +944,11 @@ def se_drawing_view(action: Literal["add", "edit", "delete", "update"] = "add",
                     sheet: SheetRef = None, document: str | None = None,
                     units: Units = "mm") -> dict[str, Any]:
     """Drawing views. add: base view = orientation (+ model if the drawing has none yet; default scale = the
-    sheet's first view's); projected view = parent + a principal orientation (folded to the correct side) or parent
+    sheet's first view's, or one that fits an empty sheet); projected view = parent + a principal orientation (folded to the correct side) or parent
     + fold; detail view = parent + detail_center + detail_radius (paper mm on the parent; default 2x scale;
     independent, so it can be dimensioned); section view = parent + section_line (+ section_direction), labelled
     A-A, B-B, ... and placed in line with the parent. Without position the view goes next to its parent or into
-    free space. edit: move (centre to position; projected and section views stay aligned with their parent),
+    free space; warnings: no room, off the sheet. edit: move (centre to position; projected and section views stay aligned with their parent),
     rescale (projected children follow), caption / show_caption, add a broken-out section (broken_out +
     broken_out_depth) or remove_broken_out. delete: a view with its dimensions (and a section view's cutting line).
     update: refresh the views after model changes."""
@@ -984,9 +994,10 @@ def se_dimension(action: Literal["add", "delete"] = "add",
     """Drawing dimensions and annotations. add: overall = outline width and height of the view; length = a line;
     diameter/radius = a circle or arc; distance = between two elements (line-line, line to a circle/arc centre,
     centre-centre; orientation horizontal/vertical measures along the sheet X/Y, aligned point to point).
-    Horizontal/vertical dimensions are placed `offset` paper mm (default 10) outside the view on `side` (default
-    above / left); stack several by increasing offset. hole_callout: callouts ("⌀ 6.6 C'BORE ⌀ 11 - 6.8
-    DEEP", "M8 - 12 DEEP") on hole circles (element1, one or a list, or every hole in the view). center_mark:
+    Horizontal/vertical dimensions (line lengths too) go `offset` paper mm (default 10) outside the view on
+    `side` (above/below, left/right; default above / left, a length the nearer side); stack several by increasing
+    offset. hole_callout: callouts ("⌀ 6.6 C'BORE ⌀ 11 - 6.8
+    DEEP") on hole circles (element1, one or a list, or every hole in the view). center_mark:
     centre marks on given circles/arcs. centerlines: centre marks on all circles/arcs and centre lines on cylinders
     seen from the side. model: retrieve the model's own feature dimensions. Values are in model units.
     delete: a dimension by index."""
@@ -1009,14 +1020,14 @@ def se_parts_list(view: ViewName | None = None, action: Literal["add", "edit", "
                       description="edit/balloons/delete: parts list index (se_drawing_info; default the only one)")
                   ] = None,
                   saved_settings: Annotated[str | None, Field(
-                      description='add: a saved parts-list setup of the template, e.g. "ISO", "ANSI", "Exploded" '
+                      description='add: a saved parts-list setup of the template, e.g. "ISO", "Exploded" '
                                   '(an unknown name lists them)')] = None,
                   columns: Annotated[list[str] | None, Field(
                       description="add/edit: the column headers to show (the others are hidden)")] = None,
                   item_start: int | None = None, item_increment: int | None = None,
                   sheet: SheetRef = None, document: str | None = None) -> dict[str, Any]:
     """Parts list (bill of materials) for the assembly (or part) shown in a view, with item-number balloons on that
-    view (balloons=true; laid out around the view). Returns the table rows. edit: change the shown columns, item
+    view (balloons=true, around the view). Returns the table rows, in assembly order. edit: change the shown columns, item
     numbering (item_start, item_increment) or position of an existing list. balloons: add item-number balloons for
     an existing list on another view. delete: remove a parts list by index (its balloons stay)."""
     return _call(lambda app: draft_ops.parts_list(app, document, action, view, sheet, balloons, position, index,

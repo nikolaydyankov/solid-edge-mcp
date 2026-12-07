@@ -423,8 +423,37 @@ def _title_block(sh):
     return right, top
 
 
+def _sheet_blocks(sh):
+    """Boxes (sheet m) of the title block (lower right) and the revision block (upper right) of the sheet's
+    background, read from its lines: the horizontal lines that end at the right border. Without such lines, a
+    150 mm wide title block on sheets taller than 150 mm."""
+    ss = sh.SheetSetup
+    W, H = ss.SheetWidth, ss.SheetHeight
+    right, top = _title_block(sh)
+    try:
+        lines = [(ln.GetStartPoint(), ln.GetEndPoint()) for _, ln in items(sh.Background.Lines2d)]
+    except Exception:  # noqa: BLE001
+        lines = []
+    hor = [(min(a[0], b[0]), a[1]) for a, b in lines if abs(a[1] - b[1]) < 1e-6 and abs(a[0] - b[0]) > 0.02
+           and abs(max(a[0], b[0]) - right) < 1e-4]
+    out = []
+    low = [x for x, y in hor if abs(y - top) < 1e-6]
+    if low or H > 0.15:
+        out.append((min(low) if low else right - 0.15, 0.0, max(W, right), top))
+    border = max((y for _, y in hor), default=H)
+    high = [(x, y) for x, y in hor if y > 2 * H / 3 and y < border - 1e-4]
+    if high:
+        out.append((min(x for x, _ in high), min(y for _, y in high), max(W, right), max(H, border)))
+    return out
+
+
 def _boxes_overlap(a, b, gap=0.0):
     return not (a[2] + gap <= b[0] or a[0] >= b[2] + gap or a[3] + gap <= b[1] or a[1] >= b[3] + gap)
+
+
+def _box_gap(a, b):
+    """Distance between two boxes (0 when they touch or overlap)."""
+    return math.hypot(max(b[0] - a[2], a[0] - b[2], 0.0), max(b[1] - a[3], a[1] - b[3], 0.0))
 
 
 def _on_sheet(sh, b):
@@ -436,9 +465,7 @@ def _on_sheet(sh, b):
 def _obstacles(d, sh, exclude=()):
     """Boxes (sheet m) a new view/table/balloon must stay clear of: other views, the title block, parts lists."""
     boxes = [tuple(x.Range()) for x in _views(sh) if safe(x, "Name") not in exclude] + _dim_boxes(sh)
-    right, top = _title_block(sh)
-    if sh.SheetSetup.SheetHeight > 0.15:
-        boxes.append((right - 0.15, 0.0, right, top))
+    boxes += _sheet_blocks(sh)
     if safe(d.ActiveSheet, "Name") == safe(sh, "Name"):   # tables don't report their sheet: the active one
         for coll in (safe(d, "PartsLists"), safe(d, "HoleTables2")):
             for _, pl in (items(coll) if safe(coll, "Count", 0) else []):
@@ -447,6 +474,99 @@ def _obstacles(d, sh, exclude=()):
                     if b:
                         boxes.append(b)
     return boxes
+
+
+def _free_view_spot(d, sh, w, h, exclude=()):
+    """Centre for a w x h (sheet m) view box in the sheet's free space: inside the border margin and at least
+    GAP / 2 from the other views, the dimensions, the tables and the title block. Of those spots the one nearest
+    to the sheet centre that is GAP clear of everything and of the sheet edge, or else the clearest one. None
+    when the box fits nowhere."""
+    ss = sh.SheetSetup
+    W, H = ss.SheetWidth, ss.SheetHeight
+    boxes = _obstacles(d, sh, exclude)
+    step = max(0.005, W / 150)
+    best = None
+    y = MARGIN + h / 2
+    while y <= H - MARGIN - h / 2 + 1e-9:
+        x = MARGIN + w / 2
+        while x <= W - MARGIN - w / 2 + 1e-9:
+            b = (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+            clear = min((_box_gap(b, o) for o in boxes), default=1.0)
+            if clear >= GAP / 2 - 1e-9:
+                edge = min(b[0], b[1], W - b[2], H - b[3])
+                key = (-round(min(clear, edge, GAP), 4), (x - W / 2) ** 2 + (y - H / 2) ** 2)
+                if best is None or key < best[0]:
+                    best = (key, x, y)
+            x += step
+        y += step
+    return (best[1], best[2]) if best else None
+
+
+def _scale_text(s):
+    return f"{s:g}:1" if s >= 1 else f"1:{1 / s:g}"
+
+
+def _border(sh):
+    """Box (sheet m) of the sheet's border: the outermost long lines of its background, else 10 mm inside."""
+    ss = sh.SheetSetup
+    W, H = ss.SheetWidth, ss.SheetHeight
+    try:
+        lines = [(ln.GetStartPoint(), ln.GetEndPoint()) for _, ln in items(sh.Background.Lines2d)]
+    except Exception:  # noqa: BLE001
+        lines = []
+    xs = [a[0] for a, b in lines if abs(a[0] - b[0]) < 1e-6 and abs(a[1] - b[1]) > H / 2 and 0 <= a[0] <= W]
+    ys = [a[1] for a, b in lines if abs(a[1] - b[1]) < 1e-6 and abs(a[0] - b[0]) > W / 2 and 0 <= a[1] <= H]
+    x0, x1 = (min(xs), max(xs)) if len(xs) > 1 else (0.010, W - 0.010)
+    y0, y1 = (min(ys), max(ys)) if len(ys) > 1 else (0.010, H - 0.010)
+    return x0, y0, x1, y1
+
+
+def _off_sheet(sh, v):
+    """True when the view's geometry (its range without the padding) crosses the sheet's border."""
+    x0, y0, x1, y1 = v.Range()
+    bx0, by0, bx1, by1 = _border(sh)
+    m = PAD + 1e-6
+    return x0 + m < bx0 or y0 + m < by0 or x1 - m > bx1 or y1 - m > by1
+
+
+def _place_base_view(d, sh, v, pos, scale_given: bool) -> list[str]:
+    """Scale and place a new base view: the first view of a sheet gets a standard scale that fits it (unless a
+    scale was given), a view without a position goes into the sheet's free space. Returns warnings/notes."""
+    notes = []
+    name = safe(v, "Name")
+    first = len(_views(sh)) == 1
+    x0, y0, x1, y1 = _avail(sh)
+    mw, mh = _model_size(v)
+    if first and not scale_given:
+        fit = min((x1 - x0 - 2 * PAD) / mw, (y1 - y0 - 2 * PAD) / mh)
+        if fit < 1.0:
+            best = next((q for q in ISO_SCALES if q <= fit * 1.0001), ISO_SCALES[-1])
+            v.ScaleFactor = best
+            notes.append(f"scale {_scale_text(best)} chosen: at 1:1 the view does not fit the sheet")
+    if pos is None:
+        w, h = _size(v)
+        spot = _free_view_spot(d, sh, w, h, exclude=(name,))
+        if spot is not None:
+            _center_range_at(v, spot)
+        else:
+            sc = float(safe(v, "ScaleFactor", 1.0) or 1.0)
+            fits = next((q for q in ISO_SCALES if q < sc and _free_view_spot(
+                d, sh, mw * q + 2 * PAD, mh * q + 2 * PAD, exclude=(name,)) is not None), None)
+            notes.append(f"no free space on the sheet for the view at scale {_scale_text(sc)}: it is at the "
+                         "centre, over what is there; " +
+                         (f"scale {fits:g} ({_scale_text(fits)}) would fit" if fits else "use another sheet") +
+                         ", or give position")
+    else:
+        box = tuple(v.Range())
+        hits = [safe(x, "Name") for x in _views(sh) if safe(x, "Name") != name and
+                _boxes_overlap(box, tuple(x.Range()))]
+        if hits:
+            notes.append(f"the view overlaps {hits}")
+    if _off_sheet(sh, v):
+        notes.append(f"the view runs off the sheet (range {[_mm(c) for c in v.Range()]} mm on a "
+                     f"{_mm(sh.SheetSetup.SheetWidth):g} x {_mm(sh.SheetSetup.SheetHeight):g} sheet); use a "
+                     "smaller scale or a larger sheet")
+    return notes
 
 
 # ---------------------------------------------------------------- section views
@@ -746,13 +866,13 @@ def add_view(app, document=None, sheet=None, model: str | None = None, orientati
                 raise ValueError("model is required: this drawing has no model link yet")
             if not orientation:
                 raise ValueError("orientation is required for a base view")
+            scale_given = scale is not None
             if scale is None:
                 vs = _views(sh)
                 scale = float(safe(vs[0], "ScaleFactor", 1.0)) if vs else 1.0
-            if pos is None:
-                x0, y0, x1, y1 = _avail(sh)
-                pos = [(x0 + x1) / 2, (y0 + y1) / 2]
-            v = _add_base_view(sh, link, orientation, scale, pos[0], pos[1])
+            x0, y0, x1, y1 = _avail(sh)
+            v = _add_base_view(sh, link, orientation, scale, *(pos or ((x0 + x1) / 2, (y0 + y1) / 2)))
+            warnings = _place_base_view(d, sh, v, pos, scale_given)
     vs = _views(sh)
     name = safe(v, "Name")
     idx = next((i for i, x in enumerate(vs, 1) if safe(x, "Name") == name), None)
@@ -842,6 +962,11 @@ def edit_view(app, document=None, view=None, sheet=None, position=None, scale: f
     out = {"sheet": safe(sh, "Name"), "views": [view_brief(x, i, units) for i, x in enumerate(_views(sh), 1)]}
     if notes:
         out["done"] = notes
+    if position is not None or scale is not None:
+        off = [safe(x, "Name") for x in _views(sh) if _off_sheet(sh, x)]
+        if off:
+            ss = sh.SheetSetup
+            out["warnings"] = [f"{off} now run(s) off the {_mm(ss.SheetWidth):g} x {_mm(ss.SheetHeight):g} mm sheet"]
     return out
 
 
@@ -1039,7 +1164,7 @@ def _extreme_lines(v):
 
 
 ORIENTATION = {"horizontal": 0, "vertical": 1}   # DimensionOrientationConstants
-DEFAULT_SIDE = {"horizontal": "above", "vertical": "left"}
+SIDES = {"horizontal": ("above", "below"), "vertical": ("left", "right")}   # the first is the default
 
 
 def _ref_sheet(v, kind, e):
@@ -1047,18 +1172,62 @@ def _ref_sheet(v, kind, e):
     return _sheet_pt(v, *(e.GetStartPoint() if kind == "line" else e.GetCenterPoint()))
 
 
-def _place(v, dm, kind1, e1, orientation, side, offset):
-    """Put a horizontal/vertical dimension line `offset` (paper m) outside the view's geometry on `side`."""
+def _nearest_side(v, orientation, ref):
+    """Side of the view the sheet coordinate `ref` (y for a horizontal dimension, x for a vertical one) is
+    nearest to; the default side when it is in the middle."""
+    x0, y0, x1, y1 = v.Range()
+    if orientation == "horizontal":
+        return "below" if ref - y0 < y1 - ref - 1e-9 else "above"
+    return "right" if x1 - ref < ref - x0 - 1e-9 else "left"
+
+
+def _dim_line(dm, axis):
+    """Sheet coordinate (axis 0 = x, 1 = y) of a linear dimension's line, from its terminator key points
+    (handle type 1); None when it has none."""
+    try:
+        for k in range(int(dm.KeyPointCount)):
+            p = dm.GetKeyPoint(k)
+            if p[4] == 1:
+                return float(p[axis])
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _place(v, dm, orientation, side, offset, ref):
+    """Put a horizontal/vertical dimension line `offset` (paper m) outside the view's geometry on `side` (one of
+    SIDES[orientation], else the default). TrackDistance is measured from a point of the dimensioned elements
+    (`ref`, sheet y for a horizontal dimension, x for a vertical one, is a first guess) and its positive direction
+    depends on the directions of the lines, so the dimension line is read back and the distance corrected.
+    Returns the side used."""
     x0, y0, x1, y1 = v.Range()
     x0, y0, x1, y1 = x0 + PAD, y0 + PAD, x1 - PAD, y1 - PAD
-    rx, ry = _ref_sheet(v, kind1, e1)
-    side = side or DEFAULT_SIDE[orientation]
-    if orientation == "horizontal":   # dimension line runs horizontally, offset along y
-        target = y1 + offset if side != "below" else y0 - offset
-        dm.TrackDistance = target - ry
-    else:
-        target = x0 - offset if side != "right" else x1 + offset
-        dm.TrackDistance = target - rx
+    if side not in SIDES[orientation]:
+        side = SIDES[orientation][0]
+    target = {"above": y1 + offset, "below": y0 - offset, "left": x0 - offset, "right": x1 + offset}[side]
+    axis = 1 if orientation == "horizontal" else 0
+    t = target - ref
+    if abs(t) < 1e-4:
+        t = 0.01
+    dm.TrackDistance = t
+    c1 = _dim_line(dm, axis)
+    if c1 is None:   # no key points to read: go by the dimension's box
+        def reached():
+            r = dm.Range()
+            if side in ("above", "right"):
+                return (r[3] if side == "above" else r[2]) >= target - 1e-5
+            return (r[1] if side == "below" else r[0]) <= target + 1e-5
+        if not reached():
+            dm.TrackDistance = -t
+            if not reached():
+                dm.TrackDistance = t
+    elif abs(c1 - target) > 1e-6:
+        dm.TrackDistance = -t
+        c2 = _dim_line(dm, axis)
+        # line position = origin + sign * TrackDistance: two readings give both
+        sign, origin = (c1 - c2) / (2 * t), (c1 + c2) / 2
+        dm.TrackDistance = (target - origin) / sign if abs(sign) > 1e-6 else t
+    return side
 
 
 CALLOUT_CODES = (("%DI", "⌀"), ("%RT", "\n"), ("%DG", "°"))   # property-text symbols -> plain text
@@ -1238,7 +1407,7 @@ def add_dimension(app, document=None, view=None, kind: str = "distance", element
                 if kind == "length":
                     if k1 == "circle":
                         raise ValueError("length needs a line or arc")
-                    created.append((D.AddLength(e1.Reference), k1, e1, None))
+                    created.append((D.AddLength(e1.Reference), k1, e1, direction(e1) if k1 == "line" else None))
                 elif kind == "diameter":
                     if k1 == "line":
                         raise ValueError("diameter needs a circle or arc")
@@ -1258,7 +1427,11 @@ def add_dimension(app, document=None, view=None, kind: str = "distance", element
             off = (10.0 if offset is None else offset) / 1000.0
             for dm, k, e, orient in created:
                 if orient in ORIENTATION:
-                    _place(v, dm, k, e, orient, side, off)
+                    rx, ry = _ref_sheet(v, k, e)
+                    ref = ry if orient == "horizontal" else rx
+                    # a line's own length goes on the side of the view the line is nearest to
+                    near = _nearest_side(v, orient, ref) if kind == "length" else None
+                    _place(v, dm, orient, side if side in SIDES[orient] else near, off, ref)
                 elif offset is not None:
                     dm.TrackDistance = off
     except Exception:
@@ -1344,72 +1517,108 @@ def _parts_list_brief(pl, index, max_rows=200) -> dict:
     return out
 
 
+def _balloon_circle(b):
+    """(centre x, centre y, radius) of a balloon in sheet m. Its Range also covers the leader, so the centre is
+    the key point farthest from the terminator and the radius the smallest distance from there to a side of the
+    range (the leader leaves the range on at most two sides). None when the key points can't be read."""
+    try:
+        t = b.GetTerminator()
+        tx, ty = float(t[1]), float(t[2])
+        pts = [b.GetKeyPoint(k) for k in range(int(b.KeyPointCount))]
+        x, y = max(((float(q[0]), float(q[1])) for q in pts), key=lambda q: (q[0] - tx) ** 2 + (q[1] - ty) ** 2)
+        x0, y0, x1, y1 = b.Range()
+    except Exception:  # noqa: BLE001
+        return None
+    r = min(x - x0, x1 - x, y - y0, y1 - y)
+    return (x, y, r) if r > 1e-5 else None
+
+
 def _balloon_brief(b) -> dict:
     out = {"text": safe(b, "BalloonDisplayedText")}
     low = safe(b, "BalloonDisplayedTextLower")
     if low:
         out["lower_text"] = low
     try:
-        out["range_mm"] = [_mm(c) for c in b.Range()]
+        c = _balloon_circle(b)
+        if c:   # the balloon itself; its leader runs from there to points_at_mm
+            out["range_mm"] = [_mm(c[0] - c[2]), _mm(c[1] - c[2]), _mm(c[0] + c[2]), _mm(c[1] + c[2])]
+            t = b.GetTerminator()
+            out["points_at_mm"] = [_mm(t[1]), _mm(t[2])]
+        else:
+            out["range_mm"] = [_mm(c) for c in b.Range()]
     except Exception:  # noqa: BLE001
         pass
     return out
 
 
 def _arrange_balloons(d, sh, v, balloons, callout: bool = False) -> dict:
-    """Put balloons on a ring just outside view v, each near the direction of the part it points at, clear of
-    the other views, the title block, parts lists and each other (Solid Edge stacks auto-balloons).
+    """Put balloons on a ring just outside view v, each near the direction of the part it points at, inside the
+    sheet border and clear of the other views, the title block, parts lists and each other (Solid Edge puts
+    auto-balloons on an outline around the view, wherever that runs). When the ring has no free place the
+    next, wider ring is tried.
     callout=True: the balloons are callouts sitting on their terminator; Move does not move them, so a leader is
     switched on and its end vertex (where the text starts, vertically centred) is put on the ring.
-    Returns {id(balloon): text box (sheet m)} for the ones placed."""
+    Returns {id(balloon): text box (sheet m)} for the ones placed; the others stay where Solid Edge put them."""
     boxes: dict = {}
+    spots = []
     if not balloons:
         return boxes
     x0, y0, x1, y1 = v.Range()
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     obstacles = _obstacles(d, sh, exclude=(safe(v, "Name"),))
+    brd = _border(sh)
     placed = []
     todo = []
     for b in balloons:
         try:
-            bx0, by0, bx1, by1 = b.Range()
             t = b.GetTerminator()
             tx, ty = float(t[1]), float(t[2])
+            c = None if callout else _balloon_circle(b)
+            if c:
+                box0 = (c[0] - c[2], c[1] - c[2], c[0] + c[2], c[1] + c[2])
+            else:
+                box0 = tuple(b.Range())
         except Exception:  # noqa: BLE001
             continue
-        todo.append((math.atan2(ty - cy, tx - cx), b, (bx0, by0, bx1, by1), (tx, ty)))
+        todo.append((math.atan2(ty - cy, tx - cx), b, box0, (tx, ty)))
     todo.sort(key=lambda r: r[0])
     for ang, b, (bx0, by0, bx1, by1), (tx, ty) in todo:
         bw, bh = bx1 - bx0, by1 - by0
-        m = 0.008 + max(bw, bh) / 2
-        E = (x0 - m, y0 - m, x1 + m, y1 + m)
-        W, H = E[2] - E[0], E[3] - E[1]
-        P = 2 * (W + H)
-
-        def at(q):   # point at perimeter parameter q, counter-clockwise from the lower-left corner
-            q %= P
-            if q < W:
-                return E[0] + q, E[1]
-            if q < W + H:
-                return E[2], E[1] + q - W
-            if q < 2 * W + H:
-                return E[2] - (q - W - H), E[3]
-            return E[0], E[3] - (q - 2 * W - H)
-
-        # start where the ray from the view centre through the terminator leaves the ring
-        dx, dy = tx - cx, ty - cy
-        if abs(dx) < 1e-9 and abs(dy) < 1e-9:
-            dx = 1.0
-        f = min((W / 2) / abs(dx) if abs(dx) > 1e-12 else 1e9, (H / 2) / abs(dy) if abs(dy) > 1e-12 else 1e9)
-        sx, sy = cx + dx * f, cy + dy * f
-        q0 = min((abs(at(q)[0] - sx) + abs(at(q)[1] - sy), q) for q in [i * 0.002 for i in range(int(P / 0.002))])[1]
         choice = None
-        for j in range(int(P / 0.004)):
-            for q in ((q0 + j * 0.004, q0 - j * 0.004) if j else (q0,)):
-                px, py = at(q)
-                box = (px - bw / 2, py - bh / 2, px + bw / 2, py + bh / 2)
-                if _on_sheet(sh, box) and not any(_boxes_overlap(box, o, 0.002) for o in obstacles + placed):
-                    choice = (px, py, box)
+        for ring in range(3):
+            m = 0.008 + max(bw, bh) / 2 + ring * (max(bw, bh) + 0.004)
+            E = (x0 - m, y0 - m, x1 + m, y1 + m)
+            W, H = E[2] - E[0], E[3] - E[1]
+            P = 2 * (W + H)
+
+            def at(q):   # point at perimeter parameter q, counter-clockwise from the lower-left corner
+                q %= P
+                if q < W:
+                    return E[0] + q, E[1]
+                if q < W + H:
+                    return E[2], E[1] + q - W
+                if q < 2 * W + H:
+                    return E[2] - (q - W - H), E[3]
+                return E[0], E[3] - (q - 2 * W - H)
+
+            # start where the ray from the view centre through the terminator leaves the ring
+            dx, dy = tx - cx, ty - cy
+            if abs(dx) < 1e-9 and abs(dy) < 1e-9:
+                dx = 1.0
+            f = min((W / 2) / abs(dx) if abs(dx) > 1e-12 else 1e9, (H / 2) / abs(dy) if abs(dy) > 1e-12 else 1e9)
+            sx, sy = cx + dx * f, cy + dy * f
+            q0 = min((abs(at(q)[0] - sx) + abs(at(q)[1] - sy), q)
+                     for q in [i * 0.002 for i in range(int(P / 0.002))])[1]
+            for j in range(int(P / 0.004)):
+                for q in ((q0 + j * 0.004, q0 - j * 0.004) if j else (q0,)):
+                    px, py = at(q)
+                    box = (px - bw / 2, py - bh / 2, px + bw / 2, py + bh / 2)
+                    if box[0] >= brd[0] + 0.002 and box[1] >= brd[1] + 0.002 and box[2] <= brd[2] - 0.002 and \
+                            box[3] <= brd[3] - 0.002 and \
+                            not any(_boxes_overlap(box, o, 0.002) for o in obstacles + placed):
+                        choice = (px, py, box)
+                        break
+                if choice:
                     break
             if choice:
                 break
@@ -1419,11 +1628,55 @@ def _arrange_balloons(d, sh, v, balloons, callout: bool = False) -> dict:
         if callout:
             b.Leader = True
             b.AddVertex(px - bw / 2, py, 0.0)
+            boxes[id(b)] = box
         else:
-            b.Move((bx0 + bx1) / 2, (by0 + by1) / 2, px, py)
+            spots.append((b, px, py, box))
         placed.append(box)
-        boxes[id(b)] = box
+    if spots:
+        m = 0.008 + PAD
+        corners = [(min(max(px, brd[0]), brd[2]), min(max(py, brd[1]), brd[3]))
+                   for px, py in ((x0 - m, y0 - m), (x1 + m, y0 - m), (x1 + m, y1 + m), (x0 - m, y1 + m))]
+        for i in _to_alignment_shape(sh, v, [(b, px, py) for b, px, py, _ in spots], corners):
+            boxes[id(spots[i][0])] = spots[i][3]
     return boxes
+
+
+def _to_alignment_shape(sh, v, spots, corners) -> list[int]:
+    """Move parts-list balloons to their spots [(balloon, x, y)]. Such balloons sit on an alignment shape of the
+    view (Balloon.Move does nothing on them, SetKeyPoint slides them along the shape to somewhere near): they
+    are tied to a new shape, an open outline around the view through the spots and `corners`, where a balloon
+    takes the vertex nearest to the point given. The shape follows the view. The outline Solid Edge made stays
+    behind without balloons (deleting an alignment shape has crashed Solid Edge).
+    Returns the indices of the spots whose balloon arrived."""
+    x0, y0, x1, y1 = v.Range()
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    pts = [(px, py) for _, px, py in spots]
+    pts += [c for c in corners if all(math.hypot(c[0] - px, c[1] - py) > 0.001 for px, py in pts)]
+    pts.sort(key=lambda q: math.atan2(q[1] - cy, q[0] - cx))
+    pts.append(pts[-1])   # the last point given is left out of the shape
+    shape = sh.AnnotAlignmentShapes.AddAnnotAlignmentShape([q[0] for q in pts], [q[1] for q in pts])
+    shape.UniformSpacing = False
+    shape.MinimumSpacing = False   # else Solid Edge pushes neighbours apart along the shape
+    shape.DrawingView = v
+
+    def arrived(b, px, py):
+        c = _balloon_circle(b)
+        return bool(c) and math.hypot(c[0] - px, c[1] - py) < 0.0005
+
+    def tie(todo):
+        for i in todo:
+            b, px, py = spots[i]
+            try:
+                b.SetAlignmentShape(shape, px, py)
+            except Exception:  # noqa: BLE001 - not a balloon that takes a shape: it stays where it is
+                pass
+        shape.MinimumSpacing = False   # a balloon is only redrawn at its new place when the shape changes
+        return [i for i in todo if not arrived(*spots[i])]
+
+    late = tie(range(len(spots)))
+    if late:
+        late = tie(late)
+    return [i for i in range(len(spots)) if i not in late]
 
 
 def _free_table_spot(d, sh, pl):
@@ -1463,6 +1716,23 @@ def _saved_settings(table, name):
         if x.lower() == str(name).lower():
             return x
     raise ValueError(f"no saved settings {name!r}; available: {names}")
+
+
+NO_BALLOON_ROOM = ("{n} balloon(s) found no free place around the view (clear of the other views, the tables, the "
+                   "title block and the border) and stay where Solid Edge put them; move the view or the table")
+
+
+def _settle_order(pl):
+    """A new parts list comes sorted by file name, and the first change of its numbering makes Solid Edge sort
+    it into assembly order (the order the parts were placed in) and renumber it. Do that once here, so that
+    the rows and item numbers of a list stay as they are when it is edited later."""
+    start = safe(pl, "ItemNumberStart")
+    if start is None:
+        return
+    pl.ItemNumberStart = int(start) + 1
+    pl.Update()
+    pl.ItemNumberStart = int(start)
+    pl.Update()
 
 
 def _parts_list_options(pl, columns=None, item_start=None, item_increment=None) -> list[str]:
@@ -1521,8 +1791,10 @@ def parts_list(app, document=None, action: str = "add", view=None, sheet=None, b
                     pl.ItemNumberIncrement = step
                 pl.Update()
                 new = [sh.Balloons.Item(i) for i in range(nb + 1, sh.Balloons.Count + 1)]
-                _arrange_balloons(d, sh, v, new)
+                lost = len(new) - len(_arrange_balloons(d, sh, v, new))
                 out.update(view=safe(v, "Name"), balloons=[_balloon_brief(b) for b in new])
+                if lost:
+                    out["warnings"] = [NO_BALLOON_ROOM.format(n=lost)]
             done = _parts_list_options(pl, columns, item_start, item_increment)
             if position is not None:
                 pl.SetOrigin(position[0] / 1000.0, position[1] / 1000.0)
@@ -1563,6 +1835,7 @@ def parts_list(app, document=None, action: str = "add", view=None, sheet=None, b
                     tmp.Delete()
         pl = d.PartsLists.Add(v, settings, 1 if balloons else 0, 1)
         try:
+            _settle_order(pl)
             done = _parts_list_options(pl, columns, item_start, item_increment)
         except Exception:   # e.g. an unknown column: leave nothing behind
             for i in range(sh.Balloons.Count, nb, -1):
@@ -1578,7 +1851,9 @@ def parts_list(app, document=None, action: str = "add", view=None, sheet=None, b
             if spot is not None:
                 pl.SetOrigin(*spot)
         new = [sh.Balloons.Item(i) for i in range(nb + 1, sh.Balloons.Count + 1)]
-        _arrange_balloons(d, sh, v, new)
+        lost = len(new) - len(_arrange_balloons(d, sh, v, new))
+        if lost:
+            warnings.append(NO_BALLOON_ROOM.format(n=lost))
     box = _parts_list_box(pl)
     if box:
         hits = [safe(x, "Name") for x in _views(sh) if _boxes_overlap(box, tuple(x.Range()))]
