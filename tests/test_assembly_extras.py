@@ -97,7 +97,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
 
             async def where(name):
                 r = await call("se_occurrences", A, label=f"position of {name}")
-                return next([round(v * 1000, 3) for v in o["origin_m"]] for o in r["occurrences"] if o["name"] == name)
+                return next([round(v, 3) for v in o["position_mm"]] for o in r["occurrences"] if o["name"] == name)
 
             async def face(occ, **flt):
                 r = await call("se_list_faces", {**A, "occurrence": occ, **flt}, label=f"faces of {occ} {flt}")
@@ -182,6 +182,24 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
                        check=lambda r: expect({"RigidSet", "CenterPlane", "Gear"} <=
                                               {x["type"] for x in r["relations"]}, [x["type"] for x in r["relations"]]),
                        label="relations list rigid set, centre plane and gear")
+
+            def named(r):
+                """Every relation says which occurrences it holds; a gear echoes its ratio."""
+                by = {}
+                for x in r["relations"]:
+                    by.setdefault(x["type"], []).append(x)
+                expect(by["Ground"][0].get("occurrence") == "plate.par:1", by["Ground"])
+                expect(by["RigidSet"][0].get("members") == ["bar.par:1", "pin.par:1"], by["RigidSet"])
+                cpl = by["CenterPlane"][0]
+                expect((cpl.get("occurrence1"), cpl.get("occurrence2")) == ("plate.par:1", "bar.par:1"), cpl)
+                g = by["Gear"][0]
+                expect((g.get("occurrence1"), g.get("occurrence2")) == ("pin.par:2", "pin.par:3") and
+                       g.get("ratio") == [20, 40], g)
+                expect(all(any(k in x for k in ("occurrence", "occurrence1", "members")) for x in r["relations"]),
+                       [x for x in r["relations"] if not any(k in x for k in ("occurrence", "occurrence1", "members"))])
+                return "ground, rigid set, centre plane and gear name their occurrences"
+
+            await call("se_relations", A, check=named, label="relations list: occurrences, members, gear ratio")
 
             # ---- interference with parts inside a subassembly
             await call("se_occurrences", {"action": "place", **A, "path": P["sub.asm"], "position": [0, 0, 100]},

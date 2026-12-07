@@ -169,6 +169,21 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   free spot around the view, and the result warns when some found no place. A new parts list is put into
   assembly order at once, so later edits of columns or numbering keep rows and item numbers. A balloon's
   `range_mm` is its circle, `points_at_mm` the end of its leader. Test: `tests/test_drawing_layout.py` (new).
+- [x] **v0.14.5 Evaluation fixes, batch 4 (read-outs that disagree)** — bounding boxes are exact on bodies with
+  spline faces (`Body.GetExactRange`; a 19 mm helix was reported 21.9 mm wide). One name for one thing: `volume_m3` and
+  `volume_mm3` wherever a body is reported, `range_min_mm` / `range_max_mm` / `size_mm` in `se_part_geometry`,
+  `position_mm` / `rotation_deg` in `se_occurrences` list (the SI values are now `position_m` / `rotation_rad`),
+  `center_of_mass` and `principal_moments_about_com_kg_m2` for parts as for assemblies, `folder` in
+  `se_document_info` (was `path`), variable kinds "variable" / "dimension". `se_document_info`: features counted
+  without the reference planes, only the working sheets of a draft. `se_relations` list names the occurrences of
+  ground, rigid-set and centre-plane relations and a gear's ratio. `se_features` info on a hole: kind, counterbore
+  / countersink / drill point / thread, the variables named after the feature, no names `se_variables` does not
+  know, and only the edits that apply (also for patterns). `se_drawing_info`: item balloons, callouts and
+  hole-table tags counted apart; a section view's model size without its caption. Section views: one added
+  without `section_direction` could show the wrong side of the cut until the next forced update (the cutting side
+  was switched after the view was made); it is now updated at once, and its orientation is read from the cutting
+  plane's arrows. A folded view's result says which side of the model it shows. Tests: `tests/test_readouts.py`
+  (new), `tests/test_assembly_extras.py`, `tests/test_assembly.py`, `tests/test_physical.py`.
 
 ## Next
 

@@ -416,6 +416,31 @@ def relation_brief(r, units: str = "mm") -> dict:
         o = safe(r, k)
         if o is not None:
             out[k.lower()] = safe(o, "Name")
+    o = safe(r, "Occurrence")            # ground
+    if o is not None:
+        out["occurrence"] = safe(o, "Name")
+    if safe(r, "OccurrenceCount") is not None:   # rigid set
+        try:
+            out["members"] = [safe(m, "Name") for m in r.Occurrences]
+        except Exception:  # noqa: BLE001
+            pass
+    if not {"occurrence1", "occurrence", "members"} & set(out):
+        # a centre-plane relation only knows its elements: 1 and 2 are on the part that was centred (occurrence2
+        # of se_relations add), 3 and 4 on the one it was centred on
+        owners = []
+        for g in ("GetElement3", "GetElement4", "GetElement1", "GetElement2"):
+            try:
+                e = getattr(r, g)()
+                n = safe(safe(e[0] if isinstance(e, tuple) else e, "Parent"), "Name")
+            except Exception:  # noqa: BLE001
+                n = None
+            if n and n not in owners:
+                owners.append(n)
+        for k, n in zip(("occurrence1", "occurrence2"), owners):
+            out[k] = n
+    r1, r2 = safe(r, "RatioValue1"), safe(r, "RatioValue2")
+    if r1 is not None and r2 is not None:   # gear: turns or teeth of occurrence1 : occurrence2, as entered
+        out["ratio"] = [round(r1, 6), round(r2, 6)]
     off = safe(r, "Offset")
     if off is not None:
         out[f"offset_{units}"] = round(off / s, 6)

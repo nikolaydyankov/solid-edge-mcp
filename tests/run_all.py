@@ -44,6 +44,7 @@ SUITES = [
     ("test_drawing_content", "sections, centre marks, detail dims, properties, parts list"),
     ("test_drawing_extras", "hole callouts/tables, revolved/broken-out sections, parts list options"),
     ("test_drawing_layout", "dimension sides, free-space view placement, balloons, parts list order"),
+    ("test_readouts", "exact boxes, field names, hole and pattern info, sheets, balloon counts, section read-outs"),
     ("test_clean_reads", "reads, screenshots and exports leave saved documents unchanged; image exports"),
     ("test_real_files", "read-only tools on the Siemens training files"),
 ]

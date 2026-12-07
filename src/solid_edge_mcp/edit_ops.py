@@ -53,29 +53,48 @@ def _wrap(seq):
     return [dynamic.Dispatch(x) for x in (seq or ())]
 
 
-def _var(d, dim) -> dict:
-    name = safe(dim, "DisplayName") or safe(dim, "Name")
-    out = {"name": name, "value_si": safe(dim, "Value")}
-    try:
-        lst = d.Variables.Query(name, 2, 3, True)
-        if safe(lst, "Count", 0):
-            v = lst.Item(1)
-            ut = safe(v, "UnitsType")
-            if ut:
-                out["value"] = fmt(d, ut, out["value_si"])
-            if safe(v, "Formula"):
-                out["formula"] = safe(v, "Formula")
-    except Exception:  # noqa: BLE001
-        pass
+def _table_var(d, v) -> dict:
+    """A variable-table entry as feature info shows it."""
+    out = {"name": safe(v, "DisplayName") or safe(v, "Name"), "value_si": safe(v, "Value")}
+    ut = safe(v, "UnitsType")
+    if ut:
+        out["value"] = fmt(d, ut, out["value_si"])
+    if safe(v, "Formula"):
+        out["formula"] = safe(v, "Formula")
     return out
 
 
+def _var(d, dim) -> dict | None:
+    """A dimension of a feature or its sketch as the variable table has it; None when the table (and so
+    se_variables) does not have it, like the circle a hole's own sketch is drawn with."""
+    name = safe(dim, "DisplayName") or safe(dim, "Name")
+    try:
+        lst = d.Variables.Query(name, 2, 3, True)
+        if safe(lst, "Count", 0):
+            return {**_table_var(d, lst.Item(1)), "name": name, "value_si": safe(dim, "Value")}
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
 def _feature_dims(d, f) -> list[dict]:
+    """The feature's own dimensions, then the variables Solid Edge names after it (Hole_1_Diameter,
+    Hole_1_CounterBoreDiameter, ...), which GetDimensions leaves out."""
     try:
         _, arr = f.GetDimensions()
     except Exception:  # noqa: BLE001
-        return []
-    return [_var(d, x) for x in _wrap(arr)]
+        arr = ()
+    out = [v for v in (_var(d, x) for x in _wrap(arr)) if v]
+    have = {v["name"] for v in out}
+    try:
+        for _, v in items(d.Variables.Query(f"{safe(f, 'Name')}_*", 2, 3, True)):
+            e = _table_var(d, v)
+            if e["name"] not in have:
+                have.add(e["name"])
+                out.append(e)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 def _sketch_dims(d, f) -> list[dict]:
@@ -85,7 +104,7 @@ def _sketch_dims(d, f) -> list[dict]:
         return []
     out = []
     for pr in _wrap(profs):
-        out += [_var(d, x) for _, x in items(pr.Dimensions)]
+        out += [v for v in (_var(d, x) for _, x in items(pr.Dimensions)) if v]
     return out
 
 
@@ -132,15 +151,36 @@ def _params(f, ctype: str, s: float, units: str) -> dict:
         p.update(_pattern_params(f, s, units))
     elif ctype == "Hole":
         hd = safe(f, "HoleData")
+        t = safe(f, "ExtentType")
         if hd is not None:
+            ht = safe(hd, "HoleType")
+            p["kind"] = HOLE_KINDS.get(ht, ht)
             p[f"diameter_{units}"] = round((safe(hd, "HoleDiameter") or 0.0) / s, 6)
+            if ht == 34:
+                p[f"counterbore_diameter_{units}"] = round((safe(hd, "CounterboreDiameter") or 0.0) / s, 6)
+                p[f"counterbore_depth_{units}"] = round((safe(hd, "CounterboreDepth") or 0.0) / s, 6)
+            elif ht == 35:
+                p[f"countersink_diameter_{units}"] = round((safe(hd, "CountersinkDiameter") or 0.0) / s, 6)
+                p["countersink_angle_deg"] = _deg(safe(hd, "CountersinkAngle"))
             if safe(hd, "TreatmentType") == 37:
                 p["thread"] = safe(hd, "ThreadDescription")
-        t = safe(f, "ExtentType")
         p["extent"] = EXTENT_NAMES.get(t, t)
         if t == IG_FINITE:
             p[f"depth_{units}"] = round((safe(f, "Depth") or 0.0) / s, 6)
+            if hd is not None and safe(hd, "BottomAngle"):
+                p["drill_point_angle_deg"] = _deg(safe(hd, "BottomAngle"))
     return p
+
+
+HOLE_KINDS = {33: "simple", 34: "counterbore", 35: "countersink"}   # FeaturePropertyConstants, as se_hole's kind
+
+
+def _deg(a):
+    """An angle of hole data in degrees. They are stored the way they were written: degrees by se_hole, radians
+    by Solid Edge's own hole command; no hole angle is as small as 3.2 degrees or as large as 3.2 radians."""
+    if a is None:
+        return None
+    return round(float(a) if abs(a) > 3.2 else math.degrees(a), 6)
 
 
 def _pattern2d(f):
@@ -181,6 +221,17 @@ EDITABLE = {"ExtrudedProtrusion": ["distance", "direction"], "ExtrudedCutout": [
 SKETCH_EDITABLE = EXTRUDES
 
 
+def _editable(f, ctype: str) -> list[str]:
+    """The se_features edit arguments that apply to this feature."""
+    if ctype == "Hole":   # only a blind hole has a depth to change
+        return ["distance"] if safe(f, "ExtentType") == IG_FINITE else []
+    if ctype == "Pattern":
+        kind, _ = _pattern2d(f)
+        return {"rectangular": ["count_u", "count_v", "spacing_u", "spacing_v"],
+                "circular": ["count", "angle_deg"]}.get(kind, [])
+    return EDITABLE.get(ctype, [])
+
+
 def feature_info(app, document, name: str, units: str = "mm") -> dict:
     s = _scale(units)
     d = _part(app, document)
@@ -205,11 +256,12 @@ def feature_info(app, document, name: str, units: str = "mm") -> dict:
                        "dimensions: action 'dimensions' / 'set_dimension'; faces: 'move', 'rotate', 'radius', "
                        "'delete')")
         return out
-    out["edit"] = EDITABLE.get(ctype, [])
+    out["edit"] = _editable(f, ctype)
     if ctype in SKETCH_EDITABLE:
         out["edit_sketch"] = True
-    out["note"] = ("change any listed dimension with se_variables action 'set' (name, value with units); "
-                   "se_features action 'edit' changes the extent/size arguments listed in 'edit'"
+    out["note"] = ("change any listed dimension with se_variables action 'set' (name, value with units)"
+                   + ("; se_features action 'edit' changes the extent/size arguments listed in 'edit'"
+                      if out["edit"] else "")
                    + ("; action 'edit_sketch' redraws the sketch" if ctype in SKETCH_EDITABLE else ""))
     return out
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import datetime as _dt
+import math
 import re
 from typing import Any
 
@@ -82,6 +83,18 @@ def fmt(doc, unit_type: int, value):
         return None
 
 
+def body_range(body):
+    """(min, max) corner of a body in m. GetRange is a loose box on spline faces (a loft comes out 0.002 mm too
+    high, a 19 mm helix 21.9 mm wide); GetExactRange is tight."""
+    try:
+        mn, mx = body.GetExactRange()
+        if len(mn) == 3 and len(mx) == 3:
+            return tuple(mn), tuple(mx)
+    except Exception:  # noqa: BLE001
+        pass
+    return body.GetRange()
+
+
 def resolve_document(app, document: str | int | None):
     """None -> active document; int or digit string -> 1-based index; otherwise name or full path."""
     docs = app.Documents
@@ -127,11 +140,12 @@ def document_info(app, document=None) -> dict:
     d = resolve_document(app, document)
     t = safe(d, "Type")
     out = doc_brief(app, d)
-    out["path"] = safe(d, "Path")
+    out["folder"] = safe(d, "Path") or None
     if t in PART_LIKE:
         models = safe(d, "Models")
         out["models"] = safe(models, "Count")
-        out["features"] = safe(safe(d, "DesignEdgebarFeatures"), "Count")
+        # as se_features lists them: without the reference planes, which are in the same collection
+        out["features"] = sum(1 for _, f in items(safe(d, "DesignEdgebarFeatures")) if com_type(f) != "RefPlane")
         out["ref_planes"] = safe(safe(d, "RefPlanes"), "Count")
         out["sketches"] = safe(safe(d, "Sketches"), "Count")
         mm = {1: "synchronous", 2: "ordered"}.get(safe(d, "ModelingMode"))
@@ -141,13 +155,18 @@ def document_info(app, document=None) -> dict:
             body = safe(models.Item(1), "Body")
             vol = safe(body, "Volume")
             out["volume_m3"] = vol
+            out["volume_mm3"] = round(vol * 1e9, 6) if vol is not None else None
             out["volume"] = fmt(d, UNIT_VOLUME, vol) if vol is not None else None
     elif t in ASSEMBLY_LIKE:
         out["occurrences"] = safe(safe(d, "Occurrences"), "Count")
         out["relations"] = safe(safe(d, "Relations3d"), "Count")
         out["configurations"] = safe(safe(d, "Configurations"), "Count")
     elif t == 2:
-        out["sheets"] = [safe(s, "Name") for _, s in items(d.Sheets)]
+        try:    # the working sheets, as se_drawing_info lists them: no backgrounds, 2D model or view sheets
+            sheets = [s for _, s in items(d.Sections.WorkingSection.Sheets)]
+        except Exception:  # noqa: BLE001
+            sheets = [s for _, s in items(d.Sheets) if safe(s, "SectionType", 0) == 0]
+        out["sheets"] = [safe(s, "Name") for s in sheets]
         out["active_sheet"] = safe(safe(d, "ActiveSheet"), "Name")
         out["model_links"] = [safe(m, "FileName") for _, m in items(d.ModelLinks)]
     try:
@@ -200,7 +219,7 @@ def variables(app, document=None, pattern: str = "*", kind: str = "both") -> dic
             "value": val, "display_value": fmt(d, units, val) if units and val is not None else None,
             "formula": safe(v, "Formula") or None,
             "units": api_docs.enum_name("UnitTypeConstants", units) if units else None,
-            "kind": com_type(v), "read_only": safe(v, "IsReadOnly"),
+            "kind": (com_type(v) or "").lower() or None, "read_only": safe(v, "IsReadOnly"),
         })
     return {"document": safe(d, "Name"), "count": len(out), "variables": out}
 
@@ -228,13 +247,19 @@ def part_geometry(app, document=None) -> dict:
     res = {"document": safe(d, "Name"), "models": []}
     for i, m in items(d.Models):
         body = m.Body
-        mn, mx = body.GetRange()
+        mn, mx = body_range(body)
         size = [b - a for a, b in zip(mn, mx)]
+        vol = safe(body, "Volume")
+
+        def mm(v):
+            return [round(x * 1000, 6) for x in v]
+
         entry = {
             "index": i, "is_solid": safe(body, "IsSolid"),
-            "volume_m3": safe(body, "Volume"),
-            "volume": fmt(d, UNIT_VOLUME, safe(body, "Volume")),
+            "volume_m3": vol, "volume_mm3": round(vol * 1e9, 6) if vol is not None else None,
+            "volume": fmt(d, UNIT_VOLUME, vol),
             "range_min_m": list(mn), "range_max_m": list(mx), "size_m": size,
+            "range_min_mm": mm(mn), "range_max_mm": mm(mx), "size_mm": mm(size),
             "size": [fmt(d, UNIT_DISTANCE, s) for s in size],
             "faces": safe(body.Faces(1), "Count"), "edges": safe(body.Edges(1), "Count"),
         }
@@ -243,7 +268,7 @@ def part_geometry(app, document=None) -> dict:
             status_, density, accuracy, volume, area, mass, cog = pp[0], pp[1], pp[2], pp[3], pp[4], pp[5], pp[6]
             entry["physical_properties"] = (
                 {"density_kg_m3": density, "mass_kg": mass, "area_m2": area, "volume_m3": volume,
-                 "center_of_gravity_m": jsonable(cog)} if density else
+                 "center_of_mass_m": jsonable(cog)} if density else
                 {"note": "not computed yet (no density set); set a material or density with "
                          "se_physical_properties"})
         except Exception as e:  # noqa: BLE001
@@ -270,8 +295,11 @@ def occurrences(app, document=None, max_depth: int = 1, limit: int = 500) -> dic
                  "status": api_docs.enum_name("OccurrenceStatusConstants", safe(o, "Status"))}
             try:
                 x, y, z, ax, ay, az = o.GetTransform()
-                e["origin_m"] = [x, y, z]
-                e["angles_rad"] = [ax, ay, az]
+                # the same two fields as se_occurrences place / move return, then the SI values
+                e["position_mm"] = [round(c * 1000, 6) for c in (x, y, z)]
+                e["rotation_deg"] = [round(math.degrees(a), 4) for a in (ax, ay, az)]
+                e["position_m"] = [x, y, z]
+                e["rotation_rad"] = [ax, ay, az]
             except Exception:  # noqa: BLE001
                 pass
             if e["subassembly"] and depth < max_depth:

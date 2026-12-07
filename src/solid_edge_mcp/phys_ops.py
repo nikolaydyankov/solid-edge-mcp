@@ -84,13 +84,13 @@ def _part_result(t, units, s, density=None) -> dict:
     """t = (volume, area, mass, cog, cov, global, principal, axes, radii, ...) as returned by Compute*."""
     vol, area, mass, cog, cov, glob, princ, axes, radii = t[:9]
     out = {"density_kg_m3": round(density, 6) if density is not None else None, "mass_kg": round(mass, 9),
-           f"volume_{units}3": round(vol / s ** 3, 6), f"area_{units}2": round(area / s ** 2, 6),
-           f"center_of_gravity_{units}": _vec(cog, s), f"center_of_volume_{units}": _vec(cov, s)}
+           f"volume_{units}3": round(vol / s ** 3, 6), "volume_m3": vol, f"area_{units}2": round(area / s ** 2, 6),
+           f"center_of_mass_{units}": _vec(cog, s), f"center_of_volume_{units}": _vec(cov, s)}
     if glob:
         out["inertia_about_origin_kg_m2"] = dict(zip(("Ixx", "Iyy", "Izz", "Ixy", "Ixz", "Iyz"),
                                                      (round(x, 12) for x in glob)))
     if princ:
-        out["principal_moments_about_cog_kg_m2"] = [round(x, 12) for x in princ]
+        out["principal_moments_about_com_kg_m2"] = [round(x, 12) for x in princ]
     if axes:
         out["principal_axes"] = [_r(list(axes[i:i + 3]), 6) for i in (0, 3, 6)]
     if radii:
@@ -217,9 +217,10 @@ def _assembly_properties(app, asm, units, s) -> dict:
     r = pp.GetAssemblyPhysicalProperties()
     mass, vol, area, com, cov, glob, a1, a2, a3, princ, radii = r[:11]
     out: dict[str, Any] = {"document": safe(asm, "Name"), "status": status, "mass_kg": round(mass, 9),
-                           f"volume_{units}3": round(vol / s ** 3, 6),
-                           f"area_{units}2": round(area / s ** 2, 6) if area and area > 0 else None,
+                           f"volume_{units}3": round(vol / s ** 3, 6), "volume_m3": vol,
                            f"center_of_mass_{units}": _vec(com, s), f"center_of_volume_{units}": _vec(cov, s)}
+    if area and area > 0:   # Solid Edge keeps no surface area for an assembly (0): then the field is left out
+        out[f"area_{units}2"] = round(area / s ** 2, 6)
     if glob:
         # unlike a part's (Ixx, Iyy, Izz, Ixy, Ixz, Iyz), the assembly's six values are the upper triangle row by
         # row: Ixx, Ixy, Ixz, Iyy, Iyz, Izz (checked against a one-part assembly and the parallel-axis theorem)

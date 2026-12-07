@@ -172,6 +172,7 @@ Or run a suite on its own:
 .\.venv\Scripts\python tests\test_drawing_content.py --stdio # sections, centre marks, detail dims, properties, parts list
 .\.venv\Scripts\python tests\test_drawing_extras.py --stdio # hole callouts/tables, aligned/broken-out sections, parts list options
 .\.venv\Scripts\python tests\test_drawing_layout.py --stdio # dimension sides, free-space view placement, balloons, parts list order
+.\.venv\Scripts\python tests\test_readouts.py --stdio       # exact boxes, field names, hole info, sheets, section read-outs
 .\.venv\Scripts\python tests\test_clean_reads.py --stdio    # reads, screenshots and exports leave saved documents unchanged
 ```
 

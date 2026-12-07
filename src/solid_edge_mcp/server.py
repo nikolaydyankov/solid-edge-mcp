@@ -98,7 +98,14 @@ Part modelling (ordered features):
 - Synchronous modelling: see se_help("synchronous").
 - se_edges action "list" shows edge ids; "round" / "chamfer" take edge_ids and/or filters (feature, geometry,
   parallel_to, within_box).
-- se_physical_properties sets a part's material (or density) and reports mass, centre of gravity and inertia.""",
+- se_physical_properties sets a part's material (or density) and reports mass, centre of mass and inertia.
+- Field names: a length, area or volume carries its unit (range_min_mm, volume_mm3; with units "cm": _cm); the
+  same value in SI is next to it where a tool has both (volume_m3, range_min_m, position_m, rotation_rad).
+  Bounding boxes are exact (also on spline faces). A body has volume_m3 and volume_mm3 in every tool; a part and
+  an assembly both report center_of_mass and principal_moments_about_com_kg_m2.
+- se_features action "info" on a hole gives its kind and sizes (counterbore, countersink, drill point, thread);
+  "dimensions" are the names se_variables takes (Hole_1_Diameter, ...), and "edit" lists only the arguments that
+  apply (a depth for a blind hole; counts and spacings by pattern type).""",
     "synchronous": """\
 Synchronous modelling (parts):
 - A part is in ordered or synchronous mode (se_features action "mode" shows and switches it; se_document new takes
@@ -125,7 +132,10 @@ Assemblies:
 - se_relations action "add": mate / align planar faces or reference planes, axial (cylinder axes), angle, tangent,
   gear, center_plane, rigid_set. occurrence1 is the reference, occurrence2 moves (its ground is removed
   automatically). Parts inside subassemblies are addressed by path "sub.asm:1/plate.par:1". "list" shows relations
-  with their solve status; "delete" removes one by index.
+  with their solve status and the occurrences they hold: occurrence1 / occurrence2, `occurrence` for a ground,
+  `members` for a rigid set, `ratio` for a gear; "delete" removes one by index.
+- se_occurrences "list" gives position_mm and rotation_deg, as "place" and "move" return them, plus the same in
+  SI (position_m, rotation_rad).
 - se_check_interference finds parts sharing space (pairs, volumes); se_measure gives the clearance between
   occurrences or faces; se_assembly_pattern copies occurrences along a part's feature pattern, onto other
   occurrences of a part, or along a curve of lines and arcs.
@@ -150,6 +160,11 @@ Drafts (drawings):
   dimensions). Horizontal dimensions take side above/below, vertical ones left/right; the dimension line goes
   `offset` mm outside the view's outline on that side, whatever the direction of the lines. A side that does not
   fit the dimension's direction is ignored (kind "overall" with side "below": width below, height on the left).
+- se_drawing_info counts item balloons, callouts (hole callouts are callouts) and the tags of hole tables
+  apart. A section view's model_size is that of its geometry, without the caption; its orientation and
+  view_vector come from the arrows of its cutting plane (a principal name, or "section").
+- fold puts the new view on that side of its parent; which side of the model it shows depends on the projection
+  angle of the drawing (first angle: the view on the right shows the left side). The result's note says which.
 - The parts list is in assembly order (the order the parts were placed in), and edits keep the rows and item
   numbers in place.
 - Balloons go around their view: inside the sheet border, clear of the other views, the tables, the title block
@@ -273,7 +288,7 @@ def se_document(action: Literal["new", "open", "activate", "save", "close", "exp
 
 @tool(annotations=RO)
 def se_document_info(document: str | None = None) -> dict[str, Any]:
-    """Summary of a document: type, path, dirty/read-only, and type-specific counts (features, volume for parts;
+    """Summary of a document: type, folder, dirty/read-only, and type-specific counts (features, volume for parts;
     occurrences/relations for assemblies; sheets and model links for drafts)."""
     return _call(lambda app: ops.document_info(app, document))
 
@@ -332,7 +347,7 @@ def se_list_faces(document: str | None = None, occurrence: OccPath | None = None
 def se_physical_properties(document: str | None = None, material: str | None = None, library: str | None = None,
                            density: float | None = None, list_materials: str | None = None,
                            units: Units = "mm") -> dict[str, Any]:
-    """Mass, volume, area, centre of gravity and moments of inertia of a part or assembly (mass in kg, inertia in
+    """Mass, volume, area, centre of mass and moments of inertia of a part or assembly (mass in kg, inertia in
     kg*m^2, lengths in units). For a part, material (a name from Solid Edge's material libraries, e.g. "Steel",
     "Aluminum, 6061-T6"; library optional) or density (kg/m^3) is stored in the part first (save it to keep it).
     Assemblies sum their parts and list parts without a density. list_materials="<text>" (or "" for all) only
@@ -503,7 +518,7 @@ def se_features(action: Literal["list", "info", "edit", "edit_sketch", "rename",
 
 @tool("part", annotations=RO)
 def se_part_geometry(document: str | None = None) -> dict[str, Any]:
-    """Per design body: bounding box, size, volume, face/edge counts and stored physical properties."""
+    """Per design body: exact bounding box, size, volume, face/edge counts and stored physical properties."""
     return _call(lambda app: ops.part_geometry(app, document))
 
 
@@ -901,7 +916,7 @@ def se_create_drawing(model: str, views: list[Orientation] | None = None, sheet_
 
 @tool("drawing", annotations=RO)
 def se_drawing_info(document: str | None = None, sheet: SheetRef = None, units: Units = "mm") -> dict[str, Any]:
-    """Sheets of a draft (size, background, counts of centre marks/lines and balloons) with their drawing views
+    """Sheets of a draft (size, background, counts of centre marks/lines, balloons, callouts) with their views
     (name, type, orientation, scale, origin and box in paper mm, model size, model file, caption, source view of
     detail/section views, cutting lines) and dimensions (index, type, value, box), plus parts lists and hole
     tables."""

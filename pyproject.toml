@@ -1,6 +1,6 @@
 [project]
 name = "solid-edge-mcp"
-version = "0.14.4"
+version = "0.14.5"
 description = "MCP server for driving Siemens Solid Edge through its COM API"
 requires-python = ">=3.11"
 dependencies = [

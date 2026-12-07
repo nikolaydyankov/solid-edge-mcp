@@ -81,12 +81,13 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
 
         def steel_box(r):
             expect(abs(r["mass_kg"] - m) < 1e-9 and r["density_kg_m3"] == 7850, r)
-            expect(close(r["center_of_gravity_mm"], [50, 25, 5], 1e-6), r["center_of_gravity_mm"])
+            expect(close(r["center_of_mass_mm"], [50, 25, 5], 1e-6), r["center_of_mass_mm"])
+            expect(abs(r["volume_m3"] * 1e9 - r["volume_mm3"]) < 1e-3 and "center_of_gravity_mm" not in r, r)
             i = r["inertia_about_origin_kg_m2"]
             expect(abs(i["Ixx"] - m / 3 * (0.05 ** 2 + 0.01 ** 2)) < 1e-9, i)
             expect(abs(i["Izz"] - m / 3 * (0.1 ** 2 + 0.05 ** 2)) < 1e-9, i)
             expect(abs(i["Ixy"] - m * 0.1 * 0.05 / 4) < 1e-9, i)
-            pm = sorted(r["principal_moments_about_cog_kg_m2"])
+            pm = sorted(r["principal_moments_about_com_kg_m2"])
             expect(abs(pm[0] - m / 12 * (0.05 ** 2 + 0.01 ** 2)) < 1e-9, pm)
             return f"mass {r['mass_kg']} kg"
 

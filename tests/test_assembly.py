@@ -148,7 +148,9 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_relations", A, check=lambda r: expect(r["count"] == 6, r["count"]),
                    label="the refused relation is gone: 6 as before (5 and pin 3's ground)")
         await call("se_occurrences", {**A, "action": "list"},
-                   check=lambda r: expect(any(o["name"] == "pin.par:3" and close(o["origin_m"], [0.06, 0.04, 0.05], 1e-6)
+                   check=lambda r: expect(any(o["name"] == "pin.par:3" and close(o["position_m"], [0.06, 0.04, 0.05], 1e-6)
+                                              and close(o["position_mm"], [60, 40, 50], 1e-3)
+                                              and close(o["rotation_deg"], [180, 0, 0], 1e-3)
                                               and o["status"] == "seOccurrenceStatusFixed"
                                               for o in r["occurrences"]), r["occurrences"][-1]),
                    label="pin 3 still grounded where it was")

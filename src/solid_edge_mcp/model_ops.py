@@ -30,8 +30,8 @@ from typing import Any
 from solid_edge_mcp import api_docs, sketch_dims
 from solid_edge_mcp.com_worker import error_text
 from solid_edge_mcp.dialogs import DialogGuard
-from solid_edge_mcp.inspect_ops import (PART_LIKE, UNIT_DISTANCE, UNIT_VOLUME, fmt, items, resolve_document,
-                                        safe)
+from solid_edge_mcp.inspect_ops import (PART_LIKE, UNIT_DISTANCE, UNIT_VOLUME, body_range, fmt, items,
+                                        resolve_document, safe)
 
 UNIT_SCALE = {"mm": 1e-3, "cm": 1e-2, "m": 1.0, "in": 0.0254}
 
@@ -148,11 +148,11 @@ def body_summary(d, units: str = "mm") -> dict:
     s = _scale(units)
     body = d.Models.Item(1).Body
     try:
-        mn, mx = body.GetRange()
+        mn, mx = body_range(body)
         vol = body.Volume
     except Exception:  # noqa: BLE001
         return {"has_body": False, "note": "model has no valid body"}
-    return {"volume": fmt(d, UNIT_VOLUME, vol), "volume_m3": vol,
+    return {"volume": fmt(d, UNIT_VOLUME, vol), f"volume_{units}3": round(vol / s ** 3, 6), "volume_m3": vol,
             f"range_min_{units}": _round([x / s for x in mn], 6), f"range_max_{units}": _round([x / s for x in mx], 6),
             "size": [fmt(d, UNIT_DISTANCE, b - a) for a, b in zip(mn, mx)]}
 

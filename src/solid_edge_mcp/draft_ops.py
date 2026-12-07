@@ -131,11 +131,61 @@ def _size(v):
     return x1 - x0, y1 - y0
 
 
+DV_EDGES = ("DVLines2d", "DVArcs2d", "DVCircles2d", "DVEllipses2d", "DVEllipticalArcs2d", "DVBSplineCurves2d",
+            "DVLineStrings2d")
+
+
+def _geometry_size(v, limit: int = 4000):
+    """Model-space width/height of the view's own edges; None for a view without edges or with more than
+    `limit` of them (one call each)."""
+    colls = [c for c in (safe(v, n) for n in DV_EDGES) if c is not None]
+    if not 0 < sum(safe(c, "Count", 0) or 0 for c in colls) <= limit:
+        return None
+    xs, ys = [], []
+    for c in colls:
+        for _, e in items(c):
+            try:
+                x0, y0, x1, y1 = e.Range()
+            except Exception:  # noqa: BLE001
+                continue
+            xs += [x0, x1]
+            ys += [y0, y1]
+    return (max(xs) - min(xs), max(ys) - min(ys)) if xs else None
+
+
 def _model_size(v):
-    """Model-space width/height of what the view shows (range without padding, divided by scale)."""
+    """Model-space width/height of what the view shows: its range without the padding, divided by the scale.
+    The range of a view with a caption (a section, a detail) includes the caption, so there the view's edges
+    are measured instead."""
+    if safe(v, "DisplayCaption") and (safe(v, "CaptionDisplayedTextPrimary") or "").strip():
+        g = _geometry_size(v)
+        if g:
+            return max(g[0], 1e-6), max(g[1], 1e-6)
     w, h = _size(v)
     s = float(safe(v, "ScaleFactor", 1.0) or 1.0)
     return max(w - 2 * PAD, 1e-6) / s, max(h - 2 * PAD, 1e-6) / s
+
+
+SECTION_VIEW_TYPES = (4, 8)   # DrawingViewTypeConstants igXSectionView, igRevolvedSectionView
+
+
+def _section_vector(v):
+    """View vector (model, towards the viewer) of a section view, from the arrows of its cutting plane on the
+    source view. Solid Edge's own ViewOrientation of a section view turns round at an update although the
+    picture stays as it is. None when the cutting plane can't be read."""
+    try:
+        src = v.SourceDrawingView
+        name = v.Name
+        for _, cp in items(src.CuttingPlanes):
+            if safe(safe(cp, "SectionView"), "Name") != name:
+                continue
+            vv, lx, _ = _orientation(src)
+            ly = (vv[1] * lx[2] - vv[2] * lx[1], vv[2] * lx[0] - vv[0] * lx[2], vv[0] * lx[1] - vv[1] * lx[0])
+            sx, sy = _sight(cp)
+            return [round(-(sx * a + sy * b), 9) + 0.0 for a, b in zip(lx, ly)]   # + 0.0: no "-0.0"
+    except Exception:  # noqa: BLE001
+        pass
+    return None
 
 
 def view_brief(v, index=None, units="mm") -> dict:
@@ -145,8 +195,15 @@ def view_brief(v, index=None, units="mm") -> dict:
     ox, oy = v.GetOrigin()
     t = safe(v, "DrawingViewType")
     mw, mh = _model_size(v)
+    orient = _orient_name(code)
+    if t in SECTION_VIEW_TYPES:
+        # a section looks along the arrows of its cutting plane: a principal name when that is a principal
+        # direction, else "section"
+        vv = _section_vector(v) or vv
+        orient = next((k for k, p in PRINCIPAL_VEC.items()
+                       if vv is not None and all(abs(a - b) < 1e-6 for a, b in zip(vv, p))), "section")
     out = {"name": safe(v, "Name"), "type": api_docs.enum_name("DrawingViewTypeConstants", t) or t,
-           "orientation": _orient_name(code), "scale": _r(float(safe(v, "ScaleFactor", 1.0)), 6),
+           "orientation": orient, "scale": _r(float(safe(v, "ScaleFactor", 1.0)), 6),
            "origin_mm": [_mm(ox), _mm(oy)], "range_mm": [_mm(x0), _mm(y0), _mm(x1), _mm(y1)],
            f"model_size_{units}": [_r(mw / s), _r(mh / s)],
            "model": safe(safe(v, "ModelLink"), "FileName"),
@@ -184,10 +241,27 @@ def _sheet_brief(sh) -> dict:
     code = safe(ss, "SheetSizeOption")
     name = next((k for k, c in SHEET_SIZES.items() if c == code), None) or \
         api_docs.enum_name("PaperSizeConstants", code) or code
-    return {"name": safe(sh, "Name"), "size": name, "width_mm": _mm(ss.SheetWidth), "height_mm": _mm(ss.SheetHeight),
-            "background": safe(safe(sh, "Background"), "Name"), "views": safe(sh.DrawingViews, "Count"),
-            "dimensions": safe(sh.Dimensions, "Count"), "center_marks": safe(safe(sh, "CenterMarks"), "Count"),
-            "center_lines": safe(safe(sh, "CenterLines"), "Count"), "balloons": safe(safe(sh, "Balloons"), "Count")}
+    out = {"name": safe(sh, "Name"), "size": name, "width_mm": _mm(ss.SheetWidth), "height_mm": _mm(ss.SheetHeight),
+           "background": safe(safe(sh, "Background"), "Name"), "views": safe(sh.DrawingViews, "Count"),
+           "dimensions": safe(sh.Dimensions, "Count"), "center_marks": safe(safe(sh, "CenterMarks"), "Count"),
+           "center_lines": safe(safe(sh, "CenterLines"), "Count")}
+    out.update(_balloon_counts(sh))
+    return out
+
+
+def _balloon_counts(sh) -> dict:
+    """Solid Edge keeps three things in a sheet's Balloons: item balloons, callouts (hole callouts are callouts
+    with the text %HC) and the tags a hole table puts on its holes (no outline, no leader). Counted apart.
+    Only Callout, BalloonType and Leader are read: other balloon members have crashed Solid Edge on callouts."""
+    n = {"balloons": 0, "callouts": 0, "hole_table_tags": 0}
+    for _, b in items(safe(sh, "Balloons")):
+        if safe(b, "Callout"):
+            n["callouts"] += 1
+        elif safe(b, "BalloonType") == 0 and not safe(b, "Leader"):
+            n["hole_table_tags"] += 1
+        else:
+            n["balloons"] += 1
+    return n
 
 
 def _set_sheet_size(d, sh, size: str):
@@ -679,11 +753,12 @@ def _add_section(d, sh, pv, line, direction: str | None, position,
         return sv, warnings
     first_angle = safe(d.FilePreferences, "DVProjectionAngle", 0) == 0
     sides = [cp.ViewSide] if direction is not None else [LEFT_SIDE, RIGHT_SIDE]
+    turned = False
     best = None
     for side in sides:
         if cp.ViewSide != side:
             cp.ViewSide = side
-            sv.Update()
+            turned = True
         s = _sight(cp)
         u = s if first_angle else (-s[0], -s[1])
         k, fits = _aligned_spot(d, sh, pv, sv, u)
@@ -694,7 +769,11 @@ def _add_section(d, sh, pv, line, direction: str | None, position,
     _, side, u, k, fits = best
     if cp.ViewSide != side:
         cp.ViewSide = side
-        sv.Update()
+        turned = True
+    if turned and cp.ViewSide != LEFT_SIDE:
+        # the view was made looking the other way; Update() leaves that picture (and its ViewOrientation) as
+        # it is, so the view would show the wrong side of the cut until the next forced update
+        sv.ForceUpdate()
     ox, oy = sv.GetOrigin()
     sv.SetOrigin(ox + u[0] * k, oy + u[1] * k)
     if not fits:
@@ -821,6 +900,7 @@ def add_view(app, document=None, sheet=None, model: str | None = None, orientati
     d = _draft(app, document)
     pos = [p / 1000.0 for p in position] if position else None
     warnings: list[str] = []
+    notes: list[str] = []
     if section_line is not None and parent is None:
         raise ValueError("a section view needs parent: the view the cutting line is drawn on")
     with quiet(app):
@@ -856,6 +936,11 @@ def add_view(app, document=None, sheet=None, model: str | None = None, orientati
                                      "detail_center + detail_radius")
                 if pos is None:
                     _place_beside(pv, v, direction)
+                if fold:   # which side of the model that is depends on the drawing's projection angle
+                    first = safe(d.FilePreferences, "DVProjectionAngle", 0) == 0
+                    notes.append(f"{'first' if first else 'third'}-angle projection: the view folded to the "
+                                 f"{direction} of its parent shows the model from the "
+                                 f"{_orient_name(_orientation(v)[2])}")
         else:
             sh = _sheet(d, sheet)
             if model:
@@ -879,6 +964,8 @@ def add_view(app, document=None, sheet=None, model: str | None = None, orientati
     out = {"sheet": safe(sh, "Name"), "view": view_brief(v, idx, units), "views_on_sheet": len(vs)}
     if warnings:
         out["warnings"] = warnings
+    if notes:
+        out["note"] = "; ".join(notes)
     return out
 
 
