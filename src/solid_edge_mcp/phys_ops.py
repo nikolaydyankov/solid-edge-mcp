@@ -52,8 +52,20 @@ def list_materials(app, contains: str = "", limit: int = 100) -> dict:
             total += 1
             if want in m.lower():
                 found.append({"material": m, "library": lib})
-    return {"libraries": _libraries(mt), "materials_in_libraries": total, "matches": len(found),
-            "materials": found[:limit], "truncated": len(found) > limit}
+
+    def rank(e):   # the exact name first, then names that start with the text, then a whole word, then the rest
+        n = e["material"].lower()
+        words = [w for w in n.replace(",", " ").replace("-", " ").split() if w]
+        return 0 if n == want else 1 if n.startswith(want) else 2 if want in words else 3
+    if want:
+        found.sort(key=rank)   # stable: library order is kept inside each rank
+    limit = max(1, int(limit))
+    out = {"libraries": _libraries(mt), "materials_in_libraries": total, "matches": len(found),
+           "materials": found[:limit], "truncated": len(found) > limit}
+    if out["truncated"]:
+        out["note"] = (f"{limit} of {len(found)} matches shown, closest names first; raise limit or give a "
+                       "longer text")
+    return out
 
 
 def _find_material(mt, name: str, library: str | None):

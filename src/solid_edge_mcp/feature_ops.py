@@ -321,7 +321,10 @@ def mirror(app, document, features: list[str], plane="right", offset: float = 0.
             _check(d, undo, feat, "The mirrored copies must touch the body.")
             sync_finish(d, undo, feat, snap, units)
             return {"document": safe(d, "Name"), "feature": safe(feat, "Name"), "kind": "mirror",
-                    "status": _status_name(safe(feat, "Status")), "mirror_plane": safe(pl, "Name"),
+                    "status": _status_name(safe(feat, "Status")),
+                    # base planes and new parallel planes have no name: say which plane was asked for
+                    "mirror_plane": safe(pl, "Name") or (f"{plane}, offset {offset:g} {units}" if offset
+                                                         else str(plane)),
                     "features": features, "body": body_summary(d, units)}
         except Exception:
             undo.rollback()

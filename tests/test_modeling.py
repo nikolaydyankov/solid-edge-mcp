@@ -138,9 +138,7 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_run_python", {"code": f"d = app.Documents.Item('{doc}')\nresult = d.Models.Item(1).Body.Volume\n"
                                              "print('features', d.DesignEdgebarFeatures.Count)"},
                    check=lambda r, _: f"result={r['result']} stdout={r['stdout'].strip()}", label="run_python")
-        await call("se_run_python", {"code": "1/0"},
-                   check=lambda r, _: None if "ZeroDivisionError" in r.get("error", "") else
-                   (_ for _ in ()).throw(AssertionError(r)), label="run_python error is reported")
+        await call("se_run_python", {"code": "1/0"}, expect_error=True, label="run_python error is a tool error")
 
         if not keep:
             await call("se_document", {"action": "close"}, expect_error=True, label="close refuses unsaved changes")

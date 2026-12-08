@@ -203,8 +203,9 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             box = [[fx0 + 6.35 + 8, fy0 + 3], [fx0 + 6.35 + 32, fy1 - 3]]
             await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "broken_out": box,
                                                 "broken_out_depth": 60},
-                       check=lambda r: expect(next(v for v in r["views"] if v["name"] == front["name"])
-                                              ["broken_out_sections"] == 1, r), label="broken-out section 60 mm deep")
+                       check=lambda r: expect(r["view"]["name"] == front["name"]
+                                              and r["view"]["broken_out_sections"] == 1, r),
+                       label="broken-out section 60 mm deep")
             await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "broken_out": box}, expect_error=True,
                        label="broken-out without depth rejected")
             await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "broken_out": [[1, 1], [5, 5]],
@@ -213,8 +214,8 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
             await call("se_screenshot", {**A, "overwrite": True, "save_to": os.path.join(out_dir, "part_drawing.png")},
                        label="screenshot of the part drawing")
             await call("se_drawing_view", {"action": "edit", **A, "view": front["name"], "remove_broken_out": True},
-                       check=lambda r: expect("broken_out_sections" not in
-                                              next(v for v in r["views"] if v["name"] == front["name"]), r),
+                       check=lambda r: expect(r["view"]["name"] == front["name"]
+                                              and "broken_out_sections" not in r["view"], r),
                        label="broken-out section removed")
             if sec:
                 await call("se_drawing_view", {"action": "delete", **A, "view": sec}, label="delete section-only view")

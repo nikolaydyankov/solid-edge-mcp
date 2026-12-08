@@ -52,8 +52,12 @@ def object_type_name(obj) -> str | None:
 def jsonable(v: Any, depth: int = 0) -> Any:
     if v is None or isinstance(v, (bool, int, float, str)):
         return v
-    if isinstance(v, (list, tuple)):
+    if depth > 20:
+        return str(v)
+    if isinstance(v, (list, tuple, set, frozenset)):
         return [jsonable(x, depth + 1) for x in v]
+    if isinstance(v, dict):
+        return {k if isinstance(k, str) else str(k): jsonable(x, depth + 1) for k, x in v.items()}
     if isinstance(v, _dt.datetime) or type(v).__name__ == "TimeType":
         try:
             return v.isoformat()
@@ -314,6 +318,8 @@ def occurrences(app, document=None, max_depth: int = 1, limit: int = 500) -> dic
 
 
 def selection(app) -> dict:
+    if not safe(app.Documents, "Count"):   # ActiveSelectSet raises a bare COM error without a document
+        return {"count": 0, "items": [], "note": "no document is open"}
     ss = app.ActiveSelectSet
     out = []
     for i, o in items(ss, limit=200):
@@ -379,28 +385,43 @@ def _snapshot(obj, max_props: int = 60) -> dict:
 def inspect_path(app, path: str, snapshot: bool = True) -> dict:
     """Evaluate a dotted path from Application, read-only. Calls are allowed only for Item(...), Get*(...)
     (minus dialog-opening ones) and properties that take arguments."""
+    from solid_edge_mcp.com_worker import error_text  # local: com_worker is the lower layer
+
     obj = app
     walked = "Application"
     for name, called, args in _parse_path(path):
         tname, info = _member_info(obj, name)
         kind = info["kind"] if info else None
         lname = name.lower()
+        step = f".{name}" + (f"({', '.join(map(repr, args))})" if called else "")
         if called:
             ok = (lname == "item" or kind == "property"
                   or (lname.startswith("get") and lname not in UNSAFE_GETTERS)
                   or lname in ("query",))
             if not ok:
                 raise PermissionError(f"{tname}.{name}(...) is not allowed in the read-only inspector")
-            obj = getattr(obj, name)(*args)
+            if tname == "Documents" and lname == "item" and len(args) == 1 and isinstance(args[0], str):
+                # Documents.Item takes an index only; a name (or path) is looked up among the open documents
+                obj = resolve_document(app, args[0])
+                walked += step
+                continue
         else:
             if kind == "method" and lname != "item":
                 raise ValueError(f"{tname}.{name} is a method; call it with parentheses (only Get*/Item allowed)")
             if info is None and tname is not None and api_docs.index().types.get(tname.lower()):
                 raise AttributeError(f"{tname} has no member {name!r} (check se_api action='describe' name='{tname}')")
-            obj = getattr(obj, name)
-            if callable(obj) and not hasattr(obj, "_oleobj_"):
-                raise ValueError(f"{tname}.{name} needs arguments; use {name}(...)")
-        walked += f".{name}" + (f"({', '.join(map(repr, args))})" if called else "")
+        try:
+            nxt = getattr(obj, name)(*args) if called else getattr(obj, name)
+        except Exception as e:  # noqa: BLE001
+            hint = ""
+            if lname == "item" and safe(obj, "Count") is not None:
+                hint = f"; {tname or 'the collection'} has {safe(obj, 'Count')} item(s), indexed from 1"
+            raise ValueError(f"{walked}{step} failed: {error_text(e)}{hint} (reached {walked}, a "
+                             f"{tname or 'value'})") from e
+        if not called and callable(nxt) and not hasattr(nxt, "_oleobj_"):
+            raise ValueError(f"{tname}.{name} needs arguments; use {name}(...)")
+        obj = nxt
+        walked += step
     if hasattr(obj, "_oleobj_"):
         return {"path": walked, "value": _snapshot(obj) if snapshot else {"_object": com_type(obj)}}
     return {"path": walked, "value": jsonable(obj)}

@@ -12,6 +12,7 @@ from pathlib import Path
 DOCS = Path(os.environ.get("SE_MCP_DOCS", Path(__file__).resolve().parents[2] / "docs"))
 JSON_DIR = DOCS / "api-reference" / "json"
 SDK_DIR = DOCS / "sdk-2022" / "reference"
+ENUM_SIBLINGS = 40   # describe of one enum value: at most this many values of its enum
 
 
 @dataclass
@@ -159,8 +160,21 @@ def describe(name: str, include_example: bool = True, max_chars: int = 12000) ->
     if e is None:
         if name in ix.enum_values:
             enum_t, val = ix.enum_values[name]
-            return {"kind": "enum_value", "name": name, "enum": enum_t, "value": val,
-                    "siblings": {v: n for v, n in sorted(ix.enum_by_type[enum_t].items())}}
+            sib = sorted(ix.enum_by_type[enum_t].items())
+            out = {"kind": "enum_value", "name": name, "enum": enum_t, "value": val, "values_in_enum": len(sib)}
+            te = ix.types.get(enum_t.lower())
+            raw = next((v for v in te.raw.get("values", []) if v["name"] == name), None) if te else None
+            if raw and raw.get("doc"):
+                out["doc"] = raw["doc"]
+            if len(sib) <= ENUM_SIBLINGS:
+                out["siblings"] = {v: n for v, n in sib}
+            else:   # a big enum (some have hundreds of values): only the neighbours by value
+                at = next((k for k, (v, _) in enumerate(sib) if v == val), 0)
+                near = sib[max(0, at - ENUM_SIBLINGS // 2):at + ENUM_SIBLINGS // 2 + 1]
+                out["siblings"] = {v: n for v, n in near}
+                out["note"] = (f"{len(near)} of {len(sib)} values shown (the nearest by value); se_api action "
+                               f"'describe' name '{enum_t}' lists all")
+            return out
         import difflib
         names = [t.name for t in ix.types.values()]
         close = difflib.get_close_matches(type_name, names, n=8, cutoff=0.7)

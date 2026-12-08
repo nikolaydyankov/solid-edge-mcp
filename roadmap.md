@@ -184,6 +184,21 @@ change. API findings behind each item are in [`docs/guides/03-recipes-python.md`
   was switched after the view was made); it is now updated at once, and its orientation is read from the cutting
   plane's arrows. A folded view's result says which side of the model it shows. Tests: `tests/test_readouts.py`
   (new), `tests/test_assembly_extras.py`, `tests/test_assembly.py`, `tests/test_physical.py`.
+- [x] **v0.14.6 Evaluation fixes, batch 5 (messages, descriptions, response size)** — `se_status` with
+  `selection` and no document open returns an empty selection. `se_inspect`: `Documents.Item("name")` finds an
+  open document by name, and an error names the step that failed and the object the path had reached.
+  `se_run_python`: `result` comes back as JSON (dicts were a repr string), and an exception in the code is a tool
+  error with the script's own traceback. Messages: a face selector like `face:+x` that matches nothing says to
+  use a face id and names the planar faces leaning that way; tools that switch on `kind` say "kind 'sweep' needs
+  path"; `se_features` rollback returns `rolled_forward`; `se_mirror` names its `mirror_plane`; a second parts
+  list on a view has a note (no new balloons; the existing ones follow the list added or renumbered last).
+  `se_edges`: new filter `edge_radius` (both end rims of a shaft in one feature). Descriptions and `se_help`:
+  plane normals with an example, the sign of an align offset, the default end of `se_sync_edit` set_dimension
+  (measure). Response size: `se_physical_properties` `limit` for `list_materials` with the closest names first;
+  `se_api` describe of one enum value gives its nearest values, not the whole enum; `se_drawing_view` edit
+  returns the edited view (`view`, was every view of the sheet as `views`) and `also_changed` for the views
+  that moved or were rescaled with it. Tests: `tests/test_messages.py` (new), `tests/test_draft.py`,
+  `tests/test_drawing_extras.py`, `tests/test_modeling.py`.
 
 ## Next
 

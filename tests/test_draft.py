@@ -156,12 +156,15 @@ async def main(stdio: bool, keep: bool, out_dir: str) -> int:
         await call("se_drawing_view", {"action": "delete", **A, "view": "6"},
                    check=lambda r: expect(r["views_on_sheet"] == 5, r), label="delete it")
         await call("se_drawing_view", {"action": "edit", **A, "view": front, "scale": 0.5},
-                   check=lambda r: expect(next(v for v in r["views"] if v["name"] == top)["scale"] == 0.5,
-                                          r["views"]), label="scale 1:2 on front propagates to top")
+                   check=lambda r: expect(r["view"]["name"] == front and r["view"]["scale"] == 0.5 and "views" not in r
+                                          and next(v for v in r["also_changed"] if v["name"] == top)["scale"] == 0.5
+                                          and "rescaled" in next(v for v in r["also_changed"]
+                                                                 if v["name"] == top)["change"], r),
+                   label="scale 1:2 on front: the edited view comes back, top is named as rescaled with it")
         await call("se_drawing_view", {"action": "edit", **A, "view": views["iso"]["name"], "position": [120, 85],
                                             "caption": "ISOMETRIC"},
-                   check=lambda r: expect(next(v for v in r["views"] if v["orientation"] == "iso")["caption"] ==
-                                          "ISOMETRIC", r["views"]), label="move iso view + caption")
+                   check=lambda r: expect(r["view"]["orientation"] == "iso" and r["view"]["caption"] == "ISOMETRIC"
+                                          and "also_changed" not in r, r), label="move iso view + caption")
         await call("se_drawing_view", {"action": "edit", **A, "view": front, "scale": 1.0}, label="back to 1:1")
         await call("se_drawing_view", {"action": "update", **A, "force": True},
                    check=lambda r: expect(len(r["updated"]) == 5, r), label="force update")

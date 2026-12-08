@@ -1023,6 +1023,15 @@ def edit_view(app, document=None, view=None, sheet=None, position=None, scale: f
     sh, v = _view(d, view, sheet)
     s = _scale(units)
     notes = []
+
+    def placed(x):
+        try:
+            ox, oy = x.GetOrigin()
+            return _mm(ox), _mm(oy), _r(float(safe(x, "ScaleFactor", 1.0)), 6)
+        except Exception:  # noqa: BLE001
+            return None
+    name = safe(v, "Name")
+    before = {safe(x, "Name"): placed(x) for x in _views(sh)}
     with quiet(app):
         if remove_broken_out:
             bos = [bo for _, bo in items(v.BrokenOutSectionProfiles)]
@@ -1046,7 +1055,21 @@ def edit_view(app, document=None, view=None, sheet=None, position=None, scale: f
                 show_caption = True
         if show_caption is not None:
             v.DisplayCaption = bool(show_caption)
-    out = {"sheet": safe(sh, "Name"), "views": [view_brief(x, i, units) for i, x in enumerate(_views(sh), 1)]}
+    views = _views(sh)
+    out = {"sheet": safe(sh, "Name"),
+           "view": next((view_brief(x, i, units) for i, x in enumerate(views, 1) if safe(x, "Name") == name), None)}
+    # aligned views follow a move, projected children a rescale: name them, with where they are now
+    followed = []
+    for x in views:
+        n, now = safe(x, "Name"), placed(x)
+        if n != name and now is not None and before.get(n) is not None and now != before[n]:
+            was = before[n]
+            what = [w for w, changed in (("moved", now[:2] != was[:2]), ("rescaled", now[2] != was[2])) if changed]
+            x0, y0, x1, y1 = x.Range()
+            followed.append({"name": n, "change": " and ".join(what), "origin_mm": list(now[:2]), "scale": now[2],
+                             "range_mm": [_mm(x0), _mm(y0), _mm(x1), _mm(y1)]})
+    if followed:
+        out["also_changed"] = followed
     if notes:
         out["done"] = notes
     if position is not None or scale is not None:
@@ -1951,6 +1974,12 @@ def parts_list(app, document=None, action: str = "add", view=None, sheet=None, b
     i = d.PartsLists.Count
     out = {"sheet": safe(sh, "Name"), "view": safe(v, "Name"), "parts_list": _parts_list_brief(pl, i),
            "balloons": [_balloon_brief(b) for b in new]}
+    if balloons and not new and nb:
+        have = _balloon_counts(sh)["balloons"]
+        if have:   # Solid Edge makes no second set of balloons on a view; the ones there show the item numbers
+            # of the parts list that was added or renumbered last (verified: 1, 2 -> 10, 20 -> list 1 again)
+            out["note"] = (f"no new balloons: the {have} item balloon(s) already on the sheet now show this "
+                           "parts list's item numbers (balloons follow the parts list added or renumbered last)")
     if settings:
         out["saved_settings"] = settings
     if done:

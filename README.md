@@ -42,7 +42,7 @@ is 25k–33k characters. This matters most for clients that send every tool's sc
 | `se_variables` | `list` the variable table (dimensions + user variables, SI and display values, formulas); `set` a dimension or variable (exact name) with a formula (`"25 mm"`, `"Width/2"`), e.g. a sketch dimension like `plate_width`, or create a user variable; a change that makes features fail is undone |
 | `se_screenshot` | Image of a part/assembly (named view, cropped) or a draft sheet. Captures Solid Edge's viewport (the user's camera is restored), or, while Solid Edge is minimized, renders the model offscreen. The active document and sheet stay as they were. `save_to` writes a `.png` (an existing file only with `overwrite`) |
 | `se_api` | `search` the 2026 COM API (types, members, enum values); `describe` a type/member/enum: signature, enum values, SDK remarks and VB.NET/C# example |
-| `se_inspect` | Read-only object explorer over any dotted path (`ActiveDocument.Models.Item(1).Body`) |
+| `se_inspect` | Read-only object explorer over any dotted path (`ActiveDocument.Models.Item(1).Body`, `Documents.Item("gear.par")...` for a document by name) |
 | `se_run_python` | Run Python on the COM thread with `app`/`doc` bound, for anything not covered by the tools |
 | `se_help` | Detailed guidance by topic: modelling, synchronous, assembly, drawing, scripting, toolsets |
 
@@ -54,7 +54,7 @@ is 25k–33k characters. This matters most for clients that send every tool's sc
 | `se_part_geometry` | Per body: bounding box, size, volume, face/edge counts, stored physical properties |
 | `se_extrude` | Sketch closed shapes on a plane (rectangle, circle, polygon, regular polygon, slot, line/arc path; inner loops become holes) and add or cut material: finite, symmetric or through-all; `thin_wall` makes a tube-like wall inside the outline. Rectangles, circles and slots get driving sketch dimensions (named after the shape's `name`), so the part can be resized later with `se_variables`; in a synchronous part they become 3D dimensions |
 | `se_revolve` | Same shapes revolved about an axis line in the sketch, add or cut |
-| `se_edges` | `list` body/feature edges with ids, geometry, end points, circle centres; `round` / `chamfer` edges chosen by id or filter (feature, geometry, axis direction, box) |
+| `se_edges` | `list` body/feature edges with ids, geometry, end points, circle centres; `round` / `chamfer` edges chosen by id or filter (feature, geometry, axis direction, box, circle radius) |
 | `se_hole` | Simple, counterbore, countersink or tapped (ISO metric `M8`…) holes at sketch points on a plane: through-all or blind with drill-point angle; drills into the body automatically, several points become one feature |
 | `se_pattern` | Rectangular (count/spacing along the plane's u and v) or circular (count, angle, center) pattern of features |
 | `se_mirror` | Mirror features about a base plane or a plane offset from it |
@@ -173,6 +173,7 @@ Or run a suite on its own:
 .\.venv\Scripts\python tests\test_drawing_extras.py --stdio # hole callouts/tables, aligned/broken-out sections, parts list options
 .\.venv\Scripts\python tests\test_drawing_layout.py --stdio # dimension sides, free-space view placement, balloons, parts list order
 .\.venv\Scripts\python tests\test_readouts.py --stdio       # exact boxes, field names, hole info, sheets, section read-outs
+.\.venv\Scripts\python tests\test_messages.py --stdio       # error messages, inspect by name, run_python, conventions, sizes
 .\.venv\Scripts\python tests\test_clean_reads.py --stdio    # reads, screenshots and exports leave saved documents unchanged
 ```
 

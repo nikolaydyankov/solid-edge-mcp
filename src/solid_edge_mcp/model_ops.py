@@ -251,7 +251,11 @@ def find_face(d, spec: str):
     want = FACE_DIRS[key]
     cands = [(f, i) for f, i in faces if "_normal" in i and _dot(i["_normal"], want) > 0.9999 and "_point" in i]
     if not cands:
-        raise ValueError(f"No planar face points {key} on the body")
+        near = sorted(((_dot(i["_normal"], want), i) for _, i in faces if "_normal" in i), key=lambda t: -t[0])
+        near = [f"face:{i['id']} (normal {_round(i['_normal'], 3)})" for dot, i in near[:3] if dot > 0.5]
+        raise ValueError(f"No planar face points exactly {key} on the body (face:{key} needs a normal along the "
+                         "axis; a tilted or rotated face is chosen by its id, face:<id> from se_list_faces)"
+                         + (f". Planar faces leaning {key}: {', '.join(near)}" if near else ""))
     best = max(_dot(i["_point"], want) for _, i in cands)
     top = [(f, i) for f, i in cands if _dot(i["_point"], want) > best - 1e-9]
     return max(top, key=lambda fi: fi[1].get("area_m2") or 0.0)
@@ -728,7 +732,7 @@ def _edge_info(e, s: float, units: str) -> dict:
 
 def find_edges(d, feature: str | None = None, geometry: str | None = None, parallel_to: str | None = None,
                within_box: list | None = None, edge_ids: list[int] | None = None, units: str = "mm",
-               limit: int = 500):
+               limit: int = 500, edge_radius: float | None = None):
     """Returns (list of (id, edge, info)). ids index Body.Edges (or the feature's Edges when feature is given)."""
     s = _scale(units)
     if d.Models.Count == 0:
@@ -751,6 +755,10 @@ def find_edges(d, feature: str | None = None, geometry: str | None = None, paral
         info = _edge_info(e, s, units)
         if geometry and info["geometry"] != geometry.lower():
             continue
+        if edge_radius is not None:   # circles and arcs of this radius (e.g. both end rims of a shaft)
+            r = info.get(f"radius_{units}")
+            if r is None or abs(r - float(edge_radius)) > 1e-6 + 1e-6 * abs(float(edge_radius)):
+                continue
         if axis is not None:
             dv = info.get("_dir")
             if info["geometry"] != "line" or not dv:
@@ -773,9 +781,9 @@ def find_edges(d, feature: str | None = None, geometry: str | None = None, paral
 
 
 def list_edges(app, document=None, feature=None, geometry=None, parallel_to=None, within_box=None,
-               units: str = "mm", limit: int = 200) -> dict:
+               units: str = "mm", limit: int = 200, edge_radius: float | None = None) -> dict:
     d = _part(app, document)
-    found = find_edges(d, feature, geometry, parallel_to, within_box, None, units, limit)
+    found = find_edges(d, feature, geometry, parallel_to, within_box, None, units, limit, edge_radius)
     edges = [{"id": i, **{k: v for k, v in info.items() if not k.startswith("_")}} for i, _, info in found]
     return {"document": safe(d, "Name"), "source": f"{feature}.Edges" if feature else "Body.Edges",
             "count": len(edges), "edges": edges,
@@ -784,14 +792,14 @@ def list_edges(app, document=None, feature=None, geometry=None, parallel_to=None
 
 
 def _edge_feature(app, document, kind: str, size: float, feature, geometry, parallel_to, within_box, edge_ids,
-                  units) -> dict:
+                  units, edge_radius: float | None = None) -> dict:
     s = _scale(units)
     if size <= 0:
         raise ValueError("size must be > 0")
-    if not any((feature, geometry, parallel_to, within_box, edge_ids)):
+    if not any((feature, geometry, parallel_to, within_box, edge_ids)) and edge_radius is None:
         raise ValueError("Refusing to apply to every edge of the body without a filter; give edge_ids or a filter")
     d = _part(app, document)
-    found = find_edges(d, feature, geometry, parallel_to, within_box, edge_ids, units)
+    found = find_edges(d, feature, geometry, parallel_to, within_box, edge_ids, units, edge_radius=edge_radius)
     if not found:
         raise ValueError("No edges matched the filter; use se_edges action 'list' to see the edges")
     edges = [e for _, e, _ in found]

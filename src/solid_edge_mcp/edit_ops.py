@@ -713,13 +713,20 @@ def rollback(app, document, name: str | None = None, units: str = "mm") -> dict:
         if not ordered:
             raise ValueError("The part has only synchronous features; they have no order to roll back")
         f = ordered[-1]
+    was = {safe(g, "Name") for g in feats if safe(g, "Status") == ROLLED_BACK}
     with quiet(app):
         model.RollToFeature(f, True)
     rolled = [safe(g, "Name") for g in feats if safe(g, "Status") == ROLLED_BACK]
+    forward = [safe(g, "Name") for g in feats if safe(g, "Name") in was and safe(g, "Name") not in rolled]
     out = {"document": safe(d, "Name"), "rolled_to": safe(f, "Name"), "rolled_back": rolled,
-           "body": body_summary(d, units)}
-    out["note"] = ("new features are inserted after the rolled-to feature; roll forward with action 'rollback' "
-                   "and no name" if rolled else "the model is at its end (nothing rolled back)")
+           "rolled_forward": forward, "body": body_summary(d, units)}
+    if rolled:
+        out["note"] = ("new features are inserted after the rolled-to feature; roll forward with action 'rollback' "
+                       "and no name")
+    elif forward:
+        out["note"] = f"rolled forward over {len(forward)} feature(s); the model is at its end"
+    else:
+        out["note"] = "the model was already at its end (nothing to roll forward)"
     return out
 
 

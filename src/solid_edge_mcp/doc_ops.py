@@ -803,6 +803,10 @@ def _window_screenshot(d, win, view: str, fit: bool, max_size: int, restore_view
 
 
 # ---------------------------------------------------------------- python escape hatch
+class PythonScriptError(Exception):
+    """The se_run_python code raised: reported as a tool error with the script's traceback."""
+
+
 def run_python(app, code: str) -> dict:
     """Execute Python on the COM thread with `app`, `doc` (active document or None), `enum(name)` -> value,
     `enum_name(type, value)`, `math`. Assign `result` to return a value; print() output is captured."""
@@ -812,14 +816,17 @@ def run_python(app, code: str) -> dict:
          "enum": api_docs.enum_value, "enum_name": api_docs.enum_name, "math": math,
          "inspect_ops": inspect_ops, "model_ops": model_ops, "result": None, "__name__": "__se_mcp__"}
     buf = io.StringIO()
-    err = None
     with quiet(app), contextlib.redirect_stdout(buf):
         try:
             exec(compile(code, "<se_run_python>", "exec"), g)  # noqa: S102 - explicit, user-approved escape hatch
-        except Exception:  # noqa: BLE001
-            err = traceback.format_exc(limit=6)
+        except Exception as e:  # noqa: BLE001
+            from solid_edge_mcp.com_worker import error_text
+
+            # the script's own frames only: the first frame is this function (a path inside the server)
+            tb = e.__traceback__.tb_next if e.__traceback__ is not None else None
+            where = "".join(traceback.format_tb(tb, limit=6))[-4000:].rstrip()
+            said = buf.getvalue()[-2000:].rstrip()
+            raise PythonScriptError(error_text(e) + (f"\n{where}" if where else "")
+                                    + (f"\nprinted before the error:\n{said}" if said else "")) from e
     out = buf.getvalue()
-    res = {"result": jsonable(g.get("result")), "stdout": out[-20000:] if out else ""}
-    if err:
-        res["error"] = err[-6000:]
-    return res
+    return {"result": jsonable(g.get("result")), "stdout": out[-20000:] if out else ""}

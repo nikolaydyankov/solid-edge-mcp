@@ -97,8 +97,17 @@ Part modelling (ordered features):
   aren't available through the API.
 - Synchronous modelling: see se_help("synchronous").
 - se_edges action "list" shows edge ids; "round" / "chamfer" take edge_ids and/or filters (feature, geometry,
-  parallel_to, within_box).
+  parallel_to, within_box, edge_radius). edge_radius keeps circles and arcs of that radius, so both end rims of
+  a shaft go into one feature.
+- "face:+x" needs a planar face whose normal is exactly +X. After a face was tilted or rotated, pick it by id
+  ("face:<id>", se_list_faces); the error names the planar faces leaning that way.
+- An offset is along the plane's normal: top +Z, front -Y, right +X. A plane at y = 60 is plane "front", offset
+  -60 (se_mirror about y = 40: plane "front", offset -40). se_mirror returns the plane it used as mirror_plane.
+- se_features "rollback" returns rolled_back (the features now rolled back) and rolled_forward (the ones a roll
+  forward brought back).
 - se_physical_properties sets a part's material (or density) and reports mass, centre of mass and inertia.
+  list_materials lists library materials whose name contains the text: the exact name first, then names that
+  start with it; `limit` (default 100) cuts the list and the result says how many matched.
 - Field names: a length, area or volume carries its unit (range_min_mm, volume_mm3; with units "cm": _cm); the
   same value in SI is next to it where a tool has both (volume_m3, range_min_m, position_m, rotation_rad).
   Bounding boxes are exact (also on spline faces). A body has volume_m3 and volume_mm3 in every tool; a part and
@@ -115,8 +124,9 @@ Synchronous modelling (parts):
   sketch: the sketch's dimensions become 3D dimensions on the body, returned as "dimensions". Named shapes keep
   their names (plate_width); unnamed ones get names like Linear_3.
 - se_sync_edit action "dimensions" lists the 3D dimensions (status, locked, value); "set_dimension" changes one
-  (move: origin / measure / symmetric picks which side moves; lock keeps it locked afterwards). se_variables "set"
-  also works on them. Dimensions to the base planes are "not drivable".
+  (move picks the end that moves: measure, the default, keeps the origin side where it is; origin keeps the
+  measured-to side; symmetric moves both. lock keeps it locked afterwards). se_variables "set" also works on
+  them. Dimensions to the base planes are "not drivable".
 - Faces: "move" (distance along the first face's normal, or direction [x, y, z]; negative = the other way),
   "rotate" (angle_deg about axis [[x,y,z],[x,y,z]]), "radius" (grow / shrink cylinders, cones, spheres by
   distance), "delete" (remove faces such as holes or rounds and heal the body). Live rules keep connected faces
@@ -136,6 +146,8 @@ Assemblies:
   `members` for a rigid set, `ratio` for a gear; "delete" removes one by index.
 - se_occurrences "list" gives position_mm and rotation_deg, as "place" and "move" return them, plus the same in
   SI (position_m, rotation_rad).
+- Offsets: a mate offset is the gap between the two faces. An align offset moves occurrence2's face along the
+  outward normal of occurrence1's face: +20 is 20 further out, -20 is 20 "in" (below a top face).
 - se_check_interference finds parts sharing space (pairs, volumes); se_measure gives the clearance between
   occurrences or faces; se_assembly_pattern copies occurrences along a part's feature pattern, onto other
   occurrences of a part, or along a curve of lines and arcs.
@@ -152,6 +164,9 @@ Drafts (drawings):
   "edit": move, rescale, caption, broken-out sections; "delete"; "update" after model changes (it refreshes
   every view and names the ones that changed; up_to_date in se_drawing_info can stay true for a model changed in
   this session).
+- "edit" returns the edited view. Aligned views follow a move and projected children a rescale (a section view
+  moved sideways takes its parent and the parent's parent along): also_changed names them, with where they are
+  now. se_drawing_info lists every view.
 - A base view added without position goes into free space on the sheet; the first view of a sheet gets 1:1 or
   the largest standard scale that fits. `warnings` say when there is no room (with a scale that would fit), when
   a view overlaps another one or runs off the sheet (also after an edit).
@@ -166,7 +181,8 @@ Drafts (drawings):
 - fold puts the new view on that side of its parent; which side of the model it shows depends on the projection
   angle of the drawing (first angle: the view on the right shows the left side). The result's note says which.
 - The parts list is in assembly order (the order the parts were placed in), and edits keep the rows and item
-  numbers in place.
+  numbers in place. A view has one set of item balloons: a second parts list on it adds none (the result's note
+  says so), and the balloons show the item numbers of the parts list that was added or renumbered last.
 - Balloons go around their view: inside the sheet border, clear of the other views, the tables, the title block
   and each other. A balloon's range_mm is its circle, points_at_mm where its leader ends. `warnings` name the
   number of balloons that found no free place; those stay where Solid Edge put them.
@@ -181,10 +197,17 @@ Drafts (drawings):
 Scripting and the COM API:
 - se_api action "search" finds types, members and enum values ("extrude finite", "occurrence transform");
   action "describe" gives a signature, enum values and the SDK remarks/example.
+- se_api "describe" of one enum value gives its value and the nearest values of its enum (all of them for a
+  small enum); describe the enum type for the full list.
 - se_inspect evaluates a read-only dotted path from the Application object
-  ("ActiveDocument.Models.Item(1).Body.GetRange()").
+  ("ActiveDocument.Models.Item(1).Body.GetRange()"). Documents.Item("gear.par") finds an open document by name,
+  so a path need not depend on which document is active. An error names the step that failed and the object
+  the path had reached.
 - se_run_python runs Python (pywin32 late binding) on the server's COM thread with app/doc bound, for anything the
-  tools don't cover. Values are SI; collections are 1-based. Never call makepy/gencache.""",
+  tools don't cover. Values are SI; collections are 1-based. Never call makepy/gencache. `result` comes back as
+  JSON (dicts, lists, numbers, strings; COM objects as their type and name). An exception in the code is a tool
+  error with the script's traceback and what it printed before. Find a document by name:
+  next(d for d in app.Documents if d.Name == "gear.par").""",
     "toolsets": """\
 Tool sets: the core tools (status, documents, properties, variables, faces, physical properties, screenshot,
 API lookup, inspect, Python, help) are always loaded. Set the environment variable SE_MCP_TOOLSETS in the MCP
@@ -218,18 +241,18 @@ def _call(fn) -> Any:
         raise ToolError(error_text(e)) from e
 
 
-def _need(action: str, **values: Any) -> None:
+def _need(action: str, _what: str = "action", **values: Any) -> None:
     missing = [k for k, v in values.items() if v is None]
     if missing:
-        raise ToolError(f"action {action!r} needs {', '.join(missing)}")
+        raise ToolError(f"{_what} {action!r} needs {', '.join(missing)}")
 
 
 # ================================================================ core
 Units = Literal["mm", "cm", "m", "in"]
 SheetRef = Annotated[str | None, Field(description="Sheet name or 1-based index; default the active sheet")]
 Vec3 = Annotated[list[float] | None, Field(description="[x, y, z]")]
-OccPath = Annotated[str, Field(description='occurrence name (e.g. "pin.par:2"), file name ("pin" = its first '
-                                           'occurrence) or 1-based index; a part inside a subassembly is a path '
+OccPath = Annotated[str, Field(description='occurrence name ("pin.par:2"), file name ("pin" = its first '
+                                           'occurrence) or 1-based index; in a subassembly a path '
                                            '"sub.asm:1/plate.par:1"')]
 
 
@@ -346,14 +369,14 @@ def se_list_faces(document: str | None = None, occurrence: OccPath | None = None
 @tool("part", "assembly", annotations=WRITE)
 def se_physical_properties(document: str | None = None, material: str | None = None, library: str | None = None,
                            density: float | None = None, list_materials: str | None = None,
-                           units: Units = "mm") -> dict[str, Any]:
+                           limit: int = 100, units: Units = "mm") -> dict[str, Any]:
     """Mass, volume, area, centre of mass and moments of inertia of a part or assembly (mass in kg, inertia in
     kg*m^2, lengths in units). For a part, material (a name from Solid Edge's material libraries, e.g. "Steel",
     "Aluminum, 6061-T6"; library optional) or density (kg/m^3) is stored in the part first (save it to keep it).
     Assemblies sum their parts and list parts without a density. list_materials="<text>" (or "" for all) only
-    lists matching library materials."""
+    lists matching library materials (closest names first, at most limit)."""
     if list_materials is not None:
-        return _call(lambda app: phys_ops.list_materials(app, list_materials))
+        return _call(lambda app: phys_ops.list_materials(app, list_materials, limit))
     return _call(lambda app: phys_ops.physical_properties(app, document, material, library, density,
                                                           units=units))
 
@@ -398,9 +421,9 @@ def se_api(action: Literal["search", "describe"] = "search",
 @tool(annotations=RO)
 def se_inspect(path: str, snapshot: bool = True) -> dict[str, Any]:
     """Read-only object explorer. Evaluates a dotted path from the Application object, e.g.
-    "ActiveDocument.Models.Item(1).Body", "ActiveDocument.Models.Item(1).Body.GetRange()". Objects come back as a
-    snapshot of their scalar properties (enums by name) plus the first items of collections. Only Item(...),
-    Get*(...), Query(...) and properties that take arguments may be called."""
+    "ActiveDocument.Models.Item(1).Body.GetRange()", 'Documents.Item("gear.par").Models.Item(1).Body' (an open
+    document by name). Objects come back as a snapshot of their scalar properties (enums by name) plus the first
+    items of collections. Only Item(...), Get*(...), Query(...) and properties that take arguments may be called."""
     return _call(lambda app: ops.inspect_path(app, path, snapshot))
 
 
@@ -408,8 +431,9 @@ def se_inspect(path: str, snapshot: bool = True) -> dict[str, Any]:
 def se_run_python(code: str) -> dict[str, Any]:
     """Escape hatch: run Python (pywin32 late binding) on the server's COM thread for anything the other tools don't
     cover. Bound names: app (Application), doc (active document), enum("igSymmetric") -> value,
-    enum_name(type, value), math, model_ops, inspect_ops. Assign `result` to return a JSON-able value; print()
-    output is returned too. Values are SI (meters/radians); collections are 1-based."""
+    enum_name(type, value), math, model_ops, inspect_ops. Assign `result` to return it as JSON; print() output
+    is returned too; an exception is a tool error with the traceback. Values are SI (meters/radians); collections
+    are 1-based."""
     return _call(lambda app: doc_ops.run_python(app, code))
 
 
@@ -451,8 +475,7 @@ FeatureNames = Annotated[list[str], Field(min_length=1, description='Feature nam
 def se_features(action: Literal["list", "info", "edit", "edit_sketch", "rename", "reorder", "rollback", "delete",
                                 "suppress", "mode"] = "list",
                 name: Annotated[str | None, Field(
-                    description="feature name (all actions but list and mode; rollback without name rolls "
-                                "forward)")] = None,
+                    description="feature name (all actions but list, mode; optional for rollback)")] = None,
                 distance: Annotated[float | None, Field(
                     description="edit: extrude/cut distance or finite hole depth")] = None,
                 direction: Annotated[Literal["normal", "reverse", "symmetric"] | None, Field(
@@ -532,7 +555,7 @@ def se_extrude(shapes: Shapes, distance: float | None = None, plane: Plane = "to
                                "of a solid; add only, ordered parts")] = None) -> dict[str, Any]:
     """Sketch closed shapes on a plane and extrude them: add material (the first feature of an empty part becomes
     the base body) or cut it (through_all=true cuts through the whole body). offset moves the sketch to a parallel
-    plane along the plane normal. direction "normal" extrudes along the normal, "reverse" against it, "symmetric"
+    plane along the plane normal (top +Z, front -Y, right +X: y = 60 is front, offset -60). direction "normal" extrudes along the normal, "reverse" against it, "symmetric"
     both ways (distance is the total); default "normal", except cuts on a face, which go into the body. On a face
     the normal points out of the body; see se_help("modelling") for face coordinates.
     constrain (default true) gives rectangles, circles and slots driving dimensions (size + position from the base
@@ -564,23 +587,25 @@ def se_edges(action: Literal["list", "round", "chamfer"] = "list",
              edge_ids: EdgeIds = None, feature: str | None = None,
              geometry: Literal["line", "circle", "ellipse", "bsplinecurve"] | None = None,
              parallel_to: Literal["x", "y", "z"] | None = None, within_box: Box = None,
+             edge_radius: float | None = None,
              document: str | None = None, units: Units = "mm", limit: int = 200) -> dict[str, Any]:
     """Body edges. list: edges of the body (or of one feature) with ids, geometry type, end points and circle
     centres/radii. round / chamfer: a constant-radius round or equal-setback chamfer on the edges chosen by
-    edge_ids and/or the filters (feature, geometry, parallel_to, within_box), e.g. all vertical edges ->
-    parallel_to="z"."""
+    edge_ids and/or the filters (feature, geometry, parallel_to, within_box, edge_radius = circles/arcs of that
+    radius, e.g. both end rims of a shaft), e.g. all vertical edges -> parallel_to="z"."""
     if action == "round":
         _need(action, radius=radius)
         return _call(lambda app: model_ops.round_edges(app, document, radius, feature=feature, geometry=geometry,
                                                        parallel_to=parallel_to, within_box=within_box,
-                                                       edge_ids=edge_ids, units=units))
+                                                       edge_ids=edge_ids, units=units, edge_radius=edge_radius))
     if action == "chamfer":
         _need(action, setback=setback)
         return _call(lambda app: model_ops.chamfer_edges(app, document, setback, feature=feature,
                                                          geometry=geometry, parallel_to=parallel_to,
-                                                         within_box=within_box, edge_ids=edge_ids, units=units))
+                                                         within_box=within_box, edge_ids=edge_ids, units=units,
+                                                         edge_radius=edge_radius))
     return _call(lambda app: model_ops.list_edges(app, document, feature, geometry, parallel_to, within_box, units,
-                                                  max(1, min(limit, 2000))))
+                                                  max(1, min(limit, 2000)), edge_radius))
 
 
 @tool("part", annotations=WRITE)
@@ -646,9 +671,9 @@ def se_face_feature(kind: Literal["shell", "draft"], faces: Faces = None,
     ["face:+z"] for an open box; no faces = closed hollow. draft: tilt side faces by angle_deg about the neutral
     plane (moulding draft), e.g. faces ["face:+x", "face:-x"], plane "top"."""
     if kind == "shell":
-        _need(kind, thickness=thickness)
+        _need(kind, "kind", thickness=thickness)
         return _call(lambda app: shape_ops.shell(app, document, thickness, faces, side, units))
-    _need(kind, faces=faces, angle_deg=angle_deg)
+    _need(kind, "kind", faces=faces, angle_deg=angle_deg)
     return _call(lambda app: shape_ops.draft(app, document, faces, angle_deg, plane, taper, units))
 
 
@@ -683,16 +708,16 @@ def se_sketch_feature(kind: Literal["loft", "sweep", "rib", "helix"],
     the same plane; give two of pitch, turns, height; cut = thread groove (pitch larger than the section).
     loft/sweep/helix make the base body in an empty part; operation "cut" removes material."""
     if kind == "loft":
-        _need(kind, sections=sections)
+        _need(kind, "kind", sections=sections)
         return _call(lambda app: shape_ops.loft(app, document, sections, operation, units, guides))
     if kind == "sweep":
-        _need(kind, path=path, sections=sections)
+        _need(kind, "kind", path=path, sections=sections)
         return _call(lambda app: shape_ops.sweep(app, document, path, sections, operation, units))
     if kind == "helix":
-        _need(kind, sections=sections, axis=axis)
+        _need(kind, "kind", sections=sections, axis=axis)
         return _call(lambda app: shape_ops.helix(app, document, sections, axis, pitch, turns, height, hand,
                                                  operation, units))
-    _need(kind, path=path, thickness=thickness)
+    _need(kind, "kind", path=path, thickness=thickness)
     return _call(lambda app: shape_ops.rib(app, document, path, thickness, units))
 
 
@@ -703,8 +728,8 @@ def se_sync_edit(action: Literal["dimensions", "set_dimension", "move", "rotate"
                  value: Annotated[float | None, Field(
                      description="set_dimension: new value (length in units, angles in degrees)")] = None,
                  move: Annotated[Literal["origin", "measure", "symmetric"] | None, Field(
-                     description="set_dimension: which end moves (origin = the measured-to side stays, measure = "
-                                 "the origin side stays, symmetric = both)")] = None,
+                     description="set_dimension: the end that moves: measure (default; the origin side stays), "
+                                 "origin or symmetric (both)")] = None,
                  lock: Annotated[bool | None, Field(
                      description="set_dimension: keep the dimension locked afterwards (default: as it was)")] = None,
                  faces: Faces = None,
@@ -742,8 +767,7 @@ def se_sync_edit(action: Literal["dimensions", "set_dimension", "move", "rotate"
 
 
 # ================================================================ assembly
-Occ = Annotated[str, Field(description='occurrence name as listed by se_occurrences (e.g. "pin.par:2"), a file '
-                                       'name ("pin" = its first occurrence) or a 1-based index')]
+Occ = Annotated[str, Field(description='occurrence name ("pin.par:2"), file name or 1-based index')]
 Element = Annotated[dict[str, Any] | str, Field(description='{"face": <id from se_list_faces>} or {"plane": '
                                                             '"top|front|right|<ref plane name>"}; also "face:12", '
                                                             '"plane:top"')]
@@ -808,7 +832,7 @@ def se_relations(action: Literal["list", "add", "delete"] = "list",
                  document: str | None = None, units: Units = "mm") -> dict[str, Any]:
     """Assembly relations. list: relations (ground, Planar = mate/align, Axial, ...) with occurrences, offsets and
     solve status. delete: by index. add: mate: planar faces/planes face each other (offset = gap); align: coplanar,
-    same direction; axial: cylinder/cone axes coincide (flip reverses the axis direction); angle: angle_deg
+    same direction (offset: + along element1's outward normal); axial: cylinder/cone axes coincide (flip reverses the axis direction); angle: angle_deg
     between two planar faces/planes, measured about measure_element (a plane on occurrence1 perpendicular to both;
     default: the fitting base plane), flip measures the other way round; tangent: a cylinder/cone/sphere face
     touches a face (offset = gap, flip = other side); gear: couples the motion of two cylinder faces (gear_type
@@ -887,8 +911,7 @@ def se_assembly_pattern(action: Literal["list", "create", "delete"] = "list", na
 
 
 # ================================================================ drawing
-ViewName = Annotated[str, Field(description='Drawing view name from se_drawing_info or '
-                                            "its 1-based index on the sheet")]
+ViewName = Annotated[str, Field(description="View name (se_drawing_info) or 1-based index on the sheet")]
 SheetSize = Literal["A4", "A4_tall", "A3", "A3_tall", "A2", "A2_tall", "A1", "A1_tall", "A0", "A0_tall",
                     "ANSI_A", "ANSI_A_tall", "ANSI_B", "ANSI_C", "ANSI_D"]
 Orientation = Literal["front", "back", "top", "bottom", "right", "left", "iso", "iso_top_front_left",
@@ -896,7 +919,7 @@ Orientation = Literal["front", "back", "top", "bottom", "right", "left", "iso", 
 DvElement = Annotated[str | None, Field(description='Element id from se_list_view_geometry: "line:3", "circle:1", '
                                                     '"arc:2"')]
 Vec2 = Annotated[list[float] | None, Field(min_length=2, max_length=2,
-                                           description="[x, y] on the sheet in paper mm from the lower-left corner")]
+                                           description="[x, y] paper mm from the sheet's lower-left corner")]
 
 
 @tool("drawing", annotations=WRITE)
@@ -926,8 +949,7 @@ def se_drawing_info(document: str | None = None, sheet: SheetRef = None, units: 
 @tool("drawing", annotations=DESTRUCTIVE)
 def se_drawing_view(action: Literal["add", "edit", "delete", "update"] = "add",
                     view: Annotated[str | None, Field(
-                        description='edit/delete: view name from se_drawing_info (e.g. "DrawingView 555") or '
-                                    "1-based index")] = None,
+                        description='edit/delete: view name (e.g. "DrawingView 555") or 1-based index')] = None,
                     model: str | None = None, orientation: Orientation | None = None,
                     parent: ViewName | None = None, fold: Literal["up", "down", "left", "right"] | None = None,
                     position: Vec2 = None, scale: float | None = None, detail_center: Vec2 = None,
@@ -959,13 +981,14 @@ def se_drawing_view(action: Literal["add", "edit", "delete", "update"] = "add",
                     sheet: SheetRef = None, document: str | None = None,
                     units: Units = "mm") -> dict[str, Any]:
     """Drawing views. add: base view = orientation (+ model if the drawing has none yet; default scale = the
-    sheet's first view's, or one that fits an empty sheet); projected view = parent + a principal orientation (folded to the correct side) or parent
-    + fold; detail view = parent + detail_center + detail_radius (paper mm on the parent; default 2x scale;
+    sheet's first view's, or one that fits an empty sheet); projected view = parent + a principal orientation or
+    parent + fold; detail view = parent + detail_center + detail_radius (paper mm on the parent; default 2x scale;
     independent, so it can be dimensioned); section view = parent + section_line (+ section_direction), labelled
     A-A, B-B, ... and placed in line with the parent. Without position the view goes next to its parent or into
-    free space; warnings: no room, off the sheet. edit: move (centre to position; projected and section views stay aligned with their parent),
-    rescale (projected children follow), caption / show_caption, add a broken-out section (broken_out +
-    broken_out_depth) or remove_broken_out. delete: a view with its dimensions (and a section view's cutting line).
+    free space; warnings: no room, off the sheet. edit: move (centre to position; projected and section views
+    stay aligned with their parent), rescale (projected children follow), caption / show_caption, add a
+    broken-out section (broken_out + broken_out_depth) or remove_broken_out; returns the view and also_changed
+    (views that followed). delete: a view with its dimensions (and a section view's cutting line).
     update: refresh the views after model changes."""
     if action == "add":
         return _call(lambda app: draft_ops.add_view(app, document, sheet, model, orientation, parent, fold, position,
@@ -998,8 +1021,7 @@ def se_dimension(action: Literal["add", "delete"] = "add",
                                          "center_mark", "centerlines", "model"] | None, Field(
                      description="add: what to dimension")] = None,
                  element1: Annotated[str | list[str] | None, Field(
-                     description='Element id from se_list_view_geometry: "line:3", "circle:1", "arc:2"; '
-                                 'hole_callout/center_mark also take a list of circle/arc ids')] = None,
+                     description='as element2; hole_callout/center_mark: also a list of circle/arc ids')] = None,
                  element2: DvElement = None,
                  orientation: Literal["horizontal", "vertical", "aligned"] | None = None,
                  side: Literal["above", "below", "left", "right"] | None = None, offset: float | None = None,
@@ -1011,8 +1033,7 @@ def se_dimension(action: Literal["add", "delete"] = "add",
     centre-centre; orientation horizontal/vertical measures along the sheet X/Y, aligned point to point).
     Horizontal/vertical dimensions (line lengths too) go `offset` paper mm (default 10) outside the view on
     `side` (above/below, left/right; default above / left, a length the nearer side); stack several by increasing
-    offset. hole_callout: callouts ("⌀ 6.6 C'BORE ⌀ 11 - 6.8
-    DEEP") on hole circles (element1, one or a list, or every hole in the view). center_mark:
+    offset. hole_callout: callouts (diameter, counterbore, depth) on hole circles (element1, one or a list, or every hole in the view). center_mark:
     centre marks on given circles/arcs. centerlines: centre marks on all circles/arcs and centre lines on cylinders
     seen from the side. model: retrieve the model's own feature dimensions. Values are in model units.
     delete: a dimension by index."""
