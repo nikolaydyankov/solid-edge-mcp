@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 
 PI = math.pi
-M6_TAP = 5.0  # nominal; the eval uses the tap drill the tool reports
+M6_TAP = 4.917  # the tap drill se_hole reports for an ISO M6 (the minor diameter the hole is cut at)
 
 
 def cyl(d, h):
@@ -57,7 +57,7 @@ a8 = a7 - blind
 a9 = a8 - slot
 plate_area = 200 * 120 - (4 - PI) * 100
 through_area = 4 * cyl(9, 1) + 2 * cyl(M6_TAP, 1) + cyl(5.5, 1) + slot_area
-show("A base.par (M6 tap drill assumed 5.0: use the reported one)", [
+show(f"A base.par (M6 tap drill {M6_TAP}, as se_hole reports it)", [
     ("A1 plate 200 x 120 x 15", a1),
     ("A2 after R10 rounds on the 4 vertical edges", a2),
     ("   one counterbored hole removes", cbore),

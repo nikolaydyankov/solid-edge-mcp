@@ -23,7 +23,7 @@ every checkpoint, exercise every tool and action in the coverage matrix (section
 (section 7). A failed step that is recorded precisely is a good result. A failed step that you quietly worked
 around is a lost finding.
 
-Expect roughly 300 to 400 tool calls and one to two hours.
+Expect roughly 300 to 400 tool calls and 40 minutes to two hours.
 
 ## 2. Rules
 
@@ -36,7 +36,8 @@ Expect roughly 300 to 400 tool calls and one to two hours.
    and export only into `W`. Never write over an existing file except where a step says so.
 3. Pass `document` on every call that takes it. Another agent or the user may be working in the same Solid Edge
    session, so the active document can change under you. In `se_run_python`, find your document by iterating
-   `app.Documents` and comparing names; do not rely on `doc`.
+   `app.Documents` and comparing names; do not rely on `doc`. `se_inspect` has no `document` argument: start
+   its path at `Documents.Item("<name>")`, not at `ActiveDocument`.
 4. Close only documents you created, each by its exact name. Never start or stop Solid Edge. Never run
    makepy / gencache.
 5. No sheet metal: it is out of scope for this project.
@@ -113,6 +114,8 @@ clamp     lying on the plate, centred over (150, 20)
 ### Stage 0. Session and reference tools
 
 - 0.1 `se_status`, then again with `selection: true`. Record the Solid Edge version and the open documents.
+  Call `selection: true` once more later, while one of your documents is open (with no document open it must
+  return an empty selection, not an error).
 - 0.2 `se_help` for all six topics. Read them: you will be held to them (I8). Note anything in them that is
   wrong or missing as you go.
 - 0.3 `se_api` action `search` for the call that makes a finite extruded protrusion, then `describe` it and one
@@ -136,15 +139,15 @@ Build in this order on a new ordered part. Sketch coordinates are [x, y] on the 
 | A8 | Blind hole on the top face at [60, 60]: d8, 10 deep, 118 degree drill point | removes 542.925 |
 | A9 | Slot cut through all on the top face, named `slot`: start [140, 60], end [170, 60], width 10 | removes 5678.097; `slot_length` = 30, `slot_width` = 10 |
 
-With a 5.0 mm tap drill the volume after A9 is 344022.680. Call the measured value **V_A**. The tree has 9
-features, all OK.
+With the 4.917 mm tap drill `se_hole` reports for M6, the volume after A9 is 344042.074. Call the measured
+value **V_A**. The tree has 9 features, all OK.
 
 - A10 Reads. `se_features` list; `se_features` info on A1, A3, A4 and A9; `se_edges` list (all, then
   `geometry: "circle"`, then `within_box` around one counterbore); `se_list_faces` (all, then by `normal`
   [0, 0, 1], then `geometry: "cylinder"` with `radius` 7.5: expect 4); `se_part_geometry`; `se_document_info`.
   Checkpoint: I1, and the face and edge filters return what the geometry says.
 - A11 Edits. After each line the state must be exactly as stated; the lines marked "back" must return V_A (I5).
-  - a. Edit A1's height to 20: adds 116090.611 (with a 5.0 tap drill; the through holes and the slot get
+  - a. Edit A1's height to 20: adds 116097.076 (with the 4.917 tap drill; the through holes and the slot get
     deeper, the counterbores, countersink and blind hole do not). Back to 15.
   - b. Suppress the slot: adds 5678.097. Unsuppress: back. Rename the slot feature to `SlotCut`; every later
     call uses the new name.
@@ -174,7 +177,8 @@ features, all OK.
   refused. Make a harmless change (set the Revision to "B"), then `close` without flags: refused. Save in
   place, close, `open` it again: V_A, 9 features, the properties and the material are all still there (I5).
   Export to `.stp`, `.x_t`, `.stl` and `.png` in `W`; check with the shell that each file exists and is not
-  empty. Close it.
+  empty. Checkpoint: `se_status` shows `base.par` not dirty (exports and reads leave a saved document
+  unchanged; list the calls made since the save). Close it without flags.
 
 ### Stage 2. The other ordered parts
 
@@ -187,7 +191,7 @@ whether it looks right.
 |---|---|---|
 | B1 | Revolve the polygon [0,0] [180,0] [180,6] [32,6] [32,10] [20,10] [20,6] [0,6] through 360 degrees | = 22770.264; box x 0..180, y and z -10..10 |
 | B2 | Revolve-cut a groove: rectangle named `groove`, corner [170, 5], 1.2 x 1, same axis | removes 41.469 |
-| B3 | Chamfer 1 mm on the two end rims (the r6 circles at x = 0 and x = 180), chosen with filters | removes 35.605 in total |
+| B3 | Chamfer 1 mm on the two end rims (the r6 circles at x = 0 and x = 180), chosen with filters. One call if you can (`edge_radius` 6 also matches the circles where the shaft meets the collar and the groove, so it needs another filter or ids); two calls are fine; record which | removes 35.605 in total |
 | B4 | Helix cut: section rectangle centred [2.5, 5.75], 1 x 1, about the same axis, pitch 2, 3 turns | removes about 79.522 (tolerance 1.5) |
 
 Final about 22613.668. Straight after B1, before B2: `se_features` edit the revolve angle to 270
@@ -226,7 +230,7 @@ hole with several positions cannot be patterned: the message should say so).
 | E1 | Extrude a rectangle named `cover`, centre [0, 0], 80 x 28, height 25 | = 56000; box x -40..40, y -14..14 |
 | E2 | Draft the +x face 5 degrees inward about the top plane (z = 0) | = 55234.474; the top face's +x edge is at x = 37.813 |
 | E3 | Shell, wall 2, bottom face open | about 13842.069 (tolerance 5) |
-| E4 | Loft on top: a 16 x 16 square centred [-20, 0] at z = 25 to a circle of radius 5 centred [-20, 0] at z = 37 | adds between 942.5 and 3072; box z max 37 |
+| E4 | Loft on top: a 16 x 16 square centred [-20, 0] at z = 25 to a circle of radius 5 centred [-20, 0] at z = 37 | adds between 942.5 and 3072; box z max 37 (boxes are exact, also on spline faces: the 0.001 tolerance applies; record the reported value) |
 | E5 | Sweep a handle: circle of radius 2 centred [5, 0] at z = 25, along a path on the front plane: [5, 25] up to [5, 35], arc to [10, 40] about [10, 35], line to [25, 40], arc to [30, 35] about [25, 35], line to [30, 25] | adds about 637.215 (tolerance 5); box z max 42 |
 
 `se_features` info and edit: shell thickness to 3 and back, draft angle to 8 and back (I5). Material: the ABS
@@ -235,7 +239,7 @@ If E5 fails with the five-segment path, record it and retry with the first two s
 
 **F, `spring.par`.** Helix, base feature: section a circle of radius 1.5 centred [8, 2] on the front plane,
 axis [[0, 0], [0, 10]], 5 turns over a height of 30, left-handed. Checkpoint: about 1776.529 (tolerance 1); the
-tool reports pitch 6; box z 0.5..33.5. Density 7850.
+tool reports pitch 6; box x and y -9.5..9.5, z 0.5..33.5 (exact). Density 7850.
 
 **G, `pin.par`.** Model this one in centimetres (`units: "cm"`): extrude a circle of diameter 0.8 at [0, 0],
 height 2.0; then, on a plane 2.0 above the top plane, a circle of diameter 1.3, height 0.7. Checkpoint:
@@ -257,7 +261,7 @@ New part with `mode: "synchronous"`. `se_features` action `mode` confirms it.
 | S4 | Move the +z face by 5; then by -5 | = 9000, then = 6000 |
 | S5 | Cut a circle of radius 4 through all at the middle of the top face; grow its face by 1 (`radius`); delete that face | removes 502.655; then 785.398 in total; then = 6000 |
 | S6 | Round R3 on the four vertical edges; delete the four round faces | removes 77.257; then = 6000 |
-| S7 | Rotate the +x face by 10 degrees about its own bottom edge; rotate it back | changes by 176.327 either way; then = 6000 |
+| S7 | Rotate the +x face by 10 degrees about its own bottom edge; rotate it back (the face no longer points along +x: pick it by its id; record whether the error for `face:+x` told you so) | changes by 176.327 either way; then = 6000 |
 | S8 | `se_hole` d5 through at the middle of the top face | removes 196.350 |
 | S9 | Switch to ordered mode; extrude a 10 x 10 boss, height 2, on the top face, its corner 2 mm in from the box's minimum x and y corner; edit its height to 3 and back | adds 200; `se_features` mode counts 1 ordered feature |
 
@@ -321,7 +325,8 @@ New assembly. Do the steps in order; several depend on holes still being empty.
   face. Checkpoint: it is turned 30 degrees about Z (either sense; `flip` gives the other); record the measure
   element the tool chose. Delete this occurrence.
 - 5.15 Spring and clamp. Place `spring.par` at (100, 20, 40) and `clamp.par` so that its bounding-box centre is
-  over (150, 20), with its bottom at z = 40; neither grounded. `rigid_set` of the two. Mate the clamp's bottom
+  over (150, 20), with its bottom at z = 40 (with the stage 3 box x 0..30, y 2..22 this is position
+  (135, 8, 40); recompute it from the box you recorded); neither grounded. `rigid_set` of the two. Mate the clamp's bottom
   to the base's top face. Checkpoint: both dropped by 25 (spring origin z = 15); the rigid set is listed and
   solved.
 - 5.16 Curve pattern (temporary). `se_assembly_pattern` kind `along_curve`: the spring, 3 positions 25 apart
@@ -340,8 +345,8 @@ New assembly. Do the steps in order; several depend on holes still being empty.
 
 ### Stage 6. Drawing 1, the base plate (`se_create_drawing`)
 
-- 6.1 `se_create_drawing` of `W\base.par`: views front, top, right, iso; sheet A3; scale chosen by the tool; no
-  centre lines. Checkpoint: four views, all on the sheet, none overlapping; an ISO scale; the top view's model
+- 6.1 `se_create_drawing` of `W\base.par`: views front, top, right, iso; sheet A2 (A3 has no room in line with
+  the top view for the section views of 6.7); scale chosen by the tool; no centre lines. Checkpoint: four views, all on the sheet, none overlapping; an ISO scale; the top view's model
   size is 200 x 120 and the front view's 200 x 15. `se_drawing_info`.
 - 6.2 `se_list_view_geometry` on the top view (all, then circles only). Checkpoint: four circles of diameter
   15, four of 9, one of 11, one of 5.5, one of 8, plus the M6 holes' circles; the corner arcs have radius 10.
@@ -380,7 +385,7 @@ New assembly. Do the steps in order; several depend on holes still being empty.
 - 6.11 `se_properties` set on the draft: Title "EVAL-100 BASE PLATE", Author "eval", Document Number
   "EVAL-101-D", Revision "A". Screenshot sheet 1 and read the title block: do the fields show?
 - 6.12 Associativity. Save as `W\base.dft`. Open `base.par`, set `slot_length` to "35 mm", save it. In the
-  draft, `se_drawing_view` update. Checkpoint: the views are up to date, and the slot's two arcs in the top
+  draft, `se_drawing_view` update, first without `force` (record whether `force` was needed). Checkpoint: the views are up to date, and the slot's two arcs in the top
   view are 35 apart (add a `distance` dimension between their centres). Set `slot_length` back to "30 mm",
   save, close the part, update again: 30.
 - 6.13 Export the draft to `.pdf` and `.dxf` (check the files). Save. Look at the final screenshot of sheet 1
@@ -390,8 +395,9 @@ New assembly. Do the steps in order; several depend on holes still being empty.
 
 - 7.1 `se_document` new, kind `draft`. `se_sheet` edit the first sheet to A2. `se_drawing_view` add a base view
   with `model` = `W\rig.asm`, orientation front, at a scale you choose; add projected views (top by
-  `orientation`, right by `fold`); add an iso base view. Checkpoint: four views on the sheet, none
-  overlapping.
+  `orientation`, a side view by `fold`: record which orientation it returns and what the result says about
+  it); add an iso base view at least 40 mm clear of the title block and the right border, so that its balloons
+  have room. Checkpoint: four views on the sheet, none overlapping.
 - 7.2 `se_parts_list` on the iso view with balloons. Checkpoint: quantities bracket 2, bushing 2, pin 4, base
   1, cover 1, spring 1, clamp 1, and either drive 1 or shaft 1 + gear 1 (record which); one balloon per row;
   nothing overlapping or off the sheet.
@@ -409,15 +415,17 @@ New assembly. Do the steps in order; several depend on holes still being empty.
   it is summarised. Close the part.
 - 8.2 `se_run_python`: for `rig.asm`, found by name among `app.Documents`, return the occurrence count and each
   occurrence's name. Checkpoint: equal to `se_occurrences` list (I7). One snippet with a deliberate error
-  (a name that does not exist): the error is reported with the Python message, and the server still answers
-  the next call.
+  (a name that does not exist): the call fails as a tool error with the Python message, and the server still
+  answers the next call.
 - 8.3 `se_document` activate each of your open documents once, then `se_status`: the active document is the
   one you activated last.
 
 ### Stage 9. Clean up
 
-Close every document you opened, by name (save none of them again; use `discard_changes` only where a document
-is dirty because of a step above, and say which). `se_status`: the documents from step 0.1, and only those, are
+Before closing each document you opened, `se_status`: it is not dirty unless a step changed it after its last
+save, or a call said it did (a result's note; list the calls since the last save). Checkpoint per document. Then
+close each by name (save none of them again; use `discard_changes` only where a document is dirty because of a
+step above, and say which). `se_status`: the documents from step 0.1, and only those, are
 open, with their original dirty flags (I10). Leave `W` on disk and give its path in the report.
 
 ## 5. If something blocks you
